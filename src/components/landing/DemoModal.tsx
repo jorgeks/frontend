@@ -65,7 +65,7 @@ export function DemoModal({
         </DialogHeader>
 
         {/* Demo Iframe Container with 16:9 Aspect Ratio */}
-        <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-black/40 border border-border flex items-center justify-center">
+        <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-foreground/5 border border-border flex items-center justify-center">
           {isLoading && (
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm gap-3">
               <Loader2 className="w-8 h-8 animate-spin text-primary" />

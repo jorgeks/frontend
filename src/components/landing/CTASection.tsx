@@ -22,7 +22,7 @@ export function CTASection() {
           />
           <LogoMark draw className="relative mb-10 h-24 w-auto text-foreground md:h-28" />
           <Reveal delay={600}>
-            <h2 className="mb-5 text-3xl font-medium leading-[1.1] tracking-[-0.03em] md:text-[2.75rem]">
+            <h2 className="mb-5 text-3xl font-semibold leading-[1.1] tracking-[-0.028em] md:text-[2.75rem]">
               Ready to unify your <span className="text-primary">context?</span>
             </h2>
             <p className="mx-auto mb-10 max-w-xl text-lg text-muted-foreground">

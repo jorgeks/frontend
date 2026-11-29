@@ -29,12 +29,84 @@
 
 @layer base {
   /* ── ConFuse design tokens (single source of truth) ─────────────────────
-     Derived from the ConFuse deck v7 aesthetic: near-black canvas, plum-tinted
-     surfaces, magenta brand (#E63FA8) with a soft pink highlight (#FF9EDC),
-     lilac-grey copy, 14px radii and soft magenta glows. Every surface
-     (landing, pricing, docs, app) reads from these; :root and .dark are the
-     same on purpose so the brand never flips with the OS theme. */
-  :root,
+     Two themes, one contract. Light (:root) is the default: white canvas,
+     ink #101214, slate greys and hairlines #DCDFE4 with soft layered shadows,
+     measured from an iOS-style startup site (REA method, see
+     /landing-premium/light-theme notes). Dark (.dark) is the deck v7 / Muse
+     theme unchanged. Magenta (#E63FA8) is the only accent in both. */
+  :root {
+    --background: 0 0% 100%;            /* #FFFFFF */
+    --foreground: 210 11% 7%;           /* #101214 — ink */
+
+    --card: 0 0% 100%;
+    --card-foreground: 210 11% 7%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 11% 7%;
+
+    --primary: 322 70% 52%;             /* #D9339C — magenta, AA-large on white */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 14% 97%;           /* #F7F8F9 — nav pill / chips */
+    --secondary-foreground: 210 11% 7%;
+
+    --muted: 222 47% 97.3%;             /* #F5F7FB — alt surfaces */
+    --muted-foreground: 218 24% 35%;    /* #44546F — body copy */
+
+    --accent: 322 80% 97%;              /* pink wash for hovers */
+    --accent-foreground: 210 11% 7%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 218 12% 88%;              /* #DCDFE4 — hairline */
+    --input: 219 13% 74%;               /* #B3B9C4 — control borders */
+    --ring: 322 70% 52%;
+
+    /* Brand extras */
+    --brand: 322 70% 52%;
+    --brand-soft: 322 75% 42%;          /* text-weight magenta on white */
+    --subtle: 218 16% 45%;              /* #626F86 — labels, captions */
+    --dim: 217 13% 64%;                 /* #969FAF */
+    --brand-deep: 322 80% 96.5%;        /* #FDEDF7 — pale brand wash */
+    --brand-mid: 322 65% 87%;           /* #F4C6E3 — wash borders */
+    --subtitle: 216 22% 24%;            /* #2F3A4A — subtitles */
+    --info: 216 83% 52%;
+    --success: 160 84% 32%;
+    --warning: 32 92% 44%;
+
+    /* Primary CTA (Button default) */
+    --cta: 322 70% 52%;
+    --cta-foreground: 0 0% 100%;
+    --cta-border: 322 70% 52%;
+    --cta-hover: 322 70% 46%;
+    --shadow-cta: 0 8px 24px -8px rgba(217, 51, 156, 0.6);
+
+    --grid-line: rgba(16, 18, 20, 0.05);
+    --glow-top: rgba(230, 63, 168, 0.07);
+
+    --radius: 0.75rem;                  /* 12px */
+
+    --shadow-glow: 0 0 0 1px rgba(217, 51, 156, 0.35);
+    --shadow-glow-sm: 0 0 0 1px rgba(217, 51, 156, 0.22);
+    --shadow-glow-inset: none;
+    /* Layered, iOS-like depth: a contact shadow plus a long soft one */
+    --shadow-card: 0 1px 2px rgba(16, 18, 20, 0.04), 0 8px 24px -12px rgba(16, 18, 20, 0.14);
+    --shadow-float: 0 2px 4px rgba(16, 18, 20, 0.06), 0 24px 60px -12px rgba(16, 18, 20, 0.22);
+    --shadow-showcase: 0 40px 120px -30px rgba(230, 63, 168, 0.28), 0 12px 40px rgba(16, 18, 20, 0.08);
+
+    --sidebar-background: 210 14% 98.5%;
+    --sidebar-foreground: 210 11% 7%;
+    --sidebar-primary: 322 70% 52%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 322 80% 97%;
+    --sidebar-accent-foreground: 210 11% 7%;
+    --sidebar-border: 218 12% 88%;
+    --sidebar-ring: 322 70% 52%;
+
+    color-scheme: light;
+  }
+
   .dark {
     --background: 300 3% 7.6%;          /* #141314 — neutral near-black (Muse #171717) */
     --foreground: 295 35% 93.3%;        /* #F3E8F4 */
@@ -76,12 +148,21 @@
     --success: 160 84% 39.4%;           /* #10B981 */
     --warning: 38 92% 50.2%;            /* #F59E0B */
 
-    --radius: 0.75rem;                  /* 12px — Muse’s dominant radius */
+    --cta: 322 62% 18%;                 /* deep plum fill, Muse-style */
+    --cta-foreground: 295 35% 93.3%;
+    --cta-border: 322 58% 30%;
+    --cta-hover: 322 58% 30%;
+    --shadow-cta: none;
+
+    --grid-line: rgba(255, 255, 255, 0.045);
+    --glow-top: rgba(230, 63, 168, 0.16);
 
     --shadow-glow: 0 0 0 1px rgba(230, 63, 168, 0.45);   /* hairline ring, no blur (Muse: depth from borders) */
     --shadow-glow-sm: 0 0 0 1px rgba(230, 63, 168, 0.3);
     --shadow-glow-inset: none;
     --shadow-card: none;
+    --shadow-float: none;
+    --shadow-showcase: none;
 
     --sidebar-background: 300 3% 8.6%;
     --sidebar-foreground: 295 35% 93.3%;
@@ -101,17 +182,20 @@
     border-color: hsl(var(--border));
   }
   body {
+    --font-display: var(--font-sans);
     @apply bg-background text-foreground;
-    letter-spacing: -0.24px;
+    letter-spacing: -0.011em;
+    transition: background-color .2s ease, color .2s ease;
   }
-  /* Display headings: wide geometric face (Unbounded), Muse-style */
+  /* Headings: one grotesk family, semibold, tight tracking (measured on the
+     reference: H1 600 / lh .98 / -0.015em, H2 600 / lh 1.08 / -0.015em) */
   h1, h2, h3 {
     font-family: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
-  /* Muse: H1 700, section H2 500 (lighter than the hero), -0.24px tracking */
-  h1 { font-weight: 700; }
-  h2 { font-weight: 500; }
+  h1 { line-height: 1; }
   p {
     text-wrap: pretty;
   }
@@ -194,29 +278,32 @@
   }
   /* Display gradient for headlines: quiet white → lilac sheen (accent stays in details) */
   .text-gradient-display {
-    background-image: linear-gradient(180deg, #FFFFFF 20%, hsl(var(--foreground) / 0.62) 120%);
+    background-image: linear-gradient(180deg, hsl(var(--foreground)) 20%, hsl(var(--foreground) / 0.62) 120%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
+  /* Light theme: solid ink headlines, no sheen */
+  :root:not(.dark) .text-gradient-display { background-image: none; color: hsl(var(--foreground)); }
   /* Faint grid lines, faded towards the edges (hero / section backdrops) */
   .bg-grid {
     background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
     background-size: 80px 80px;
     -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 35%, #000 30%, transparent 100%);
     mask-image: radial-gradient(ellipse 70% 65% at 50% 35%, #000 30%, transparent 100%);
   }
   /* Brand glow anchored to the top of a section */
   .bg-glow-top {
-    background-image: radial-gradient(50% 55% at 50% 30%, rgba(230, 63, 168, 0.16), rgba(74, 17, 54, 0.08) 50%, transparent 80%);
+    background-image: radial-gradient(50% 55% at 50% 30%, var(--glow-top), transparent 75%);
   }
   /* Large framed container (product shots, stats, CTA): hairline + faint radial */
   .frame {
     border-radius: calc(var(--radius) + 12px);
     border: 1px solid hsl(var(--border));
     background-image: radial-gradient(circle closest-corner at 50% 50%, hsl(var(--card)) 0%, hsl(var(--background)) 100%);
+    box-shadow: var(--shadow-showcase);
   }
   /* Card surface: almost imperceptible radial (Muse #171717 → #131314) */
   .card-lit {

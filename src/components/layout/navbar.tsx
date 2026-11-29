@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/auth'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { Logo } from '@/components/brand/Logo'
+import { ThemeToggle } from '@/components/layout/ThemeToggle'
 
 /**
  * Global marketing/navigation bar.
@@ -16,7 +17,7 @@ import { Logo } from '@/components/brand/Logo'
  * whole auth area (Sign In and the primary CTA included) for surfaces like docs
  * that keep a navigation-only bar. Every other page keeps the default behaviour.
  *
- * Follows the shared design system: transparent, in-flow bar (~73px), hairline
+ * Follows the shared design system: sticky translucent bar (64px, iOS-style blur), hairline
  * `border-border`, `.container-lg` width, default <Button> for the primary CTA,
  * no glows and 0.2s transitions only.
  */
@@ -81,12 +82,12 @@ export function Navbar({ showUserMenu = true, showAuth = true }: { showUserMenu?
   return (
     <header
       className={cn(
-        'relative z-40 w-full border-b border-border text-foreground transition-colors duration-200',
-        open ? 'bg-background' : 'bg-transparent'
+        'sticky top-0 z-40 w-full border-b border-border text-foreground transition-colors duration-200',
+        open ? 'bg-background' : 'bg-background/80 backdrop-blur-xl backdrop-saturate-150'
       )}
       data-testid="navbar"
     >
-      <div className="container-lg mx-auto flex h-[73px] w-full max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-8">
+      <div className="container-lg mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-8">
         <Link
           href="/"
           className={cn('flex items-center gap-2.5 rounded-sm', focusRing)}
@@ -101,9 +102,9 @@ export function Navbar({ showUserMenu = true, showAuth = true }: { showUserMenu?
               key={l.href}
               href={l.href}
               className={cn(
-                'rounded-md px-4 py-2 text-[15px] font-medium transition-colors duration-200',
+                'rounded-lg px-3 py-2 text-[15px] font-medium transition-colors duration-200',
                 focusRing,
-                isActive(l.href) ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+                isActive(l.href) ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
               )}
               aria-current={isActive(l.href) ? 'page' : undefined}
               data-testid={l.testId}
@@ -114,6 +115,7 @@ export function Navbar({ showUserMenu = true, showAuth = true }: { showUserMenu?
         </nav>
 
         <div className="flex items-center gap-2" data-testid="navbar-actions">
+          <ThemeToggle />
           {showAuth && (
             <div className="hidden items-center gap-2 md:flex">
               {signedIn ? (
@@ -153,7 +155,7 @@ export function Navbar({ showUserMenu = true, showAuth = true }: { showUserMenu?
       {open && (
         <div
           id="navbar-mobile-menu"
-          className="absolute inset-x-0 top-full h-[calc(100dvh-73px)] overflow-y-auto bg-background px-4 pb-8 pt-4 animate-in fade-in-0 duration-200 sm:px-8 md:hidden"
+          className="absolute inset-x-0 top-full h-[calc(100dvh-64px)] overflow-y-auto bg-background px-4 pb-8 pt-4 animate-in fade-in-0 duration-200 sm:px-8 md:hidden"
           data-testid="navbar-mobile-menu"
         >
           <nav className="flex flex-col gap-2" aria-label="Mobile">

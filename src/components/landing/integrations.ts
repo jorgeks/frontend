@@ -50,3 +50,7 @@ export const INTEGRATIONS = [
   { src: '/integrations/google-drive.png', name: 'Google Drive' },
   { src: '/integrations/slack.png', name: 'Slack' },
 ] as const
+
+/** White-on-transparent logos: drawn dark on the light theme, as-is on dark. */
+export const iconTone = (src: string) =>
+  /\/(github|notion)\.png$/.test(src) ? 'invert dark:invert-0' : ''

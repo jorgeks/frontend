@@ -7,7 +7,7 @@ import { useAuth } from '@/contexts/auth';
 import { DemoModal } from "./DemoModal";
 import { HalftoneBrain } from "./HalftoneBrain";
 import { ContextFlow } from "./ContextFlow";
-import { INTEGRATIONS } from "./integrations";
+import { INTEGRATIONS, iconTone } from "./integrations";
 
 const SOURCE_TAGS = [
   { icon: GitBranch, label: "Repositories" },
@@ -48,7 +48,7 @@ export function HeroSection() {
             </a>
 
             <h1
-              className="rise mt-5 font-display text-[2rem] font-bold leading-[1.06] tracking-[-0.035em] text-foreground sm:text-[3.2rem] xl:text-[3.6rem]"
+              className="rise mt-5 font-display text-[2.4rem] font-semibold leading-[1.0] tracking-[-0.032em] text-foreground sm:text-[3.4rem] xl:text-[4.1rem]"
               style={{ ['--d' as string]: '80ms' }}
             >
               ConFuse: Context Layer for <span className="text-primary">coding agents</span>.
@@ -121,7 +121,7 @@ export function HeroSection() {
                   className="flex items-center gap-3 text-[15px] font-medium text-muted-foreground opacity-70 grayscale transition duration-200 hover:opacity-100 hover:grayscale-0"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={logo.src} alt="" className="h-6 w-6 object-contain" loading="lazy" />
+                  <img src={logo.src} alt="" className={`h-6 w-6 object-contain ${iconTone(logo.src)}`} loading="lazy" />
                   {logo.name}
                 </li>
               ))}

@@ -63,7 +63,7 @@ export function SectionHeading({
   return (
     <Reveal className={`max-w-3xl text-left md:mx-auto md:text-center ${className}`}>
       <p className="eyebrow mb-5 text-subtle">{eyebrow}</p>
-      <h2 className="mb-5 text-3xl font-medium leading-[1.12] tracking-[-0.03em] md:text-[2.75rem]">{title}</h2>
+      <h2 className="mb-5 text-3xl font-semibold leading-[1.12] tracking-[-0.028em] md:text-[2.75rem]">{title}</h2>
       {lede && <p className="text-lg leading-relaxed text-muted-foreground">{lede}</p>}
     </Reveal>
   );

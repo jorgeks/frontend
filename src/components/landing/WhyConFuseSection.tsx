@@ -40,7 +40,7 @@ export function WhyConFuseSection() {
       <div className="container-lg grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <Reveal className="lg:sticky lg:top-28 lg:self-start">
           <p className="eyebrow mb-5 text-subtle">Why ConFuse</p>
-          <h2 className="mb-5 text-3xl font-medium leading-[1.12] tracking-[-0.03em] md:text-[2.75rem]">
+          <h2 className="mb-5 text-3xl font-semibold leading-[1.12] tracking-[-0.028em] md:text-[2.75rem]">
             Context you can trust.<br />Speed you can feel.
           </h2>
           <p className="max-w-md text-lg leading-relaxed text-muted-foreground">

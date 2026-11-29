@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { LogoMark } from '@/components/brand/Logo'
-import { SOURCE_CATEGORIES } from './integrations'
+import { SOURCE_CATEGORIES, iconTone } from './integrations'
 import { useInView } from './Reveal'
 
 const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
@@ -140,7 +140,7 @@ export function ContextFlow() {
                 {c.items.map((it) => (
                   <li key={it.label} className="inline-flex items-center gap-1.5 rounded border border-border px-1.5 py-0.5 text-xs text-muted-foreground">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {it.icon && <img src={it.icon} alt="" className="h-3.5 w-3.5 object-contain" />}
+                    {it.icon && <img src={it.icon} alt="" className={`h-3.5 w-3.5 object-contain ${iconTone(it.icon)}`} />}
                     {it.label}
                   </li>
                 ))}

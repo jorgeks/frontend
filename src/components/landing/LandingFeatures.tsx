@@ -231,7 +231,7 @@ export function LandingFeatures() {
                     <span className="font-mono text-primary">0{gi + 1}</span>
                     {group.label}
                   </p>
-                  <h2 className="mb-4 text-3xl font-medium leading-[1.12] tracking-[-0.03em] md:text-4xl">
+                  <h2 className="mb-4 text-3xl font-semibold leading-[1.12] tracking-[-0.028em] md:text-4xl">
                     {group.title}
                   </h2>
                   <p className="max-w-md text-lg leading-relaxed text-muted-foreground">{group.subtitle}</p>
@@ -244,7 +244,7 @@ export function LandingFeatures() {
               </div>
 
               {/* hairline lattice: 6 features, 2 columns */}
-              <SpotlightGroup className="grid self-start overflow-hidden rounded-xl border border-border sm:grid-cols-2">
+              <SpotlightGroup className="grid self-start overflow-hidden rounded-xl border border-border bg-card shadow-card sm:grid-cols-2">
                 {group.features.map((feature, index) => (
                   <Reveal
                     key={feature.id}

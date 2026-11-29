@@ -11,7 +11,7 @@ import { SOURCE_CATEGORIES } from './integrations'
  * prefers-reduced-motion.
  */
 
-const panel = 'overflow-hidden rounded-xl border border-border bg-card/60'
+const panel = 'overflow-hidden rounded-xl border border-border bg-card/60 shadow-card'
 const head = 'flex items-center justify-between border-b border-border px-4 py-2.5'
 
 /** 5x5 dot matrix with a diagonal stepped scan (Linear-style loader). */

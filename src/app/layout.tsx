@@ -7,25 +7,17 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { Providers } from './providers'
 import { StructuredData } from '@/components/StructuredData'
 
-// Self-hosted so the production build never depends on Google Fonts being
-// reachable at build time (next/font/google hard-fails the build otherwise).
-const spaceGrotesk = localFont({
-  src: './fonts/SpaceGrotesk-Variable.woff2',
-  weight: '300 700',
+// Self-hosted so the production build never depends on a font CDN being
+// reachable at build time. One grotesk family for text and headings; the
+// variable file carries an optical-size axis, so large headings get the
+// tighter display cut automatically (iOS-style).
+const sans = localFont({
+  src: './fonts/Inter-Variable.woff2',
+  weight: '100 900',
   style: 'normal',
   display: 'swap',
   variable: '--font-sans',
-  fallback: ['ui-sans-serif', 'system-ui', 'sans-serif'],
-})
-
-// Display face for headings (Unbounded, OFL) — wide geometric look.
-const unbounded = localFont({
-  src: './fonts/Unbounded-Variable.woff2',
-  weight: '200 900',
-  style: 'normal',
-  display: 'swap',
-  variable: '--font-display',
-  fallback: ['ui-sans-serif', 'system-ui', 'sans-serif'],
+  fallback: ['-apple-system', 'BlinkMacSystemFont', 'ui-sans-serif', 'system-ui', 'sans-serif'],
 })
 
 export const metadata: Metadata = {
@@ -60,7 +52,10 @@ export const metadata: Metadata = {
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#141314',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#FFFFFF' },
+    { media: '(prefers-color-scheme: dark)', color: '#141314' },
+  ],
 }
 
 export default function RootLayout({
@@ -73,7 +68,7 @@ export default function RootLayout({
       <head>
         <StructuredData />
       </head>
-      <body className={`${spaceGrotesk.variable} ${unbounded.variable} ${spaceGrotesk.className}`}>
+      <body className={`${sans.variable} ${sans.className}`}>
         <Providers>
           <TooltipProvider>
             <Toaster />
