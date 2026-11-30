@@ -588,28 +588,27 @@ export function ContextFlow() {
 
       </div>
 
+      {/* after the first answer: a cue to keep scrolling, floating at the bottom of the window; it runs the zoom on the way down */}
+      {phase === 'answered' && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center">
+        <button
+          type="button"
+          data-zoom-fade
+          onClick={() => {
+            // smooth scroll runs the zoom into the brain on the way down
+            const el = document.getElementById('whats-confuse')
+            if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 64, behavior: 'smooth' })
+          }}
+          className="stage-in pointer-events-auto inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-[14px] font-medium text-background shadow-[0_8px_24px_-8px_rgb(0_0_0/.35)] transition-opacity hover:opacity-85"
+        >
+          What&apos;s ConFuse?
+          <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+        </div>
+      )}
     </div>
     </div>
 
-    {/* after the first answer: a cue to keep scrolling, centred under the window; it runs the zoom on the way down.
-        The row keeps its height so nothing moves when the button appears. */}
-    <div className="mt-3 flex h-9 justify-center">
-      {phase === 'answered' && (
-              <button
-                type="button"
-                data-zoom-fade
-                onClick={() => {
-                  // smooth scroll runs the zoom into the brain on the way down
-                  const el = document.getElementById('whats-confuse')
-                  if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 64, behavior: 'smooth' })
-                }}
-                className="stage-in relative inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-[14px] font-medium text-background transition-opacity hover:opacity-85"
-              >
-                What&apos;s ConFuse?
-                <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-      )}
-    </div>
     </>
   )
 }
