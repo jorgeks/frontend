@@ -462,8 +462,8 @@ export function LiveDemo() {
 
   const go = useCallback((b: number) => { setPlaying(false); setBeat(Math.max(0, Math.min(last, b))) }, [last])
   const current = BEATS[beat]
-  const { agent: agentIdx } = useAgent()
-  const agent = AGENTS[agentIdx]
+  const { selected, focus, setFocus } = useAgent()
+  const agent = AGENTS[focus]
   const terminal = current.screen.startsWith('cc-')
   const ended = !playing && beat === last
 
@@ -499,7 +499,25 @@ export function LiveDemo() {
       <div className="frame overflow-hidden">
         <div className="window-bar bg-card/70">
           <span className="traffic" aria-hidden="true"><i /><i /><i /></span>
-          <span className="flex-1 text-center text-[13px] text-muted-foreground">{terminal ? <span className="inline-flex items-center gap-1.5"><AgentLogo name={agent} className="h-3.5 w-3.5 text-foreground" />{agent}</span> : 'ConFuse'}</span>
+          <span className="flex-1 text-center text-[13px] text-muted-foreground">
+            {terminal && selected.length > 1 ? (
+              // several agents added in the hero: switch between them here
+              <span className="inline-flex items-center gap-1" role="tablist" aria-label="Your agents">
+                {selected.map((i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === focus}
+                    onClick={() => setFocus(i)}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 transition-colors ${i === focus ? 'bg-foreground/[0.06] text-foreground' : 'hover:text-foreground'}`}
+                  >
+                    <AgentLogo name={AGENTS[i]} className="h-3.5 w-3.5" />{AGENTS[i]}
+                  </button>
+                ))}
+              </span>
+            ) : terminal ? <span className="inline-flex items-center gap-1.5"><AgentLogo name={agent} className="h-3.5 w-3.5 text-foreground" />{agent}</span> : 'ConFuse'}
+          </span>
           <span className="hidden font-mono text-xs text-subtle sm:inline">{beat + 1} / {BEATS.length}</span>
         </div>
 

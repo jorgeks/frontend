@@ -1,22 +1,41 @@
 'use client'
 
-import { createContext, useContext, useState } from 'react'
+import { createContext, useCallback, useContext, useState } from 'react'
 
 /** Agent clients the product's own help copy names for the MCP server. */
 export const AGENTS = ['Cursor', 'Windsurf', 'Claude Desktop'] as const
 export type AgentName = (typeof AGENTS)[number]
 
-type Ctx = { agent: number; setAgent: (i: number) => void }
+type Ctx = {
+  /** Agents the visitor added in the hero, in the order they were added. */
+  selected: number[]
+  toggle: (i: number) => void
+  /** The agent the live demo shows: the last one added (Cursor if none). */
+  focus: number
+  setFocus: (i: number) => void
+}
 
-const AgentContext = createContext<Ctx>({ agent: 0, setAgent: () => {} })
+const AgentContext = createContext<Ctx>({ selected: [], toggle: () => {}, focus: 0, setFocus: () => {} })
 
 /**
- * The agent the visitor picked in the hero diagram. The rest of the landing
- * (live demo) reads it to show that agent's setup and chat.
+ * The agents the visitor added in the hero diagram (any number). The live
+ * demo below reads it to show the focused agent's setup and chat.
  */
 export function AgentProvider({ children }: { children: React.ReactNode }) {
-  const [agent, setAgent] = useState(0)
-  return <AgentContext.Provider value={{ agent, setAgent }}>{children}</AgentContext.Provider>
+  const [selected, setSelected] = useState<number[]>([])
+  const [focus, setFocus] = useState(0)
+  const toggle = useCallback((i: number) => {
+    setSelected((s) => {
+      if (s.includes(i)) {
+        const rest = s.filter((x) => x !== i)
+        setFocus((f) => (f === i ? rest[rest.length - 1] ?? 0 : f))
+        return rest
+      }
+      setFocus(i)
+      return [...s, i]
+    })
+  }, [])
+  return <AgentContext.Provider value={{ selected, toggle, focus, setFocus }}>{children}</AgentContext.Provider>
 }
 
 export const useAgent = () => useContext(AgentContext)

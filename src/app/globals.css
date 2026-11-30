@@ -732,3 +732,10 @@
 @keyframes cf-trip { 0% { stroke-dashoffset: 0.001; opacity: 0; } 4% { opacity: 1; } 94% { opacity: 1; } 100% { stroke-dashoffset: -0.999; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cf-trip { display: none; } }
 .cf-card[data-on="true"] { border-color: hsl(var(--foreground) / .35); }
+
+/* Agents to add: dashed slot until added, then a solid card with a check */
+.cf-agent[data-on="false"] { border-style: dashed; border-color: hsl(var(--foreground) / .2); opacity: .7; }
+.cf-agent[data-on="false"]:hover { opacity: 1; border-color: hsl(var(--foreground) / .35); }
+.cf-agent[data-on="false"] .cf-agent-logo { filter: grayscale(1); }
+.cf-agent-mark { border-color: hsl(var(--foreground) / .2); color: hsl(var(--muted-foreground)); transition: background-color .3s cubic-bezier(.4, 0, .2, 1), color .3s cubic-bezier(.4, 0, .2, 1), border-color .3s cubic-bezier(.4, 0, .2, 1); }
+.cf-agent[data-on="true"] .cf-agent-mark { background: hsl(var(--foreground)); border-color: hsl(var(--foreground)); color: hsl(var(--background)); }

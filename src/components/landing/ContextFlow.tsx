@@ -6,6 +6,7 @@ import { LOGO_VIEWBOX } from '@/components/brand/logo-path'
 import { BRAIN_ANCHORS, BRAIN_ROUTES } from './brain-routes'
 import { SOURCE_CATEGORIES, iconTone } from './integrations'
 import { useInView } from './Reveal'
+import { Check, Plus } from 'lucide-react'
 import { AgentLogo } from './AgentLogos'
 import { AGENTS, useAgent } from './agent-context'
 
@@ -32,10 +33,11 @@ const GAPS = [
 ]
 
 /**
- * Product scene. The visitor picks an agent on the right (it stays picked,
- * and the live demo below follows it). Every source on the left sends data
- * now and then, with pauses: a ball rides its tentacle, runs through the
- * brain's strokes and comes out to the picked agent. A source line is ink
+ * Product scene. The visitor adds the agents they use on the right (one or
+ * several; the live demo below follows the last one added). Every source on
+ * the left sends data now and then, with pauses: a ball rides its tentacle,
+ * runs through the brain's strokes and comes out to each added agent. With
+ * none added yet, the balls stop in the brain. A source line is ink
  * only while it sends, then eases back to the resting grey.
  * State changes use ratel's measured timing (stroke .3s, cubic-bezier(.4,0,.2,1)).
  * Paths are measured from the DOM: left-to-right on desktop, top-to-bottom on
@@ -51,9 +53,12 @@ export function ContextFlow() {
   const [lines, setLines] = useState<Line[]>([])
   const [trips, setTrips] = useState<Record<string, string>>({})
   const [size, setSize] = useState({ w: 0, h: 0 })
-  const { agent, setAgent } = useAgent()
+  const { selected, toggle } = useAgent()
+  const selRef = useRef(selected)
+  selRef.current = selected
   const [active, setActive] = useState<boolean[]>(() => SOURCE_CATEGORIES.map(() => false))
-  const [pulses, setPulses] = useState<{ id: number; src: number }[]>([])
+  // each pulse keeps the agents it was sent to, so changing the pick mid-trip doesn't make it jump
+  const [pulses, setPulses] = useState<{ id: number; src: number; to: number[] }[]>([])
 
   // Each source sends on its own irregular rhythm while the scene is visible.
   useEffect(() => {
@@ -66,7 +71,7 @@ export function ContextFlow() {
       let k = 0
       const send = () => {
         const pid = ++id
-        setPulses((p) => [...p, { id: pid, src: si }])
+        setPulses((p) => [...p, { id: pid, src: si, to: [...selRef.current] }])
         setActive((a) => a.map((v, j) => (j === si ? true : v)))
         at(TRIP_MS * SRC_SHARE, () => setActive((a) => a.map((v, j) => (j === si ? false : v))))
         at(TRIP_MS + 50, () => setPulses((p) => p.filter((x) => x.id !== pid)))
@@ -136,6 +141,10 @@ export function ContextFlow() {
           const mid = route.map(toBox).map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
           trips[`${si}-${ai}`] = `${next[si].d} ${mid} ${next[nS + ai].d.replace(/^M/, 'L')}`
         }
+        // no agent added yet: the ball ends inside the brain
+        const route = BRAIN_ROUTES[`${Math.min(si, inA.length - 1)}-0`] ?? []
+        const half = route.slice(0, Math.ceil(route.length * 0.6))
+        trips[`${si}-x`] = `${next[si].d} ${half.map(toBox).map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}`
       }
       setSize({ w: br.width, h: br.height })
       setLines(next)
@@ -148,7 +157,7 @@ export function ContextFlow() {
   }, [])
 
   const nSrc = SOURCE_CATEGORIES.length
-  const lineLit = (i: number) => (i < nSrc ? active[i] : i - nSrc === agent)
+  const lineLit = (i: number) => (i < nSrc ? active[i] : selected.includes(i - nSrc))
 
   const card = 'cf-card rounded-[10px] border bg-card text-left shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
@@ -249,29 +258,35 @@ export function ContextFlow() {
           <span data-zoom-fade className="relative rounded bg-[hsl(var(--window))] px-2 text-sm font-medium tracking-[-0.01em]">ConFuse</span>
         </div>
 
-        {/* agents */}
-        <div data-zoom-fade className="relative grid grid-cols-3 gap-2 md:grid-cols-1 md:gap-6 md:justify-self-end md:w-full md:max-w-[240px]" role="group" aria-label="Pick your coding agent">
-          {AGENTS.map((label, i) => (
-            <button
-              type="button"
-              key={label}
-              ref={(el) => { agentRefs.current[i] = el as unknown as HTMLDivElement }}
-              onClick={() => setAgent(i)}
-              aria-pressed={agent === i}
-              className={`reveal ${card} px-3 py-3`}
-              data-visible={visible}
-              data-dim={agent !== i}
-              data-on={agent === i}
-              style={{ ['--d' as string]: `${400 + i * 100}ms` }}
-            >
-              <span className="flex items-center gap-2">
-                <AgentLogo name={label} className="h-4 w-4 shrink-0 text-foreground" />
-                <span className="block min-w-0 text-[13px] font-medium leading-tight sm:truncate sm:text-sm">{label}</span>
-              </span>
-              <span className="sr-only"> (coding agent)</span>
-              <span className="mt-0.5 hidden text-xs text-subtle sm:block">Connected over MCP</span>
-            </button>
-          ))}
+        {/* agents: the visitor adds the ones they use */}
+        <div data-zoom-fade className="relative grid grid-cols-3 gap-2 md:grid-cols-1 md:gap-6 md:justify-self-end md:w-full md:max-w-[240px]" role="group" aria-label="Add the agents you use">
+          <p className="col-span-3 text-xs text-subtle md:absolute md:-top-7 md:left-0 md:col-span-1">Add the agents you use</p>
+          {AGENTS.map((label, i) => {
+            const on = selected.includes(i)
+            return (
+              <button
+                type="button"
+                key={label}
+                ref={(el) => { agentRefs.current[i] = el as unknown as HTMLDivElement }}
+                onClick={() => toggle(i)}
+                aria-pressed={on}
+                className={`reveal ${card} cf-agent px-3 py-3`}
+                data-visible={visible}
+                data-dim={!on}
+                data-on={on}
+                style={{ ['--d' as string]: `${400 + i * 100}ms` }}
+              >
+                <span className="flex items-center gap-2">
+                  <AgentLogo name={label} className="cf-agent-logo h-4 w-4 shrink-0 text-foreground" />
+                  <span className="block min-w-0 flex-1 text-[13px] font-medium leading-tight sm:truncate sm:text-sm">{label}</span>
+                  <span className="cf-agent-mark hidden h-5 w-5 shrink-0 items-center justify-center rounded-full border sm:flex" aria-hidden="true">
+                    {on ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
+                  </span>
+                </span>
+                <span className="mt-0.5 hidden text-xs text-subtle sm:block">{on ? 'Connected over MCP' : 'Add agent'}</span>
+              </button>
+            )
+          })}
         </div>
 
         {/* balls ride whole trips, above the brain: source -> through the mark -> agent */}
@@ -283,18 +298,18 @@ export function ContextFlow() {
           viewBox={`0 0 ${size.w || 1} ${size.h || 1}`}
           aria-hidden="true"
         >
-          {pulses.map((p) => (
+          {pulses.flatMap((p) => (p.to.length ? p.to : ['x']).map((a) => (
             <path
-              key={p.id}
-              d={trips[`${p.src}-${agent}`]}
+              key={`${p.id}-${a}`}
+              d={trips[`${p.src}-${a}`]}
               pathLength={1}
               fill="none"
               strokeWidth={6}
               strokeLinecap="round"
               className="cf-trip"
-              style={{ ['--dur' as string]: `${TRIP_MS}ms` }}
+              style={{ ['--dur' as string]: `${a === 'x' ? TRIP_MS * 0.6 : TRIP_MS}ms` }}
             />
-          ))}
+          )))}
         </svg>
       </div>
       </div>
