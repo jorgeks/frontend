@@ -33,7 +33,7 @@ export default function Home() {
   }
 
   return (
-    <div className="landing min-h-screen bg-background text-foreground">
+    <div className="landing rails min-h-screen bg-background text-foreground">
       <Navbar showUserMenu={false} />
       <main>
         <HeroSection />

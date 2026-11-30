@@ -40,7 +40,7 @@ export function WhyConFuseSection() {
       <div className="container-lg grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <Reveal className="lg:sticky lg:top-28 lg:self-start">
           <p className="eyebrow mb-5 text-subtle">Why ConFuse</p>
-          <h2 className="mb-5 text-3xl font-semibold leading-[1.12] tracking-[-0.028em] md:text-[2.75rem]">
+          <h2 className="mb-5 text-3xl font-normal leading-[1.15] tracking-[-0.02em] md:text-[2.75rem]">
             Context you can trust.<br />Speed you can feel.
           </h2>
           <p className="max-w-md text-lg leading-relaxed text-muted-foreground">
@@ -55,7 +55,7 @@ export function WhyConFuseSection() {
               <div role="listitem" className="why-row grid gap-2 border-t border-border py-6 sm:grid-cols-[3rem_minmax(0,1fr)] md:py-7">
                 <span className="why-idx font-mono text-xs text-dim sm:pt-1">0{index + 1}</span>
                 <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] md:gap-8">
-                  <h3 className="why-title font-sans text-[17px] font-semibold tracking-[-0.01em]">{reason.title}</h3>
+                  <h3 className="why-title font-sans text-[17px] font-normal tracking-[-0.01em]">{reason.title}</h3>
                   <p className="text-sm leading-relaxed text-muted-foreground">{reason.body}</p>
                 </div>
               </div>

@@ -90,12 +90,15 @@ export function ContextFlow() {
   const cyc = { ['--cycle' as string]: `${CYCLE}s` }
 
   return (
-    <div ref={viewRef} data-visible={visible} className="frame relative overflow-hidden p-5 sm:p-8 md:p-10" style={cyc}>
-      <div className="mb-8 flex items-center justify-between gap-4 border-b border-border pb-4 md:mb-10">
-        <span className="label">Context Layer</span>
+    <div ref={viewRef} data-visible={visible} className="frame relative overflow-hidden" style={cyc}>
+      {/* macOS-style title bar */}
+      <div className="window-bar bg-card/70">
+        <span className="traffic" aria-hidden="true"><i /><i /><i /></span>
+        <span className="flex-1 text-center text-[13px] text-muted-foreground">Context Layer</span>
         <span className="hidden font-mono text-xs text-subtle sm:inline">sources → confuse → agents</span>
       </div>
 
+      <div className="p-5 sm:p-8 md:p-10">
       <div ref={box} className="relative grid grid-cols-1 items-center gap-12 md:grid-cols-[1fr_auto_1fr] md:gap-8">
         <svg
           className="pointer-events-none absolute inset-0 h-full w-full"
@@ -128,7 +131,7 @@ export function ContextFlow() {
             <div
               key={c.id}
               ref={(el) => { srcRefs.current[i] = el }}
-              className={`reveal rounded-md border border-border bg-card px-3 py-2.5 ${visible ? 'flow-edge' : ''}`}
+              className={`reveal rounded-[10px] border border-border bg-card px-3 py-2.5 shadow-card ${visible ? 'flow-edge' : ''}`}
               data-visible={visible}
               style={{ ['--d' as string]: `${i * 80}ms`, ['--fd' as string]: `${1.4 + i * IN_STEP}s` }}
             >
@@ -138,7 +141,7 @@ export function ContextFlow() {
               </div>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {c.items.map((it) => (
-                  <li key={it.label} className="inline-flex items-center gap-1.5 rounded border border-border px-1.5 py-0.5 text-xs text-muted-foreground">
+                  <li key={it.label} className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {it.icon && <img src={it.icon} alt="" className={`h-3.5 w-3.5 object-contain ${iconTone(it.icon)}`} />}
                     {it.label}
@@ -153,12 +156,12 @@ export function ContextFlow() {
         <div ref={coreWrap} className="relative flex flex-col items-center gap-3 justify-self-center">
           <div
             ref={core}
-            className={`flex h-28 w-28 items-center justify-center rounded-[24px] border border-border bg-card md:h-32 md:w-32 ${visible ? 'flow-edge' : ''}`}
+            className={`flex h-28 w-28 items-center justify-center rounded-[24px] border border-border bg-card shadow-card md:h-32 md:w-32 ${visible ? 'flow-edge' : ''}`}
             style={{ ['--fd' as string]: `${1.4 + 0.6}s` }}
           >
             <LogoMark className="h-14 w-auto text-foreground md:h-16" />
           </div>
-          <span className="relative rounded bg-card px-2 text-sm font-semibold tracking-[-0.01em]">ConFuse</span>
+          <span className="relative rounded bg-[hsl(var(--window))] px-2 text-sm font-medium tracking-[-0.01em]">ConFuse</span>
         </div>
 
         {/* agents */}
@@ -167,7 +170,7 @@ export function ContextFlow() {
             <div
               key={label}
               ref={(el) => { agentRefs.current[i] = el }}
-              className={`reveal rounded-md border border-border bg-card px-3 py-3 ${visible ? 'flow-edge' : ''}`}
+              className={`reveal rounded-[10px] border border-border bg-card px-3 py-3 shadow-card ${visible ? 'flow-edge' : ''}`}
               data-visible={visible}
               style={{ ['--d' as string]: `${400 + i * 100}ms`, ['--fd' as string]: `${1.4 + OUT_START + 0.6 + i * IN_STEP}s` }}
             >
@@ -177,6 +180,7 @@ export function ContextFlow() {
             </div>
           ))}
         </div>
+      </div>
       </div>
     </div>
   )

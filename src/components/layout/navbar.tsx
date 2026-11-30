@@ -17,7 +17,7 @@ import { ThemeToggle } from '@/components/layout/ThemeToggle'
  * whole auth area (Sign In and the primary CTA included) for surfaces like docs
  * that keep a navigation-only bar. Every other page keeps the default behaviour.
  *
- * Follows the shared design system: sticky translucent bar (64px, iOS-style blur), hairline
+ * Follows the shared design system: sticky translucent bar (56px, no hairline, Devin-style), pill
  * `border-border`, `.container-lg` width, default <Button> for the primary CTA,
  * no glows and 0.2s transitions only.
  */
@@ -66,14 +66,14 @@ export function Navbar({ showUserMenu = true, showAuth = true }: { showUserMenu?
 
   const primaryCta = (className?: string) =>
     signedIn ? (
-      <Button asChild variant="secondary" className={className} data-testid="navbar-cta">
+      <Button asChild size="sm" className={className} data-testid="navbar-cta">
         <Link href="/dashboard" onClick={() => setOpen(false)}>
           Dashboard
           <ArrowRight aria-hidden />
         </Link>
       </Button>
     ) : (
-      <Button onClick={goToLogin} variant="secondary" className={className} data-testid="navbar-cta">
+      <Button onClick={goToLogin} size="sm" className={className} data-testid="navbar-cta">
         Get started
         <ArrowRight aria-hidden />
       </Button>
@@ -82,12 +82,12 @@ export function Navbar({ showUserMenu = true, showAuth = true }: { showUserMenu?
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 w-full border-b border-border text-foreground transition-colors duration-200',
-        open ? 'bg-background' : 'bg-background/80 backdrop-blur-xl backdrop-saturate-150'
+        'sticky top-0 z-40 w-full text-foreground transition-colors duration-200',
+        open ? 'bg-background' : 'bg-background/85 backdrop-blur-xl backdrop-saturate-150'
       )}
       data-testid="navbar"
     >
-      <div className="container-lg mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-8">
+      <div className="container-lg mx-auto flex h-14 w-full max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-8">
         <Link
           href="/"
           className={cn('flex items-center gap-2.5 rounded-sm', focusRing)}
@@ -102,9 +102,9 @@ export function Navbar({ showUserMenu = true, showAuth = true }: { showUserMenu?
               key={l.href}
               href={l.href}
               className={cn(
-                'rounded-lg px-3 py-2 text-[15px] font-medium transition-colors duration-200',
+                'rounded-full px-3 py-1 text-[15px] font-normal transition-colors duration-150',
                 focusRing,
-                isActive(l.href) ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+                isActive(l.href) ? 'text-foreground' : 'text-foreground/65 hover:text-foreground'
               )}
               aria-current={isActive(l.href) ? 'page' : undefined}
               data-testid={l.testId}
@@ -123,12 +123,12 @@ export function Navbar({ showUserMenu = true, showAuth = true }: { showUserMenu?
                   <span className="max-w-[160px] truncate text-sm text-muted-foreground" data-testid="navbar-user">
                     {user?.name || user?.email}
                   </span>
-                  <Button variant="outline" onClick={logout} data-testid="navbar-sign-out">
+                  <Button variant="outline" size="sm" onClick={logout} data-testid="navbar-sign-out">
                     Sign Out
                   </Button>
                 </>
               ) : showSignIn ? (
-                <Button variant="ghost" onClick={goToLogin} data-testid="navbar-sign-in">
+                <Button variant="outline" size="sm" onClick={goToLogin} data-testid="navbar-sign-in">
                   Sign In
                 </Button>
               ) : null}
@@ -155,7 +155,7 @@ export function Navbar({ showUserMenu = true, showAuth = true }: { showUserMenu?
       {open && (
         <div
           id="navbar-mobile-menu"
-          className="absolute inset-x-0 top-full h-[calc(100dvh-64px)] overflow-y-auto bg-background px-4 pb-8 pt-4 animate-in fade-in-0 duration-200 sm:px-8 md:hidden"
+          className="absolute inset-x-0 top-full h-[calc(100dvh-56px)] overflow-y-auto bg-background px-4 pb-8 pt-4 animate-in fade-in-0 duration-200 sm:px-8 md:hidden"
           data-testid="navbar-mobile-menu"
         >
           <nav className="flex flex-col gap-2" aria-label="Mobile">

@@ -8,10 +8,11 @@ import { Providers } from './providers'
 import { StructuredData } from '@/components/StructuredData'
 
 // Self-hosted so the production build never depends on a font CDN being
-// reachable at build time. Geist (Vercel, OFL) for text and headings, Geist
-// Mono for code and version tags: the pairing most dev-tool / AI startups use.
+// reachable at build time. Inter Tight (OFL) for text and headings: the
+// closest free match to the neo-grotesk used by Devin's marketing site, and
+// the tight cut of the Inter their app UI uses. Geist Mono for code.
 const sans = localFont({
-  src: './fonts/Geist-Variable.woff2',
+  src: './fonts/InterTight-Variable.woff2',
   weight: '100 900',
   style: 'normal',
   display: 'swap',

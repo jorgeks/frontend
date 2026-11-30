@@ -11,8 +11,10 @@ import { SOURCE_CATEGORIES } from './integrations'
  * prefers-reduced-motion.
  */
 
-const panel = 'overflow-hidden rounded-xl border border-border bg-card/60 shadow-card'
-const head = 'flex items-center justify-between border-b border-border px-4 py-2.5'
+const panel = 'overflow-hidden rounded-xl border border-border bg-card shadow-float'
+const head = 'flex items-center gap-3 border-b border-border px-4 py-2.5'
+/** Inactive macOS window: grey traffic lights. */
+const Dots = () => <span className="traffic traffic-idle" aria-hidden="true"><i /><i /><i /></span>
 
 /** 5x5 dot matrix with a diagonal stepped scan (Linear-style loader). */
 function DotMatrix({ offset = 0 }: { offset?: number }) {
@@ -39,7 +41,8 @@ export function SyncVisual() {
   return (
     <div className={panel} aria-hidden="true">
       <div className={head}>
-        <span className="label">Real-time sync</span>
+        <Dots />
+        <span className="label flex-1">Real-time sync</span>
         <span className="font-mono text-xs text-subtle">webhooks</span>
       </div>
       <ul className="divide-y divide-border">
@@ -69,7 +72,8 @@ export function GraphVisual() {
   return (
     <div className={panel} aria-hidden="true">
       <div className={head}>
-        <span className="label">Knowledge graph</span>
+        <Dots />
+        <span className="label flex-1">Knowledge graph</span>
         <span className="flex items-center gap-3 font-mono text-xs text-subtle">
           <span className="inline-flex items-center gap-1.5"><i className="h-1.5 w-1.5 bg-foreground/80" />code</span>
           <span className="inline-flex items-center gap-1.5"><i className="h-1.5 w-1.5 border border-foreground/60" />docs</span>
@@ -114,7 +118,8 @@ export function ToolVisual() {
   return (
     <div className={`${panel} font-mono text-[12.5px] leading-[1.7]`} aria-hidden="true">
       <div className={head}>
-        <span className="label font-sans">MCP · get_context</span>
+        <Dots />
+        <span className="label flex-1 font-sans">MCP · get_context</span>
         <span className="text-xs text-subtle">structured</span>
       </div>
       <pre className="overflow-hidden px-4 py-4 text-muted-foreground">
@@ -141,7 +146,8 @@ export function ScopeVisual() {
   return (
     <div className={panel} aria-hidden="true">
       <div className={head}>
-        <span className="label">Explicit scoping</span>
+        <Dots />
+        <span className="label flex-1">Explicit scoping</span>
         <span className="font-mono text-xs text-subtle">row-level</span>
       </div>
       <div className="px-4 py-3">

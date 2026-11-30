@@ -63,7 +63,7 @@ export function SectionHeading({
   return (
     <Reveal className={`max-w-3xl text-left md:mx-auto md:text-center ${className}`}>
       <p className="eyebrow mb-5 text-subtle">{eyebrow}</p>
-      <h2 className="mb-5 text-3xl font-semibold leading-[1.12] tracking-[-0.028em] md:text-[2.75rem]">{title}</h2>
+      <h2 className="mb-5 text-3xl font-normal leading-[1.15] tracking-[-0.02em] md:text-[2.75rem]">{title}</h2>
       {lede && <p className="text-lg leading-relaxed text-muted-foreground">{lede}</p>}
     </Reveal>
   );
@@ -92,7 +92,7 @@ export function ProblemSolutionSection() {
                 className="cell-hover border-border p-7 [&:not(:first-child)]:border-t sm:[&:nth-child(2)]:border-l sm:[&:nth-child(2)]:border-t-0 sm:[&:nth-child(4)]:border-l xl:border-t-0 xl:[&:not(:first-child)]:border-l xl:[&:not(:first-child)]:border-t-0"
               >
                 <ProblemGlyph kind={problem.glyph} />
-                <h3 className="mb-3 mt-6 font-sans text-[17px] font-semibold tracking-[-0.01em]">{problem.title}</h3>
+                <h3 className="mb-3 mt-6 font-sans text-[17px] font-normal tracking-[-0.01em]">{problem.title}</h3>
                 <p className="text-sm leading-relaxed text-muted-foreground">{problem.body}</p>
               </Reveal>
             ))}
@@ -129,8 +129,8 @@ export function ProblemSolutionSection() {
                     >
                       <solution.icon className="h-5 w-5" aria-hidden="true" />
                     </div>
-                    <span className="mb-2 font-mono text-xs text-primary">{solution.step}</span>
-                    <h3 className="mb-3 font-sans text-xl font-semibold tracking-[-0.015em]">{solution.title}</h3>
+                    <span className="mb-2 font-mono text-xs text-subtle">{solution.step}</span>
+                    <h3 className="mb-3 font-sans text-xl font-normal tracking-[-0.01em]">{solution.title}</h3>
                     <p className="max-w-sm text-[15px] leading-relaxed text-muted-foreground">{solution.body}</p>
                   </Reveal>
                 </li>

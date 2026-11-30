@@ -228,10 +228,10 @@ export function LandingFeatures() {
               <div className={`xl:sticky xl:top-24 xl:self-start ${gi % 2 ? "xl:order-2" : ""}`}>
                 <Reveal>
                   <p className="eyebrow mb-5 text-subtle">
-                    <span className="font-mono text-primary">0{gi + 1}</span>
+                    <span className="font-mono text-subtle">0{gi + 1}</span>
                     {group.label}
                   </p>
-                  <h2 className="mb-4 text-3xl font-semibold leading-[1.12] tracking-[-0.028em] md:text-4xl">
+                  <h2 className="mb-4 text-3xl font-normal leading-[1.15] tracking-[-0.02em] md:text-4xl">
                     {group.title}
                   </h2>
                   <p className="max-w-md text-lg leading-relaxed text-muted-foreground">{group.subtitle}</p>
@@ -261,7 +261,7 @@ export function LandingFeatures() {
                       data-testid={`feature-${feature.id}`}
                       className="spotlight spotlight-soft cell-hover h-full p-6 md:p-8"
                     >
-                      <h3 className="mb-2.5 font-sans text-base font-semibold tracking-[-0.01em]">
+                      <h3 className="mb-2.5 font-sans text-base font-medium tracking-[-0.01em]">
                         {feature.title}
                       </h3>
                       <p className="text-sm leading-relaxed text-muted-foreground">
