@@ -1,7 +1,7 @@
 'use client'
 
 import { Reveal } from "./Reveal";
-import { Plug, Layers, MessageCircleQuestion } from "lucide-react";
+import { LiveDemo } from "./LiveDemo";
 import { ProblemGlyph, type GlyphKind } from "./ProblemGlyph";
 
 const PROBLEMS = [
@@ -27,26 +27,6 @@ const PROBLEMS = [
   },
 ];
 
-const SOLUTIONS = [
-  {
-    icon: Plug,
-    step: "01",
-    title: "Connect",
-    body: "Bring your repositories, documentation, conversations, and logs together in minutes — no migration, no busywork.",
-  },
-  {
-    icon: Layers,
-    step: "02",
-    title: "Unify",
-    body: "ConFuse weaves them into one living context layer that understands how your work fits together and keeps itself current.",
-  },
-  {
-    icon: MessageCircleQuestion,
-    step: "03",
-    title: "Ask",
-    body: "Get grounded answers with sources — in your browser, or inside the AI agents your team already uses.",
-  },
-];
 
 /** Section heading: eyebrow, H2 and lede, centred in the 768px column. */
 export function SectionHeading({
@@ -110,32 +90,9 @@ export function ProblemSolutionSection() {
                 layer — and delivers it wherever questions get asked.</>}
           />
 
-          <Reveal plain className="stepper relative" >
-            {/* hairline connector, drawn once; then one signal per 8s cycle
-                runs 01 → 03 and each step's ring flashes as it passes */}
-            <div className="pointer-events-none absolute left-[calc((100%-4rem)/6)] right-[calc((100%-4rem)/6)] top-[22px] hidden h-px md:block" aria-hidden="true">
-              <div className="grow-x h-full w-full bg-foreground/15" style={{ ['--d' as string]: "300ms" }} />
-              <svg className="absolute inset-0 h-px w-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 100 1">
-                <line x1="0" y1="0.5" x2="100" y2="0.5" pathLength={100} stroke="hsl(var(--brand))" strokeWidth={1.25} vectorEffect="non-scaling-stroke" className="flow-signal" style={{ ['--d' as string]: "1.6s" }} />
-              </svg>
-            </div>
-            <ol className="grid gap-10 md:grid-cols-3 md:gap-8">
-              {SOLUTIONS.map((solution, index) => (
-                <li key={solution.step}>
-                  <Reveal delay={200 + index * 180} className="flex flex-col items-start text-left md:items-center md:text-center">
-                    <div
-                      className="flow-edge relative z-10 mb-7 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background text-foreground/80"
-                      style={{ ['--fd' as string]: `${1.6 + [0, 0.12, 0.7][index]}s` }}
-                    >
-                      <solution.icon className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <span className="mb-2 font-mono text-xs text-subtle">{solution.step}</span>
-                    <h3 className="mb-3 font-sans text-xl font-normal tracking-[-0.01em]">{solution.title}</h3>
-                    <p className="max-w-sm text-[15px] leading-relaxed text-muted-foreground">{solution.body}</p>
-                  </Reveal>
-                </li>
-              ))}
-            </ol>
+          {/* live demo: the product walkthrough, Connect → Unify → Ask */}
+          <Reveal className="scroll-mt-24">
+            <div id="live-demo"><LiveDemo /></div>
           </Reveal>
         </div>
       </section>

@@ -676,3 +676,32 @@
 .flow-strike { stroke: hsl(var(--brand)); stroke-width: 1; transform-box: fill-box; transform-origin: left; transform: scaleX(0); animation: cf-grow .5s cubic-bezier(.4, 0, .2, 1) forwards; animation-delay: var(--d, .2s); }
 .cf-trace-ink { stroke: hsl(var(--foreground) / .6); }
 @media (prefers-reduced-motion: reduce) { .flow-strike { animation: none; transform: none; } }
+
+/* ── Live demo (product walkthrough) ─────────────────────────────────── */
+.demo-screen { animation: demo-screen .38s cubic-bezier(.23, 1, .32, 1) both; }
+@keyframes demo-screen { from { opacity: .4; transform-origin: top left; } }
+.demo-hl { position: relative; box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 3.5px hsl(var(--brand) / .75); animation: demo-hl .5s cubic-bezier(.23, 1, .32, 1) .45s both; }
+@keyframes demo-hl { from { box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 8px hsl(var(--brand) / 0); } }
+.demo-caret { display: inline-block; width: 1px; height: 1em; margin-left: 1px; vertical-align: -2px; background: currentColor; }
+.demo-dim { animation: demo-fade .3s cubic-bezier(.4, 0, .2, 1) both; }
+.demo-pop { animation: demo-pop .38s cubic-bezier(.23, 1, .32, 1) both; }
+@keyframes demo-fade { from { opacity: 0; } }
+@keyframes demo-pop { from { opacity: 0; transform: translateY(6px) scale(.985); } }
+.demo-pick { background: hsl(var(--foreground) / .06); box-shadow: inset 0 0 0 1px hsl(var(--brand) / .55); }
+.demo-row-in { animation: demo-pop .45s cubic-bezier(.23, 1, .32, 1) .25s both; }
+.demo-spin { animation: demo-spin 1s cubic-bezier(.4, 0, .2, 1) .8s 2; }
+@keyframes demo-spin { to { transform: rotate(360deg); } }
+.demo-switch { position: relative; width: 26px; height: 15px; border-radius: 9999px; background: hsl(var(--cta)); }
+.demo-switch::after { content: ""; position: absolute; top: 2px; right: 2px; width: 11px; height: 11px; border-radius: 9999px; background: hsl(var(--cta-foreground)); }
+.demo-late { animation: demo-fade .3s cubic-bezier(.4, 0, .2, 1) 1.9s both; }
+.demo-skel { transform-origin: left; animation: demo-grow .5s cubic-bezier(.23, 1, .32, 1) var(--d, 0ms) both; }
+@keyframes demo-grow { from { transform: scaleX(0); opacity: 0; } }
+.demo-fill { width: 0; animation: demo-fill var(--dur) linear forwards; }
+@keyframes demo-fill { to { width: 100%; } }
+.demo-ctl { display: inline-flex; height: 28px; width: 28px; align-items: center; justify-content: center; border-radius: 9999px; color: hsl(var(--foreground) / .75); transition: background-color .2s cubic-bezier(.4, 0, .2, 1), color .2s; }
+.demo-ctl:hover:not(:disabled) { background: hsl(var(--foreground) / .06); color: hsl(var(--foreground)); }
+.demo-ctl:disabled { opacity: .3; }
+.demo-ctl:focus-visible { outline: none; box-shadow: 0 0 0 2px hsl(var(--ring)); }
+@media (prefers-reduced-motion: reduce) {
+  .demo-screen, .demo-hl, .demo-dim, .demo-pop, .demo-row-in, .demo-spin, .demo-late, .demo-skel { animation: none; }
+}
