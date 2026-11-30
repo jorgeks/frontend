@@ -31,8 +31,8 @@ const SRC_SHARE = 0.38
 const SEND_STAGGER = 120
 /** How long a source card shows the item it picked before its ball leaves (ms). */
 const PICK_MS = 200
-/** The reply streams the way Claude's does: a word or two per tick, once the tool call is back. */
-const STREAM_TICK = 38
+/** The reply streams the way Claude's does: a word at a time at its usual reading pace, once the tool call is back. */
+const STREAM_TICK = 70
 const tokens = (t: string) => t.match(/\S+\s*/g) ?? []
 const LINE_TOKENS = ANSWER.map((l) => tokens(l.text))
 const END_TOKENS = tokens(CONCLUSION)
@@ -133,11 +133,13 @@ export function ContextFlow() {
     // every source is back: the reply streams in, one or two words per tick
     const back = REQ_MS + PICK_MS + SEND_STAGGER * (SOURCE_CATEGORIES.length - 1) + TRIP_MS + 150
     let n = 0, t = back
+    const ALL = [...LINE_TOKENS.flat(), ...END_TOKENS]
     while (n < TOTAL_TOKENS) {
-      n = Math.min(TOTAL_TOKENS, n + 1 + (n % 3 === 1 ? 1 : 0))
+      n = Math.min(TOTAL_TOKENS, n + (n % 5 === 2 ? 2 : 1))
       const k = n
       at(t, () => setTyped(k))
-      t += STREAM_TICK + (k % 4 === 0 ? 22 : 0)
+      // Claude's pace: steady words, a short breath after each sentence
+      t += STREAM_TICK + (k % 3 === 0 ? 25 : 0) + (/[.;:]\s*$/.test(ALL[k - 1] ?? '') ? 160 : 0)
     }
     at(t, () => setPhase('answered'))
   }
