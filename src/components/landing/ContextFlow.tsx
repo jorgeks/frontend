@@ -215,6 +215,7 @@ export function ContextFlow() {
   const card = 'cf-card rounded-[10px] border bg-card text-left shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
   return (
+    <>
     <div ref={viewRef} data-visible={visible} className="frame relative overflow-hidden">
       {/* macOS-style title bar */}
       <div className="window-bar bg-card/70" data-zoom-fade>
@@ -419,27 +420,7 @@ export function ContextFlow() {
           >
             <LogoMark className="h-20 w-auto text-foreground md:h-24" />
           </div>
-          {/* fixed height so swapping label for button never moves the brain */}
-          <div className="flex h-7 items-center">
-          {phase === 'answered' ? (
-            // after the first answer: on to the problem section, through the zoom
-            <button
-              type="button"
-              data-zoom-fade
-              onClick={() => {
-                // smooth scroll runs the zoom into the brain on the way down
-                const el = document.getElementById('whats-confuse')
-                if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 64, behavior: 'smooth' })
-              }}
-              className="stage-in relative inline-flex h-7 items-center gap-1.5 rounded-full bg-foreground px-3 text-[13px] font-medium text-background transition-opacity hover:opacity-85"
-            >
-              What&apos;s ConFuse?
-              <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          ) : (
-            <span data-zoom-fade className="relative rounded bg-[hsl(var(--window))] px-2 text-sm font-medium tracking-[-0.01em]">ConFuse</span>
-          )}
-          </div>
+          <span data-zoom-fade className="relative rounded bg-[hsl(var(--window))] px-2 text-sm font-medium tracking-[-0.01em]">ConFuse</span>
         </div>
 
         {/* what ConFuse unifies, by category */}
@@ -513,5 +494,26 @@ export function ContextFlow() {
       </div>
 
     </div>
+
+    {/* after the first answer: a cue to keep scrolling, centred under the window; it runs the zoom on the way down.
+        The row keeps its height so nothing moves when the button appears. */}
+    <div className="mt-3 flex h-9 justify-center">
+      {phase === 'answered' && (
+              <button
+                type="button"
+                data-zoom-fade
+                onClick={() => {
+                  // smooth scroll runs the zoom into the brain on the way down
+                  const el = document.getElementById('whats-confuse')
+                  if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 64, behavior: 'smooth' })
+                }}
+                className="stage-in relative inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-[14px] font-medium text-background transition-opacity hover:opacity-85"
+              >
+                What&apos;s ConFuse?
+                <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+      )}
+    </div>
+    </>
   )
 }
