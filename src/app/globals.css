@@ -722,6 +722,6 @@
 /* Hero connectors (ratel.sh, measured): base 1.25px ink at 25%; the active
    route turns brand at 2px over .3s cubic-bezier(.4,0,.2,1). A small token
    rides the active route (ratel moves items along its lines). */
-.cf-run { stroke: hsl(var(--foreground)); stroke-dasharray: 0.001 0.999; stroke-dashoffset: 0.001; opacity: 0; animation: cf-run 2.4s linear infinite; animation-delay: var(--d, 0s); }
+.cf-run { stroke: hsl(var(--brand)); stroke-dasharray: 0.001 0.999; stroke-dashoffset: 0.001; opacity: 0; animation: cf-run 3.6s linear infinite; animation-delay: var(--d, 0s); }
 @keyframes cf-run { 0% { stroke-dashoffset: 0.001; opacity: 1; } 92% { opacity: 1; } 100% { stroke-dashoffset: -0.999; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cf-run { display: none; } }

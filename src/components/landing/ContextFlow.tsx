@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { LogoMark } from '@/components/brand/Logo'
+import { LOGO_VIEWBOX } from '@/components/brand/logo-path'
+import { BRAIN_ANCHORS, BRAIN_ROUTES } from './brain-routes'
 import { SOURCE_CATEGORIES, iconTone } from './integrations'
 import { useInView } from './Reveal'
 import { AgentLogo } from './AgentLogos'
@@ -37,6 +39,7 @@ export function ContextFlow() {
   const srcRefs = useRef<(HTMLDivElement | null)[]>([])
   const agentRefs = useRef<(HTMLDivElement | null)[]>([])
   const [lines, setLines] = useState<Line[]>([])
+  const [trips, setTrips] = useState<Record<string, string>>({})
   const [size, setSize] = useState({ w: 0, h: 0 })
   const [focus, setFocus] = useState<Focus>(null)
   const [touched, setTouched] = useState(false)
@@ -73,24 +76,16 @@ export function ContextFlow() {
       const vertical = br.width < 768
       const cx = cr.left - br.left + cr.width / 2
       const cy = cr.top - br.top + cr.height / 2
-      // Tentacles: lines grow out of the brain drawing itself, fanned along
-      // its outline (an ellipse fitted to the mark), not out of a card edge.
-      const mark = c.querySelector('svg')?.getBoundingClientRect() ?? cr
-      const mx = mark.left - br.left + mark.width / 2
-      const my = mark.top - br.top + mark.height / 2
-      const rx = mark.width / 2
-      const ry = mark.height / 2
-      const onBrain = (k: number, n: number, side: -1 | 1): [number, number] => {
-        const t = n > 1 ? k / (n - 1) - 0.5 : 0 // -0.5 .. 0.5
-        if (vertical) {
-          const x = mx + t * rx * 1.1
-          const dy = ry * 0.9 * Math.sqrt(Math.max(0, 1 - ((x - mx) / rx) ** 2))
-          return [x, my + side * dy]
-        }
-        const y = my + t * ry * 1.1
-        const dx = rx * 0.9 * Math.sqrt(Math.max(0, 1 - ((y - my) / ry) ** 2))
-        return [mx + side * dx, y]
-      }
+      // Tentacles attach to real ink points on the brain's outer edge, and
+      // the travelling balls run through the drawing along BRAIN_ROUTES.
+      const markEl = c.querySelector('svg')
+      const mark = markEl?.getBoundingClientRect() ?? cr
+      const [vbX, vbY, vbW] = LOGO_VIEWBOX.split(' ').map(Number)
+      const k = mark.width / vbW
+      const toBox = ([x, y]: readonly [number, number] | [number, number]): [number, number] =>
+        [mark.left - br.left + (x - vbX) * k, mark.top - br.top + (y - vbY) * k]
+      const inA = BRAIN_ANCHORS.L.map(toBox)
+      const outA = BRAIN_ANCHORS.R.map(toBox)
       // Bezier curves converging on ConFuse, as in ratel.sh's "From real runs
       // to better agents" diagram (measured): quiet base, one active route.
       const curve = (x1: number, y1: number, x2: number, y2: number) =>
@@ -107,21 +102,32 @@ export function ContextFlow() {
         next.push(line(
           vertical ? r.left - br.left + r.width / 2 : r.right - br.left,
           vertical ? r.bottom - br.top : r.top - br.top + r.height / 2,
-          ...onBrain(i, srcEls.length, -1),
+          ...inA[Math.min(i, inA.length - 1)],
           i * IN_STEP,
         ))
       })
       agentEls.forEach((el, i) => {
         const r = el.getBoundingClientRect()
         next.push(line(
-          ...onBrain(i, agentEls.length, 1),
+          ...outA[Math.min(i, outA.length - 1)],
           vertical ? r.left - br.left + r.width / 2 : r.left - br.left,
           vertical ? r.top - br.top : r.top - br.top + r.height / 2,
           OUT_START + i * IN_STEP,
         ))
       })
+      // full journeys: source tentacle -> through the brain -> agent tentacle
+      const nS = srcEls.length
+      const trips: Record<string, string> = {}
+      for (let si = 0; si < nS; si++) {
+        for (let ai = 0; ai < agentEls.length; ai++) {
+          const route = BRAIN_ROUTES[`${Math.min(si, inA.length - 1)}-${Math.min(ai, outA.length - 1)}`] ?? []
+          const mid = route.map(toBox).map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
+          trips[`${si}-${ai}`] = `${next[si].d} ${mid} ${next[nS + ai].d.replace(/^M/, 'L')}`
+        }
+      }
       setSize({ w: br.width, h: br.height })
       setLines(next)
+      setTrips(trips)
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -194,18 +200,6 @@ export function ContextFlow() {
                   data-dim={focus !== null && !lineLit(i)}
                 />
               ))}
-              {lineLit(i) && (
-                <path
-                  key={focusKey}
-                  d={l.d}
-                  pathLength={1}
-                  fill="none"
-                  strokeWidth={6}
-                  strokeLinecap="round"
-                  className="cf-run"
-                  style={{ ['--d' as string]: `${i >= nSrc ? 0.6 : 0}s` }}
-                />
-              )}
             </g>
           ))}
         </svg>
@@ -285,6 +279,34 @@ export function ContextFlow() {
             </button>
           ))}
         </div>
+
+        {/* balls ride whole trips, above the brain: source -> through the mark -> agent */}
+        <svg
+          data-zoom-fade
+          className="pointer-events-none absolute inset-0 z-10 h-full w-full overflow-visible"
+          width={size.w}
+          height={size.h}
+          viewBox={`0 0 ${size.w || 1} ${size.h || 1}`}
+          aria-hidden="true"
+        >
+          {focus && Object.entries(trips)
+            .filter(([key]) => {
+              const [si, ai] = key.split('-').map(Number)
+              return focus.kind === 'src' ? si === focus.i : ai === focus.i
+            })
+            .map(([key, d], n) => (
+              <path
+                key={`${focusKey}-${key}`}
+                d={d}
+                pathLength={1}
+                fill="none"
+                strokeWidth={6}
+                strokeLinecap="round"
+                className="cf-run"
+                style={{ ['--d' as string]: `${n * 0.35}s` }}
+              />
+            ))}
+        </svg>
       </div>
       </div>
 
