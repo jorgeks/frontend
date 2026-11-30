@@ -715,3 +715,7 @@
 .cf-pulse { stroke: hsl(var(--brand)); stroke-dasharray: 6 200; stroke-dashoffset: 6; opacity: 0; animation: cf-pulse 1.1s cubic-bezier(.4, 0, .2, 1) forwards; animation-delay: var(--d, 0s); }
 @keyframes cf-pulse { 0% { stroke-dashoffset: 6; opacity: 1; } 85% { opacity: 1; } 100% { stroke-dashoffset: -100; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cf-pulse { display: none; } }
+
+/* Hero connectors: beam layer (see Beam in ContextFlow) */
+.cf-beam { animation: demo-fade .3s cubic-bezier(.4, 0, .2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .cf-beam { display: none; } }

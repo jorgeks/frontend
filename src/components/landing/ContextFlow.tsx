@@ -14,7 +14,7 @@ const AGENTS = ['Cursor', 'Windsurf', 'Claude Desktop']
 const IN_STEP = 0.12
 const OUT_START = 0.75
 
-type Line = { d: string; delay: number }
+type Line = { d: string; delay: number; a: [number, number]; b: [number, number] }
 
 type Focus = { kind: 'src' | 'agent'; i: number } | null
 
@@ -26,6 +26,45 @@ type Focus = { kind: 'src' | 'agent'; i: number } | null
  * Paths are measured from the DOM: left-to-right on desktop, top-to-bottom on
  * phones.
  */
+/**
+ * Travelling beam (the Vercel / Inngest / Magic UI "animated beam"): a
+ * gradient in user space slides from the route's start to its end, so only
+ * a short bright segment of the stroke shows at a time, fading at both
+ * ends. Brand colour at the head, transparent tail. Runs while the route is
+ * lit; the tour moves focus every 2.6s, so it reads as data flowing, not
+ * as a loop.
+ */
+function Beam({ id, line, delay }: { id: string; line: Line; delay: number }) {
+  const [x1, y1] = line.a
+  const [x2, y2] = line.b
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1
+  const ux = (x2 - x1) / len
+  const uy = (y2 - y1) / len
+  const seg = Math.min(140, len * 0.45)
+  // gradient spans [p - seg, p]; p travels from start to end + seg
+  const from = (k: number) => `${x1 + ux * k}`
+  const fromY = (k: number) => `${y1 + uy * k}`
+  const dur = `${1.6 + len / 900}s`
+  const begin = `${delay}s`
+  return (
+    <>
+      <defs>
+        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={from(-seg)} y1={fromY(-seg)} x2={from(0)} y2={fromY(0)}>
+          <stop offset="0" stopColor="hsl(var(--brand))" stopOpacity="0" />
+          <stop offset=".7" stopColor="hsl(var(--brand))" stopOpacity=".6" />
+          <stop offset=".92" stopColor="hsl(var(--brand))" stopOpacity="1" />
+          <stop offset="1" stopColor="hsl(var(--brand))" stopOpacity="0" />
+          <animate attributeName="x1" values={`${from(-seg)};${from(len)}`} dur={dur} begin={begin} repeatCount="indefinite" />
+          <animate attributeName="x2" values={`${from(0)};${from(len + seg)}`} dur={dur} begin={begin} repeatCount="indefinite" />
+          <animate attributeName="y1" values={`${fromY(-seg)};${fromY(len)}`} dur={dur} begin={begin} repeatCount="indefinite" />
+          <animate attributeName="y2" values={`${fromY(0)};${fromY(len + seg)}`} dur={dur} begin={begin} repeatCount="indefinite" />
+        </linearGradient>
+      </defs>
+      <path d={line.d} fill="none" stroke={`url(#${id})`} strokeWidth={1.5} strokeLinecap="round" className="cf-beam" />
+    </>
+  )
+}
+
 export function ContextFlow() {
   const [viewRef, visible] = useInView<HTMLDivElement>()
   const box = useRef<HTMLDivElement>(null)
@@ -70,60 +109,36 @@ export function ContextFlow() {
       const vertical = br.width < 768
       const cx = cr.left - br.left + cr.width / 2
       const cy = cr.top - br.top + cr.height / 2
-      // Orthogonal routing with rounded elbows (circuit / bus style): each
-      // line leaves its card, runs to a shared bus halfway across, turns,
-      // and enters ConFuse head-on. Vertical on phones.
-      const R = 10
-      const elbow = (x1: number, y1: number, x2: number, y2: number, bus: number) => {
-        if (vertical) {
-          const dx = x2 - x1
-          if (Math.abs(dx) < 1) return `M${x1},${y1} V${y2}`
-          const r = Math.min(R, Math.abs(dx) / 2, Math.abs(bus - y1), Math.abs(y2 - bus))
-          const sx = Math.sign(dx)
-          return `M${x1},${y1} V${bus - r} Q${x1},${bus} ${x1 + sx * r},${bus} H${x2 - sx * r} Q${x2},${bus} ${x2},${bus + r} V${y2}`
-        }
-        const dy = y2 - y1
-        if (Math.abs(dy) < 1) return `M${x1},${y1} H${x2}`
-        const r = Math.min(R, Math.abs(dy) / 2, Math.abs(bus - x1), Math.abs(x2 - bus))
-        const sy = Math.sign(dy)
-        return `M${x1},${y1} H${bus - r} Q${bus},${y1} ${bus},${y1 + sy * r} V${y2 - sy * r} Q${bus},${y2} ${bus + r},${y2} H${x2}`
-      }
+      // Hairline curves, as on Vercel / Inngest diagrams: the route itself
+      // stays quiet; motion comes from a short beam that travels along it.
+      const curve = (x1: number, y1: number, x2: number, y2: number) =>
+        vertical
+          ? `M${x1},${y1} C${x1},${(y1 + y2) / 2} ${x2},${(y1 + y2) / 2} ${x2},${y2}`
+          : `M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`
+      const line = (x1: number, y1: number, x2: number, y2: number, delay: number): Line =>
+        ({ d: curve(x1, y1, x2, y2), delay, a: [x1, y1], b: [x2, y2] })
       const next: Line[] = []
       const srcEls = srcRefs.current.filter(Boolean) as HTMLDivElement[]
       const agentEls = agentRefs.current.filter(Boolean) as HTMLDivElement[]
-      const srcEdge = vertical
-        ? Math.max(...srcEls.map((el) => el.getBoundingClientRect().bottom - br.top))
-        : Math.max(...srcEls.map((el) => el.getBoundingClientRect().right - br.left))
-      const agentEdge = vertical
-        ? Math.min(...agentEls.map((el) => el.getBoundingClientRect().top - br.top))
-        : Math.min(...agentEls.map((el) => el.getBoundingClientRect().left - br.left))
-      const inBus = vertical ? (srcEdge + (cr.top - br.top)) / 2 : (srcEdge + (cr.left - br.left)) / 2
-      const outBus = vertical ? (wr.bottom - br.top + agentEdge) / 2 : (cr.right - br.left + agentEdge) / 2
       srcEls.forEach((el, i) => {
         const r = el.getBoundingClientRect()
-        next.push({
-          d: elbow(
-            vertical ? r.left - br.left + r.width / 2 : r.right - br.left,
-            vertical ? r.bottom - br.top : r.top - br.top + r.height / 2,
-            vertical ? cx : cr.left - br.left,
-            vertical ? cr.top - br.top : cy,
-            inBus
-          ),
-          delay: i * IN_STEP,
-        })
+        next.push(line(
+          vertical ? r.left - br.left + r.width / 2 : r.right - br.left,
+          vertical ? r.bottom - br.top : r.top - br.top + r.height / 2,
+          vertical ? cx : cr.left - br.left,
+          vertical ? cr.top - br.top : cy,
+          i * IN_STEP,
+        ))
       })
       agentEls.forEach((el, i) => {
         const r = el.getBoundingClientRect()
-        next.push({
-          d: elbow(
-            vertical ? cx : cr.right - br.left,
-            vertical ? wr.bottom - br.top + 4 : cy,
-            vertical ? r.left - br.left + r.width / 2 : r.left - br.left,
-            vertical ? r.top - br.top : r.top - br.top + r.height / 2,
-            outBus
-          ),
-          delay: OUT_START + i * IN_STEP,
-        })
+        next.push(line(
+          vertical ? cx : cr.right - br.left,
+          vertical ? wr.bottom - br.top + 4 : cy,
+          vertical ? r.left - br.left + r.width / 2 : r.left - br.left,
+          vertical ? r.top - br.top : r.top - br.top + r.height / 2,
+          OUT_START + i * IN_STEP,
+        ))
       })
       setSize({ w: br.width, h: br.height })
       setLines(next)
@@ -179,8 +194,7 @@ export function ContextFlow() {
               />
               {lineLit(i) && (
                 <g key={focusKey}>
-                  <path d={l.d} pathLength={100} fill="none" strokeWidth={1.25} className="cf-trace cf-trace-ink" style={{ ['--d' as string]: `${i >= nSrc ? 0.25 : 0}s` }} />
-                  <path d={l.d} pathLength={100} fill="none" strokeWidth={2} strokeLinecap="round" className="cf-pulse" style={{ ['--d' as string]: `${i >= nSrc ? 0.45 : 0.1}s` }} />
+                  <Beam id={`beam-${i}`} line={l} delay={i >= nSrc ? 0.5 : (i % nSrc) * 0.12} />
                 </g>
               )}
             </g>
