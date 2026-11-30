@@ -8,7 +8,7 @@ import { SOURCE_CATEGORIES, iconTone } from './integrations'
 import { useInView } from './Reveal'
 import { ArrowDown, ArrowUp, Check, FilePen, Plus, RotateCcw } from 'lucide-react'
 import { AgentLogo } from './AgentLogos'
-import { AGENTS, ANSWER, CONCLUSION, EDIT, INTRO, PLAN, QUESTION, useAgent } from './agent-context'
+import { AGENTS, ANSWER, CONCLUSION, EDIT, FOLLOW_UP, INTRO, PLAN, QUESTION, useAgent } from './agent-context'
 
 const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
@@ -32,13 +32,18 @@ const SEND_STAGGER = 120
 /** How long a source card shows the item it picked before its ball leaves (ms). */
 const PICK_MS = 200
 /** The reply streams the way Claude's does: a word at a time at its usual reading pace, once the tool call is back. */
-const STREAM_TICK = 70
+const STREAM_TICK = 95
 const tokens = (t: string) => t.match(/\S+\s*/g) ?? []
-/** The agent's turn, in order: intro, one cited line per source, plan, the edit (one step), conclusion. */
-const SEGMENTS = [tokens(INTRO), ...ANSWER.map((l) => tokens(l.text)), tokens(PLAN), ['edit'], tokens(CONCLUSION)]
+/**
+ * The agent's turn, in order: intro, one cited line per source, plan, a second
+ * ConFuse call (one step), its answer, the edit (one step), conclusion.
+ */
+const SEGMENTS = [tokens(INTRO), ...ANSWER.map((l) => tokens(l.text)), tokens(PLAN), ['call'], tokens(FOLLOW_UP.text), ['edit'], tokens(CONCLUSION)]
 const LINE0 = 1
 const PLAN_SEG = LINE0 + ANSWER.length
-const EDIT_SEG = PLAN_SEG + 1
+const CALL_SEG = PLAN_SEG + 1
+const FOLLOW_SEG = CALL_SEG + 1
+const EDIT_SEG = FOLLOW_SEG + 1
 const END_SEG = EDIT_SEG + 1
 /** token offset where each segment starts, then the total */
 const OFFSETS = SEGMENTS.reduce<number[]>((acc, t) => [...acc, acc[acc.length - 1] + t.length], [0])
@@ -82,6 +87,9 @@ export function ContextFlow() {
   /** sources whose cited item has been picked out (the card lights, then its ball leaves) */
   const [picked, setPicked] = useState<boolean[]>(() => SOURCE_CATEGORIES.map(() => false))
   const timers = useRef<number[]>([])
+  /** the chat body follows the stream, like an agent panel does */
+  const chatBody = useRef<HTMLDivElement>(null)
+  useEffect(() => { const el = chatBody.current; if (el) el.scrollTop = el.scrollHeight }, [typed])
   const clear = () => { timers.current.forEach((t) => window.clearTimeout(t)); timers.current = [] }
   const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms))
 
@@ -142,14 +150,25 @@ export function ContextFlow() {
     const ALL = SEGMENTS.flat()
     while (n < TOTAL_TOKENS) {
       const editNext = n === OFFSETS[EDIT_SEG]
-      n = Math.min(TOTAL_TOKENS, editNext ? n + 1 : n + (n % 5 === 2 ? 2 : 1))
+      const callNext = n === OFFSETS[CALL_SEG]
+      n = Math.min(TOTAL_TOKENS, editNext || callNext ? n + 1 : n + (n % 5 === 2 ? 2 : 1))
       const k = n
       // the edit is a step, not words: the agent works on the file for a moment
-      if (editNext) t += 650
+      if (editNext) t += 900
       at(t, () => setTyped(k))
+      if (callNext) {
+        // mid-task the agent asks ConFuse again: one trip to the source that knows, and back
+        const si = FOLLOW_UP.source
+        ball('q2', `req-${a}-${si}`, REQ_MS, t)
+        at(t + REQ_MS, () => { setActive((v) => v.map((x, j) => (j === si ? true : x))) })
+        ball('r2', `res-${si}-${a}`, TRIP_MS, t + REQ_MS + PICK_MS)
+        at(t + REQ_MS + PICK_MS + TRIP_MS * SRC_SHARE, () => setActive((v) => v.map((x, j) => (j === si ? false : x))))
+        t += REQ_MS + PICK_MS + TRIP_MS + 250
+        continue
+      }
       // Claude's pace: steady words, a short breath after each sentence or line
-      t += STREAM_TICK + (k % 3 === 0 ? 25 : 0) + (editNext || /[.;:]\s*$/.test(ALL[k - 1] ?? '') ? 160 : 0)
-      if (OFFSETS.includes(k)) t += 60
+      t += STREAM_TICK + (k % 3 === 0 ? 30 : 0) + (editNext || /[.;:]\s*$/.test(ALL[k - 1] ?? '') ? 220 : 0)
+      if (OFFSETS.includes(k)) t += 90
     }
     at(t, () => setPhase('answered'))
   }
@@ -274,7 +293,7 @@ export function ContextFlow() {
             ))}
           </div>
 
-          <div className="flex min-h-0 flex-1 flex-col gap-2.5 px-3.5 py-3 text-[12.5px] leading-snug">
+          <div ref={chatBody} className="cf-chat-body flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-3.5 py-3 text-[12.5px] leading-snug">
             {phase === 'idle' ? (
               // empty state: who is connected, and to what
               <div className="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
@@ -332,6 +351,32 @@ export function ContextFlow() {
                       )
                     })}
                     {typed > OFFSETS[PLAN_SEG] && <p className="pt-0.5">{seg(typed, PLAN_SEG)}</p>}
+                    {typed > OFFSETS[CALL_SEG] && (
+                      // the second call: what the agent still needed, and the one source that answered
+                      <div className="stage-in flex items-center gap-2 rounded-[10px] border border-border px-3 py-1.5 font-mono text-[11px]">
+                        <LogoMark className={`h-[13px] w-auto shrink-0 text-foreground ${typed > OFFSETS[FOLLOW_SEG] ? '' : 'animate-pulse opacity-60'}`} />
+                        <span className="shrink-0 text-foreground">get_context</span>
+                        <span className="min-w-0 truncate text-subtle">“{FOLLOW_UP.query}”</span>
+                        {(() => { const C = SOURCE_CATEGORIES[FOLLOW_UP.source].icon; const ok = typed > OFFSETS[FOLLOW_SEG]; return (
+                          <span className={`relative ml-auto inline-flex shrink-0 transition-colors duration-300 ${ok ? 'text-foreground' : 'text-subtle/50'}`}>
+                            <C className="h-3 w-3" aria-hidden="true" />
+                            <span className={`absolute -bottom-[3px] -right-[5px] inline-flex h-[8px] w-[8px] items-center justify-center rounded-full bg-foreground text-background ring-[1.5px] ring-card transition-[opacity,transform] duration-300 ${ok ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`} aria-hidden="true">
+                              <Check className="h-[6px] w-[6px]" strokeWidth={4} />
+                            </span>
+                          </span>
+                        ) })()}
+                      </div>
+                    )}
+                    {typed > OFFSETS[FOLLOW_SEG] && (
+                      <p>
+                        {seg(typed, FOLLOW_SEG)}
+                        {done(typed, FOLLOW_SEG) && (() => { const C = SOURCE_CATEGORIES[FOLLOW_UP.source].icon; return (
+                          <span className="stage-in ml-1 inline-flex translate-y-[-1px] items-center gap-1 whitespace-nowrap rounded-md border border-border px-1.5 align-middle font-mono text-[10px] text-muted-foreground">
+                            <C className="h-2.5 w-2.5" aria-hidden="true" />{FOLLOW_UP.cite}
+                          </span>
+                        ) })()}
+                      </p>
+                    )}
                     {typed > OFFSETS[EDIT_SEG] && (
                       // the edit, as the IDE shows it: file, what changed, lines added and removed
                       <div className="stage-in rounded-[8px] border border-border px-2.5 py-1.5 font-mono text-[11px]">

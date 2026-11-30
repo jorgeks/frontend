@@ -23,8 +23,15 @@ export const ANSWER: { text: string; cite: string; item: string }[] = [
   { text: 'The 401s come from clients that don’t refresh.', cite: 'auth-api logs', item: 'AWS' },
 ]
 export const PLAN = 'Plan: keep the 15-min TTL, refresh the token in the API client.'
+/** Mid-task the agent needs one more thing and asks ConFuse again (illustrative); the answer comes from repositories. */
+export const FOLLOW_UP = {
+  query: 'token refresh in other clients',
+  text: 'The web app already refreshes on 401 in web/auth/refresh.ts; reuse that flow.',
+  cite: 'web/auth/refresh.ts',
+  source: 0,
+}
 /** The change the agent makes (illustrative). */
-export const EDIT = { file: 'src/api/client.ts', what: 'refresh on 401 and retry once', add: 14, del: 2 }
+export const EDIT = { file: 'src/api/client.ts', what: 'refresh on 401 like the web app, retry once', add: 14, del: 2 }
 export const CONCLUSION = 'Done. TTL unchanged, as the security policy requires.'
 
 type Ctx = {
