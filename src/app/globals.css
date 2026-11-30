@@ -754,6 +754,13 @@
 .cf-chat .cf-input { background: var(--chat-input, transparent); }
 .cf-chat .cf-send { background: var(--chat-send, hsl(var(--foreground))); color: var(--chat-send-fg, hsl(var(--background))); }
 
+/* Hint over Send until the visitor tries the demo; it pulses once when the soft gate holds the scroll */
+.cf-hint { background: hsl(var(--foreground)); color: hsl(var(--background)); box-shadow: 0 8px 24px -8px rgb(0 0 0 / .35); animation: cf-hint-in .38s cubic-bezier(.23, 1, .32, 1) .8s both; }
+.cf-hint::after { content: ''; position: absolute; right: 22px; top: 100%; border: 6px solid transparent; border-top-color: hsl(var(--foreground)); }
+.cf-hint:not([data-nudge="0"]) { animation: cf-hint-pulse .9s cubic-bezier(.4, 0, .2, 1); }
+@keyframes cf-hint-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes cf-hint-pulse { 0%, 100% { transform: none; } 25% { transform: translateY(-4px) scale(1.04); } 50% { transform: none; } 75% { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .cf-hint { animation: none; } }
 /* Agents to add: dashed slot until added, then a solid card with a check */
 .cf-agent[data-on="false"] { border-style: dashed; border-color: hsl(var(--foreground) / .2); opacity: .7; }
 .cf-agent[data-on="false"]:hover { opacity: 1; border-color: hsl(var(--foreground) / .35); }

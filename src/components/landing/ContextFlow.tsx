@@ -80,6 +80,37 @@ export function ContextFlow() {
   const [pulses, setPulses] = useState<{ id: string; d: string; dur: number }[]>([])
   // the mini chat: idle (prompt ready) -> sent (balls flying, get_context) -> answered
   const [phase, setPhase] = useState<'idle' | 'sent' | 'called' | 'answered'>('idle')
+  /** bumps each time the hint should pulse */
+  const [nudge, setNudge] = useState(0)
+  const phaseRef = useRef(phase)
+  phaseRef.current = phase
+  /**
+   * Soft gate: on desktop, the first time the visitor scrolls past the demo
+   * without pressing Send, the page holds for a moment and the hint pulses.
+   * Scrolling on lets them through; it never holds again, and never on touch
+   * or with reduced motion.
+   */
+  useEffect(() => {
+    if (!window.matchMedia('(pointer: fine) and (min-width: 1024px)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let state: 'armed' | 'holding' | 'done' = 'armed'
+    let timer = 0
+    const onWheel = (e: WheelEvent) => {
+      if (state === 'done' || e.deltaY <= 0 || phaseRef.current !== 'idle') return
+      const el = document.getElementById('live-demo')
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      if (r.top > 180 || r.bottom < 0) return
+      e.preventDefault()
+      if (state === 'armed') {
+        state = 'holding'
+        setNudge((n) => n + 1)
+        timer = window.setTimeout(() => { state = 'done' }, 900)
+      }
+    }
+    window.addEventListener('wheel', onWheel, { passive: false })
+    return () => { window.removeEventListener('wheel', onWheel); window.clearTimeout(timer) }
+  }, [])
   /** how many sources have answered: each one adds its cited line to the reply */
   const [got, setGot] = useState(0)
   /** how many reply tokens have streamed in */
@@ -410,14 +441,23 @@ export function ContextFlow() {
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />Ask again
                 </button>
               ) : (
-                <button
-                  type="button"
-                  onClick={send}
-                  disabled={phase !== 'idle' || !selected.length}
-                  className="cf-send inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium transition-opacity disabled:opacity-30"
-                >
-                  Send <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
+                <span className="relative inline-flex">
+                  {/* the visitor hasn't tried it yet: a hint over Send (it pulses once if they scroll past) */}
+                  {phase === 'idle' && selected.length > 0 && (
+                    <span role="note" data-nudge={nudge} className="cf-hint pointer-events-none absolute bottom-[calc(100%+10px)] right-0 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[12px] font-medium">
+                      Press Send to see ConFuse at work
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={send}
+                    disabled={phase !== 'idle' || !selected.length}
+                    data-hint={phase === 'idle' && selected.length > 0}
+                    className="cf-send inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium transition-opacity disabled:opacity-30"
+                  >
+                    Send <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </span>
               )}
             </div>
           </div>
