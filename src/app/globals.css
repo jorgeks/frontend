@@ -739,3 +739,10 @@
 .cf-agent[data-on="false"] .cf-agent-logo { filter: grayscale(1); }
 .cf-agent-mark { border-color: hsl(var(--foreground) / .2); color: hsl(var(--muted-foreground)); transition: background-color .3s cubic-bezier(.4, 0, .2, 1), color .3s cubic-bezier(.4, 0, .2, 1), border-color .3s cubic-bezier(.4, 0, .2, 1); }
 .cf-agent[data-on="true"] .cf-agent-mark { background: hsl(var(--foreground)); border-color: hsl(var(--foreground)); color: hsl(var(--background)); }
+
+/* Hero mini chat: room kept from the start, it opens once an agent is added */
+.cf-chat { opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .45s cubic-bezier(.23, 1, .32, 1), transform .45s cubic-bezier(.23, 1, .32, 1); }
+.cf-chat[data-on="true"] { opacity: 1; transform: none; pointer-events: auto; }
+.cf-chat[data-on="true"] .cf-send:not(:disabled) { animation: cf-nudge 2.4s cubic-bezier(.4, 0, .2, 1) .6s infinite; }
+@keyframes cf-nudge { 0%, 70%, 100% { box-shadow: 0 0 0 0 hsl(var(--foreground) / .25); } 85% { box-shadow: 0 0 0 6px hsl(var(--foreground) / 0); } }
+@media (prefers-reduced-motion: reduce) { .cf-chat { transition: none; } .cf-chat[data-on="true"] .cf-send { animation: none; } }

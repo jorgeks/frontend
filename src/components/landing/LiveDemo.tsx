@@ -22,7 +22,8 @@ const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
  * Live demo: the product walkthrough (the Supademo linked from the hero),
  * rebuilt screen by screen in the site's macOS look and told as one
  * successful run: connect a repository, let ConFuse keep it in sync, then
- * plug ConFuse into the agent picked in the hero and ask. Chapter copy is the old
+ * plug ConFuse into the agent picked in the hero (asking it happens in the
+ * hero's mini chat, so it is not repeated here). Chapter copy is the old
  * Connect / Unify / Ask section, verbatim; captions are the walkthrough's
  * own step texts. Screen data (repos, URL, configs) is what the
  * walkthrough shows; the MCP URL is masked.
@@ -49,7 +50,7 @@ const CHAPTERS = [
   },
 ]
 
-type Screen = 'overview' | 'provider' | 'url' | 'config' | 'repos' | 'agents' | 'cc-add' | 'cc-ask' | 'cc-answer'
+type Screen = 'overview' | 'provider' | 'url' | 'config' | 'repos' | 'agents' | 'cc-add'
 
 const BEATS: { ch: number; screen: Screen; caption: string }[] = [
   { ch: 0, screen: 'overview', caption: 'Here is the page to connect repositories.' },
@@ -59,8 +60,6 @@ const BEATS: { ch: number; screen: Screen; caption: string }[] = [
   { ch: 1, screen: 'repos', caption: 'Auto-sync: automatically re-sync this repository on a schedule.' },
   { ch: 2, screen: 'agents', caption: 'Use the MCP URL or the JSON schemas to connect to ConFuse.' },
   { ch: 2, screen: 'cc-add', caption: 'Use the JSON schema to connect {agent} to ConFuse.' },
-  { ch: 2, screen: 'cc-ask', caption: '{agent} calls ConFuse’s get_context tool.' },
-  { ch: 2, screen: 'cc-answer', caption: 'Grounded answers with sources.' },
 ]
 
 const BEAT_MS = 3400
@@ -347,7 +346,6 @@ const AGENT_SETUP: Record<AgentName, { file: string; json: string }> = {
   },
 }
 
-const QUESTION = 'How does authentication work in dealmate-auth-api?'
 
 function AgentConfig({ agent }: { agent: AgentName }) {
   const setup = AGENT_SETUP[agent]
@@ -363,47 +361,10 @@ function AgentConfig({ agent }: { agent: AgentName }) {
   )
 }
 
-function AgentChat({ agent, answered }: { agent: AgentName; answered: boolean }) {
-  return (
-    <div className="flex h-full flex-col bg-card px-8 py-6 text-[12px]">
-      <div className="ml-auto max-w-[80%] rounded-[12px] bg-foreground/[0.06] px-3.5 py-2.5">
-        {answered ? QUESTION : <Typed text={QUESTION} />}
-      </div>
-
-      <div className={`mt-5 inline-flex w-fit items-center gap-2 rounded-full border border-border px-3 py-1 font-mono text-[10.5px] ${answered ? '' : 'demo-late'}`}>
-        <span className="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
-        ConFuse · get_context
-        <span className="text-subtle">chunks · entities · relationships</span>
-      </div>
-
-      {answered && (
-        <div className="stage-in mt-4 flex gap-3">
-          <AgentLogo name={agent} className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
-          <div className="min-w-0 flex-1">
-            <div className="space-y-2" aria-hidden="true">
-              {[92, 78, 85, 54].map((w, i) => (
-                <span key={i} className="demo-skel block h-[7px] rounded-full bg-foreground/[0.08]" style={{ width: `${w}%`, ['--d' as string]: `${i * 90}ms` }} />
-              ))}
-            </div>
-            <p className="mt-4 text-[11px] text-subtle">
-              Sources <span className="ml-1 rounded-full border border-border px-2 py-0.5 font-mono text-[10px] text-foreground">Skyto-inc/dealmate-auth-api</span>
-            </p>
-          </div>
-        </div>
-      )}
-
-      <div className="mt-auto flex h-9 items-center rounded-[10px] border border-border px-3 text-[11px] text-subtle">
-        Ask {agent}…
-      </div>
-    </div>
-  )
-}
-
 /* ── Player ──────────────────────────────────────────────────────────── */
 
 function Canvas({ screen, agent }: { screen: Screen; agent: AgentName }) {
   if (screen === 'cc-add') return <AgentConfig agent={agent} />
-  if (screen === 'cc-ask' || screen === 'cc-answer') return <AgentChat agent={agent} answered={screen === 'cc-answer'} />
   if (screen === 'agents') return <><AppHeader tab="agents" /><Agents /></>
   if (screen === 'overview') return <><AppHeader tab="overview" /><Overview hlRepo repos={1} /></>
   if (screen === 'repos') return <Repos withNew />

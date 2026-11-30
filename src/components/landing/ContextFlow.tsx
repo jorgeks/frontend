@@ -6,9 +6,9 @@ import { LOGO_VIEWBOX } from '@/components/brand/logo-path'
 import { BRAIN_ANCHORS, BRAIN_ROUTES } from './brain-routes'
 import { SOURCE_CATEGORIES, iconTone } from './integrations'
 import { useInView } from './Reveal'
-import { ArrowDown, Check, Plus } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, Plus, RotateCcw } from 'lucide-react'
 import { AgentLogo } from './AgentLogos'
-import { AGENTS, useAgent } from './agent-context'
+import { AGENTS, QUESTION, QUESTION_SOURCE, useAgent } from './agent-context'
 
 const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
@@ -24,21 +24,17 @@ type Line = { d: string; delay: number; a: [number, number]; b: [number, number]
 const TRIP_MS = 3200
 /** Share of the trip spent on the source tentacle: that line stays lit this long. */
 const SRC_SHARE = 0.38
-/** Pauses between sends, per source, cycled: irregular so lines never fire in step. */
-const GAPS = [
-  [900, 4200, 2600, 5400],
-  [2400, 3100, 6000, 1800],
-  [4100, 2200, 3600, 5000],
-  [1600, 5600, 2900, 3800],
-]
+/** On send, sources fire one after another, this far apart (ms). */
+const SEND_STAGGER = 320
 
 /**
- * Product scene. The visitor adds the agents they use on the right (one or
- * several; the live demo below follows the last one added). Every source on
- * the left sends data now and then, with pauses: a ball rides its tentacle,
- * runs through the brain's strokes and comes out to each added agent. Until
- * an agent is added, every agent reads "Disconnected" and nothing flows. A source line is ink
- * only while it sends, then eases back to the resting grey.
+ * Product scene, played by the visitor. Agents on the right start
+ * "Disconnected"; adding one (or several) opens a mini chat for the last one
+ * added, with the walkthrough's question ready. Pressing Send fires the flow:
+ * each source sends once, a ball rides its tentacle, runs through the brain's
+ * strokes and comes out to that agent, which then shows ConFuse's
+ * get_context call and the answer with its source. Nothing moves until then.
+ * A source line is ink only while it sends, then eases back to the resting grey.
  * State changes use ratel's measured timing (stroke .3s, cubic-bezier(.4,0,.2,1)).
  * Paths are measured from the DOM: left-to-right on desktop, top-to-bottom on
  * phones.
@@ -53,38 +49,43 @@ export function ContextFlow() {
   const [lines, setLines] = useState<Line[]>([])
   const [trips, setTrips] = useState<Record<string, string>>({})
   const [size, setSize] = useState({ w: 0, h: 0 })
-  const { selected, toggle } = useAgent()
-  const selRef = useRef(selected)
-  selRef.current = selected
+  const { selected, toggle, focus, setFocus } = useAgent()
   const [active, setActive] = useState<boolean[]>(() => SOURCE_CATEGORIES.map(() => false))
-  // each pulse keeps the agents it was sent to, so changing the pick mid-trip doesn't make it jump
-  const [pulses, setPulses] = useState<{ id: number; src: number; to: number[] }[]>([])
+  const [pulses, setPulses] = useState<{ id: number; src: number; to: number }[]>([])
+  // the mini chat: idle (prompt ready) -> sent (balls flying, get_context) -> answered
+  const [phase, setPhase] = useState<'idle' | 'sent' | 'called' | 'answered'>('idle')
+  const timers = useRef<number[]>([])
+  const clear = () => { timers.current.forEach((t) => window.clearTimeout(t)); timers.current = [] }
+  const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms))
 
-  // Each source sends on its own irregular rhythm while the scene is visible.
+  // a new agent in focus (or none) starts a fresh chat; nothing flows on its own
   useEffect(() => {
-    if (!visible) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const timers: number[] = []
-    let id = 0
-    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms))
+    clear()
+    setPulses([])
+    setActive(SOURCE_CATEGORIES.map(() => false))
+    setPhase('idle')
+  }, [focus, selected.length])
+  useEffect(() => clear, [])
+
+  /** Send: every source answers once, staggered, through the brain to the agent in focus. */
+  const send = () => {
+    clear()
+    setPhase('sent')
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      at(300, () => setPhase('answered'))
+      return
+    }
     SOURCE_CATEGORIES.forEach((_, si) => {
-      let k = 0
-      const send = () => {
-        const pid = ++id
-        // nothing flows until an agent is connected
-        if (selRef.current.length) {
-          setPulses((p) => [...p, { id: pid, src: si, to: [...selRef.current] }])
-          setActive((a) => a.map((v, j) => (j === si ? true : v)))
-          at(TRIP_MS * SRC_SHARE, () => setActive((a) => a.map((v, j) => (j === si ? false : v))))
-          at(TRIP_MS + 50, () => setPulses((p) => p.filter((x) => x.id !== pid)))
-        }
-        const gaps = GAPS[si % GAPS.length]
-        at(TRIP_MS * SRC_SHARE + gaps[k++ % gaps.length], send)
-      }
-      at(GAPS[si % GAPS.length][0], send)
+      at(SEND_STAGGER * si, () => {
+        setPulses((p) => [...p, { id: si, src: si, to: focus }])
+        setActive((a) => a.map((v, j) => (j === si ? true : v)))
+        at(TRIP_MS * SRC_SHARE, () => setActive((a) => a.map((v, j) => (j === si ? false : v))))
+        at(TRIP_MS + 50, () => setPulses((p) => p.filter((x) => x.id !== si)))
+      })
     })
-    return () => timers.forEach((t) => window.clearTimeout(t))
-  }, [visible])
+    at(TRIP_MS * 0.5, () => setPhase('called'))
+    at(SEND_STAGGER * (SOURCE_CATEGORIES.length - 1) + TRIP_MS, () => setPhase('answered'))
+  }
 
   useIso(() => {
     const measure = () => {
@@ -256,8 +257,8 @@ export function ContextFlow() {
           </div>
           {/* fixed height so swapping label for button never moves the brain */}
           <div className="flex h-7 items-center">
-          {selected.length ? (
-            // once an agent is connected: on to the problem section, through the zoom
+          {phase === 'answered' ? (
+            // after the first answer: on to the problem section, through the zoom
             <button
               type="button"
               data-zoom-fade
@@ -317,10 +318,10 @@ export function ContextFlow() {
           viewBox={`0 0 ${size.w || 1} ${size.h || 1}`}
           aria-hidden="true"
         >
-          {pulses.flatMap((p) => p.to.map((a) => (
+          {pulses.map((p) => (
             <path
-              key={`${p.id}-${a}`}
-              d={trips[`${p.src}-${a}`]}
+              key={p.id}
+              d={trips[`${p.src}-${p.to}`]}
               pathLength={1}
               fill="none"
               strokeWidth={6}
@@ -328,8 +329,77 @@ export function ContextFlow() {
               className="cf-trip"
               style={{ ['--dur' as string]: `${TRIP_MS}ms` }}
             />
-          )))}
+          ))}
         </svg>
+      </div>
+
+      {/* mini chat in the agent in focus: space kept from the start so nothing jumps when it opens */}
+      <div data-zoom-fade className="mt-8 flex justify-end">
+        <div
+          className="cf-chat w-full rounded-[12px] border border-border bg-card shadow-card md:max-w-[440px]"
+          data-on={selected.length > 0}
+          aria-hidden={!selected.length}
+        >
+          <div className="flex items-center gap-1 border-b border-border px-3 py-2 text-[12px] text-muted-foreground">
+            {(selected.length ? selected : [focus]).map((i) => (
+              <button
+                key={i}
+                type="button"
+                tabIndex={selected.length ? 0 : -1}
+                onClick={() => setFocus(i)}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 transition-colors ${i === focus ? 'bg-foreground/[0.06] text-foreground' : 'hover:text-foreground'}`}
+              >
+                <AgentLogo name={AGENTS[i]} className="h-3.5 w-3.5" />{AGENTS[i]}
+              </button>
+            ))}
+          </div>
+          <div className="space-y-3 px-3 py-3 text-[13px]">
+            {phase !== 'idle' && (
+              <div className="stage-in ml-auto w-fit max-w-[90%] rounded-[10px] bg-foreground/[0.06] px-3 py-2">{QUESTION}</div>
+            )}
+            {(phase === 'called' || phase === 'answered') && (
+              <div className="stage-in inline-flex w-fit items-center gap-2 rounded-full border border-border px-2.5 py-0.5 font-mono text-[10.5px]">
+                <span className={`h-1.5 w-1.5 rounded-full bg-foreground ${phase === 'called' ? 'animate-pulse' : ''}`} aria-hidden="true" />
+                ConFuse · get_context
+              </div>
+            )}
+            {phase === 'answered' && (
+              <div className="stage-in flex gap-2.5">
+                <AgentLogo name={AGENTS[focus]} className="mt-0.5 h-3.5 w-3.5 shrink-0 text-foreground" />
+                <div className="min-w-0 flex-1">
+                  <div className="space-y-1.5" aria-hidden="true">
+                    {[92, 78, 60].map((w, i) => (
+                      <span key={i} className="demo-skel block h-[6px] rounded-full bg-foreground/[0.08]" style={{ width: `${w}%`, ['--d' as string]: `${i * 90}ms` }} />
+                    ))}
+                  </div>
+                  <p className="mt-2.5 text-[11px] text-subtle">
+                    Sources <span className="ml-1 rounded-full border border-border px-2 py-0.5 font-mono text-[10px] text-foreground">{QUESTION_SOURCE}</span>
+                  </p>
+                </div>
+              </div>
+            )}
+            <div className="flex items-center gap-2 rounded-[10px] border border-border py-1 pl-3 pr-1">
+              <span className={`min-w-0 flex-1 truncate ${phase === 'idle' ? 'text-foreground' : 'text-subtle'}`}>
+                {phase === 'idle' ? QUESTION : `Ask ${AGENTS[focus]}…`}
+              </span>
+              {phase === 'answered' ? (
+                <button type="button" onClick={send} className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground" aria-label="Ask again">
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={send}
+                  disabled={phase !== 'idle' || !selected.length}
+                  className="cf-send inline-flex h-7 w-7 items-center justify-center rounded-full bg-foreground text-background transition-opacity disabled:opacity-30"
+                  aria-label="Send"
+                >
+                  <ArrowUp className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
       </div>
 

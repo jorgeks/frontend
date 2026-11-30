@@ -6,6 +6,10 @@ import { createContext, useCallback, useContext, useState } from 'react'
 export const AGENTS = ['Cursor', 'Windsurf', 'Claude Desktop'] as const
 export type AgentName = (typeof AGENTS)[number]
 
+/** The walkthrough's use case: the question asked, and the source it cites. */
+export const QUESTION = 'How does authentication work in dealmate-auth-api?'
+export const QUESTION_SOURCE = 'Skyto-inc/dealmate-auth-api'
+
 type Ctx = {
   /** Agents the visitor added in the hero, in the order they were added. */
   selected: number[]
