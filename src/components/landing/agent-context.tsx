@@ -13,11 +13,12 @@ export type AgentName = (typeof AGENTS)[number]
  * logs), so the source that lights up in the diagram is the one cited.
  */
 export const QUESTION = 'Why is the session token TTL 15 minutes, and can I raise it?'
-export const ANSWER: { text: string; cite: string }[] = [
-  { text: 'The 15-minute TTL is set in auth/session.ts.', cite: 'auth/session.ts' },
-  { text: 'The security policy caps access tokens at 15 minutes; longer sessions use refresh tokens.', cite: 'Security policy' },
-  { text: 'It was cut from 24 hours in #security after a leaked-token incident.', cite: '#security' },
-  { text: 'The 401 spikes in the auth-api logs since then come from clients that don’t refresh.', cite: 'auth-api logs' },
+/** item: the pill in that source's card that holds the cited piece (lit when it is read). */
+export const ANSWER: { text: string; cite: string; item: string }[] = [
+  { text: 'The 15-minute TTL is set in auth/session.ts.', cite: 'auth/session.ts', item: 'GitHub' },
+  { text: 'The security policy caps access tokens at 15 minutes; longer sessions use refresh tokens.', cite: 'Security policy', item: '.md' },
+  { text: 'It was cut from 24 hours in #security after a leaked-token incident.', cite: '#security', item: 'Slack' },
+  { text: 'The 401 spikes in the auth-api logs since then come from clients that don’t refresh.', cite: 'auth-api logs', item: 'AWS' },
 ]
 export const CONCLUSION = 'So don’t raise it: fix token refresh in the client.'
 

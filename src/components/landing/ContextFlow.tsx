@@ -28,7 +28,9 @@ const TRIP_MS = 3200
 /** Share of the trip spent on the source tentacle: that line stays lit this long. */
 const SRC_SHARE = 0.38
 /** On send, sources fire one after another, this far apart (ms). */
-const SEND_STAGGER = 320
+const SEND_STAGGER = 420
+/** How long a source card shows the item it picked before its ball leaves (ms). */
+const PICK_MS = 550
 
 /**
  * Product scene, played by the visitor and read from their side: agents on
@@ -61,6 +63,8 @@ export function ContextFlow() {
   const [phase, setPhase] = useState<'idle' | 'sent' | 'called' | 'answered'>('idle')
   /** how many sources have answered: each one adds its cited line to the reply */
   const [got, setGot] = useState(0)
+  /** sources whose cited item has been picked out (the card lights, then its ball leaves) */
+  const [picked, setPicked] = useState<boolean[]>(() => SOURCE_CATEGORIES.map(() => false))
   const timers = useRef<number[]>([])
   const clear = () => { timers.current.forEach((t) => window.clearTimeout(t)); timers.current = [] }
   const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms))
@@ -72,6 +76,7 @@ export function ContextFlow() {
     setActive(SOURCE_CATEGORIES.map(() => false))
     setPhase('idle')
     setGot(0)
+    setPicked(SOURCE_CATEGORIES.map(() => false))
   }, [focus, selected.length])
   useEffect(() => clear, [])
 
@@ -92,6 +97,7 @@ export function ContextFlow() {
     clear()
     setPulses([])
     setGot(0)
+    setPicked(SOURCE_CATEGORIES.map(() => false))
     setPhase('sent')
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       at(300, () => { setGot(SOURCE_CATEGORIES.length); setPhase('answered') })
@@ -100,14 +106,19 @@ export function ContextFlow() {
     const a = focus
     SOURCE_CATEGORIES.forEach((_, si) => {
       ball(`q${si}`, `req-${a}-${si}`, REQ_MS, 0)
-      const back = REQ_MS + SEND_STAGGER * si
-      at(back, () => setActive((v) => v.map((x, j) => (j === si ? true : x))))
+      // the question reaches the source; the card lights and the cited item is
+      // picked out first, then the answer ball leaves
+      const back = REQ_MS + PICK_MS + SEND_STAGGER * si
+      at(back - PICK_MS, () => {
+        setPicked((v) => v.map((x, j) => (j === si ? true : x)))
+        setActive((v) => v.map((x, j) => (j === si ? true : x)))
+      })
       at(back + TRIP_MS * SRC_SHARE, () => setActive((v) => v.map((x, j) => (j === si ? false : x))))
       ball(`r${si}`, `res-${si}-${a}`, TRIP_MS, back)
       at(back + TRIP_MS, () => setGot(si + 1))
     })
     at(REQ_MS * 0.45, () => setPhase('called'))
-    at(REQ_MS + SEND_STAGGER * (SOURCE_CATEGORIES.length - 1) + TRIP_MS + 400, () => setPhase('answered'))
+    at(REQ_MS + PICK_MS + SEND_STAGGER * (SOURCE_CATEGORIES.length - 1) + TRIP_MS + 400, () => setPhase('answered'))
   }
 
   useIso(() => {
@@ -352,8 +363,8 @@ export function ContextFlow() {
         </svg>
 
         {/* the user's side: their agents, facing the brain */}
-        <div data-zoom-fade className="relative grid grid-cols-3 gap-2 md:grid-cols-1 md:gap-3 md:justify-self-start md:w-full md:max-w-[220px]" role="group" aria-label="Connect your AI agent or IDE">
-          <p className="col-span-3 text-xs text-subtle md:absolute md:-top-7 md:left-0 md:col-span-1">Connect your AI agent or IDE</p>
+        <div data-zoom-fade className="relative grid grid-cols-3 gap-2 md:grid-cols-1 md:gap-3 md:justify-self-start md:w-full md:max-w-[220px]" role="group" aria-label="Add the agents you use">
+          <p className="col-span-3 text-xs text-subtle md:absolute md:-top-7 md:left-0 md:col-span-1">Add the agents you use</p>
           {AGENTS.map((label, i) => {
             const on = selected.includes(i)
             return (
@@ -448,7 +459,7 @@ export function ContextFlow() {
               </div>
               <ul className="mt-2 flex flex-wrap gap-1">
                 {c.items.map((it) => (
-                  <li key={it.label} className="inline-flex items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-xs text-muted-foreground">
+                  <li key={it.label} className="cf-pill inline-flex items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-xs text-muted-foreground" data-pick={picked[i] && ANSWER[i]?.item === it.label}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {it.icon && <img src={it.icon} alt="" className={`h-3.5 w-3.5 object-contain ${iconTone(it.icon)} ${it.iconDark ? 'dark:hidden' : ''}`} />}
                     {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -744,3 +744,7 @@
 .cf-send:not(:disabled) { animation: cf-nudge 2.4s cubic-bezier(.4, 0, .2, 1) .6s infinite; }
 @keyframes cf-nudge { 0%, 70%, 100% { box-shadow: 0 0 0 0 hsl(var(--foreground) / .25); } 85% { box-shadow: 0 0 0 6px hsl(var(--foreground) / 0); } }
 @media (prefers-reduced-motion: reduce) { .cf-send { animation: none; } }
+
+/* The item a source reads for the answer (GitHub, .md, Slack, AWS) is picked out before its ball leaves */
+.cf-pill { transition: color .3s cubic-bezier(.4, 0, .2, 1), border-color .3s cubic-bezier(.4, 0, .2, 1), background-color .3s cubic-bezier(.4, 0, .2, 1); }
+.cf-pill[data-pick="true"] { color: hsl(var(--foreground)); border-color: hsl(var(--foreground) / .45); background: hsl(var(--foreground) / .06); }
