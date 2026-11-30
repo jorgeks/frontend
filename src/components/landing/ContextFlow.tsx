@@ -10,22 +10,25 @@ const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
 /** Agent clients the product's own help copy names for the MCP server. */
 const AGENTS = ['Cursor', 'Windsurf', 'Claude Desktop']
 
-/** One sync cycle, in seconds: sources → ConFuse → agents. */
-const CYCLE = 6
 const IN_STEP = 0.12
 const OUT_START = 0.75
 
 type Line = { d: string; delay: number }
 
+type Focus = { kind: 'src' | 'agent'; i: number } | null
+
+/** Stages of the ingestion pipeline, as the feature copy names them. */
+const STAGES = ['Ingestion', 'Chunking', 'Embedding', 'Graph writes']
+
 /**
- * Product scene: what ConFuse unifies (by category) wired once into ConFuse,
- * which serves the coding agents. Hairline paths, no particles: one
- * deterministic signal per cycle draws along each line in order (sources,
- * then hub, then agents) and the card it reaches lights its edge for a beat.
- * Timing comes from measured references (Supermemory's stroke flash at ~2.5%
- * of a 6s loop; Linear's cubic-bezier(.32,.72,0,1) for drawn strokes).
- * Paths are measured from the DOM, so it lays out left-to-right on desktop
- * and top-to-bottom on phones.
+ * Product scene, interactive (ratel.sh pattern: the diagram is the
+ * explanation). Pick a source category or an agent and its path through
+ * ConFuse lights up while the rest dims; the status bar spells out what that
+ * path carries, using only the site's own copy. Until the visitor touches it,
+ * it steps through the paths on its own, one every 2.6s, in a fixed order.
+ * State changes use ratel's measured timing (stroke .3s, cubic-bezier(.4,0,.2,1)).
+ * Paths are measured from the DOM: left-to-right on desktop, top-to-bottom on
+ * phones.
  */
 export function ContextFlow() {
   const [viewRef, visible] = useInView<HTMLDivElement>()
@@ -36,6 +39,30 @@ export function ContextFlow() {
   const agentRefs = useRef<(HTMLDivElement | null)[]>([])
   const [lines, setLines] = useState<Line[]>([])
   const [size, setSize] = useState({ w: 0, h: 0 })
+  const [focus, setFocus] = useState<Focus>(null)
+  const [touched, setTouched] = useState(false)
+
+  // Guided tour until the first interaction: sources, then agents, in order.
+  useEffect(() => {
+    if (!visible || touched) return
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const order: Focus[] = [
+      ...SOURCE_CATEGORIES.map((_, i) => ({ kind: 'src' as const, i })),
+      ...AGENTS.map((_, i) => ({ kind: 'agent' as const, i })),
+    ]
+    let k = 0
+    setFocus(order[0])
+    const t = window.setInterval(() => {
+      k = (k + 1) % order.length
+      setFocus(order[k])
+    }, 2600)
+    return () => window.clearInterval(t)
+  }, [visible, touched])
+
+  const pick = (f: Focus) => {
+    setTouched(true)
+    setFocus(f)
+  }
 
   useIso(() => {
     const measure = () => {
@@ -87,10 +114,22 @@ export function ContextFlow() {
     return () => ro.disconnect()
   }, [])
 
-  const cyc = { ['--cycle' as string]: `${CYCLE}s` }
+  const nSrc = SOURCE_CATEGORIES.length
+  const lineLit = (i: number) => {
+    if (!focus) return false
+    if (focus.kind === 'src') return i === focus.i || i >= nSrc
+    return i < nSrc || i === nSrc + focus.i
+  }
+  const srcDim = (i: number) => focus !== null && focus.kind === 'src' && focus.i !== i
+  const agentDim = (i: number) => focus !== null && focus.kind === 'agent' && focus.i !== i
+  const cat = focus?.kind === 'src' ? SOURCE_CATEGORIES[focus.i] : null
+  const agent = focus?.kind === 'agent' ? AGENTS[focus.i] : null
+  const focusKey = focus ? `${focus.kind}-${focus.i}` : 'none'
+
+  const card = 'cf-card rounded-[10px] border bg-card text-left shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
   return (
-    <div ref={viewRef} data-visible={visible} className="frame relative overflow-hidden" style={cyc}>
+    <div ref={viewRef} data-visible={visible} className="frame relative overflow-hidden" onMouseLeave={() => touched && setFocus(null)}>
       {/* macOS-style title bar */}
       <div className="window-bar bg-card/70">
         <span className="traffic" aria-hidden="true"><i /><i /><i /></span>
@@ -109,31 +148,39 @@ export function ContextFlow() {
         >
           {lines.map((l, i) => (
             <g key={i}>
-              <path d={l.d} pathLength={100} fill="none" stroke="hsl(var(--foreground) / 0.14)" strokeWidth={1} className="beam-base" style={{ ['--d' as string]: `${i * 0.05}s` }} />
-              {visible && (
-                <path
-                  d={l.d}
-                  pathLength={100}
-                  fill="none"
-                  stroke="hsl(var(--brand))"
-                  strokeWidth={1.25}
-                  className="flow-signal"
-                  style={{ ['--d' as string]: `${1.4 + l.delay}s` }}
-                />
+              <path
+                d={l.d}
+                pathLength={100}
+                fill="none"
+                strokeWidth={1}
+                className="beam-base cf-line"
+                data-lit={lineLit(i)}
+                data-dim={focus !== null && !lineLit(i)}
+                style={{ ['--d' as string]: `${i * 0.05}s` }}
+              />
+              {lineLit(i) && (
+                <path key={focusKey} d={l.d} pathLength={100} fill="none" strokeWidth={1.5} className="cf-trace" style={{ ['--d' as string]: `${i >= nSrc ? 0.25 : 0}s` }} />
               )}
             </g>
           ))}
         </svg>
 
         {/* what ConFuse unifies, by category */}
-        <div className="relative grid grid-cols-2 gap-2 md:grid-cols-1 md:gap-3 md:justify-self-start md:w-full md:max-w-[280px]">
+        <div className="relative grid grid-cols-2 gap-2 md:grid-cols-1 md:gap-3 md:justify-self-start md:w-full md:max-w-[280px]" role="group" aria-label="Sources">
           {SOURCE_CATEGORIES.map((c, i) => (
-            <div
+            <button
+              type="button"
               key={c.id}
-              ref={(el) => { srcRefs.current[i] = el }}
-              className={`reveal rounded-[10px] border border-border bg-card px-3 py-2.5 shadow-card ${visible ? 'flow-edge' : ''}`}
+              ref={(el) => { srcRefs.current[i] = el as unknown as HTMLDivElement }}
+              onMouseEnter={() => pick({ kind: 'src', i })}
+              onFocus={() => pick({ kind: 'src', i })}
+              onClick={() => pick({ kind: 'src', i })}
+              aria-pressed={focus?.kind === 'src' && focus.i === i}
+              className={`reveal ${card} px-3 py-2.5`}
               data-visible={visible}
-              style={{ ['--d' as string]: `${i * 80}ms`, ['--fd' as string]: `${1.4 + i * IN_STEP}s` }}
+              data-dim={srcDim(i)}
+              data-on={focus?.kind === 'src' && focus.i === i}
+              style={{ ['--d' as string]: `${i * 80}ms` }}
             >
               <div className="flex items-center gap-2">
                 <c.icon className="h-4 w-4 text-subtle" aria-hidden="true" />
@@ -148,7 +195,7 @@ export function ContextFlow() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </button>
           ))}
         </div>
 
@@ -156,8 +203,8 @@ export function ContextFlow() {
         <div ref={coreWrap} className="relative flex flex-col items-center gap-3 justify-self-center">
           <div
             ref={core}
-            className={`flex h-28 w-28 items-center justify-center rounded-[24px] border border-border bg-card shadow-card md:h-32 md:w-32 ${visible ? 'flow-edge' : ''}`}
-            style={{ ['--fd' as string]: `${1.4 + 0.6}s` }}
+            className="cf-core flex h-28 w-28 items-center justify-center rounded-[24px] border border-border bg-card shadow-card md:h-32 md:w-32"
+            data-on={focus !== null}
           >
             <LogoMark className="h-14 w-auto text-foreground md:h-16" />
           </div>
@@ -165,22 +212,59 @@ export function ContextFlow() {
         </div>
 
         {/* agents */}
-        <div className="relative grid grid-cols-3 gap-2 md:grid-cols-1 md:gap-6 md:justify-self-end md:w-full md:max-w-[240px]">
+        <div className="relative grid grid-cols-3 gap-2 md:grid-cols-1 md:gap-6 md:justify-self-end md:w-full md:max-w-[240px]" role="group" aria-label="Coding agents">
           {AGENTS.map((label, i) => (
-            <div
+            <button
+              type="button"
               key={label}
-              ref={(el) => { agentRefs.current[i] = el }}
-              className={`reveal rounded-[10px] border border-border bg-card px-3 py-3 shadow-card ${visible ? 'flow-edge' : ''}`}
+              ref={(el) => { agentRefs.current[i] = el as unknown as HTMLDivElement }}
+              onMouseEnter={() => pick({ kind: 'agent', i })}
+              onFocus={() => pick({ kind: 'agent', i })}
+              onClick={() => pick({ kind: 'agent', i })}
+              aria-pressed={focus?.kind === 'agent' && focus.i === i}
+              className={`reveal ${card} px-3 py-3`}
               data-visible={visible}
-              style={{ ['--d' as string]: `${400 + i * 100}ms`, ['--fd' as string]: `${1.4 + OUT_START + 0.6 + i * IN_STEP}s` }}
+              data-dim={agentDim(i)}
+              data-on={focus?.kind === 'agent' && focus.i === i}
+              style={{ ['--d' as string]: `${400 + i * 100}ms` }}
             >
               <span className="block text-[13px] font-medium leading-tight sm:truncate sm:text-sm">{label}</span>
               <span className="sr-only"> (coding agent)</span>
               <span className="hidden font-mono text-xs text-subtle sm:block">get_context</span>
-            </div>
+            </button>
           ))}
         </div>
       </div>
+      </div>
+
+      {/* status bar: what the highlighted path carries */}
+      <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-card/70 px-4 py-2.5 text-[13px]" aria-live="polite">
+        <span key={focusKey} className="cf-status flex flex-wrap items-center gap-x-2 gap-y-1">
+          {cat && (
+            <>
+              <span className="text-foreground">{cat.name}</span>
+              <span className="text-subtle">→</span>
+              {STAGES.map((st, k) => (
+                <span key={st} className="inline-flex items-center gap-2">
+                  <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[11.5px] text-muted-foreground">{st}</span>
+                  {k < STAGES.length - 1 && <span className="text-subtle">·</span>}
+                </span>
+              ))}
+            </>
+          )}
+          {agent && (
+            <>
+              <span className="text-foreground">{agent}</span>
+              <span className="text-subtle">→</span>
+              <span className="font-mono text-[12px] text-foreground">get_context</span>
+              <span className="text-subtle">→</span>
+              {['chunks', 'entities', 'relationships'].map((k) => (
+                <span key={k} className="rounded-full border border-border px-2 py-0.5 font-mono text-[11.5px] text-muted-foreground">{k}</span>
+              ))}
+            </>
+          )}
+          {!focus && <span className="text-muted-foreground">Point at a source or an agent to follow its path.</span>}
+        </span>
       </div>
     </div>
   )

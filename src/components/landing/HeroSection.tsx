@@ -2,25 +2,16 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, ChevronRight, Play, GitBranch, FileText, MessageSquare, Terminal } from "lucide-react";
+import { ArrowRight, ChevronRight, Play } from "lucide-react";
 import { useAuth } from '@/contexts/auth';
 import { DemoModal } from "./DemoModal";
-import { HalftoneBrain } from "./HalftoneBrain";
 import { ContextFlow } from "./ContextFlow";
 import { INTEGRATIONS, iconTone } from "./integrations";
 
-const SOURCE_TAGS = [
-  { icon: GitBranch, label: "Repositories" },
-  { icon: FileText, label: "Documentation" },
-  { icon: MessageSquare, label: "Conversations" },
-  { icon: Terminal, label: "Logs" },
-];
-
 /**
- * Hero, after the deck's cover slide: copy on the left, the ConFuse brain on
- * the right as a halftone dot matrix of the real logo (see HalftoneBrain). Below it, the
- * product scene (sources -> ConFuse -> agents) and the integrations marquee.
- * Copy is unchanged; only the look and motion moved.
+ * Hero: headline on the left, pitch and CTAs on the right, then the
+ * interactive product scene (sources -> ConFuse -> agents) as the visual,
+ * and the integrations marquee. Copy is unchanged; only layout and motion.
  */
 export function HeroSection() {
   const { isAuthenticated } = useAuth();
@@ -33,7 +24,7 @@ export function HeroSection() {
   return (
     <section className="relative overflow-hidden border-b border-border">
       <div className="container-lg relative pt-6 md:pt-16 lg:pt-16">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-4">
+        <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
           {/* copy */}
           <div className="flex min-w-0 max-w-full flex-col items-start text-left">
             <a
@@ -52,8 +43,11 @@ export function HeroSection() {
             >
               ConFuse: Context Layer for <span className="text-foreground/45">coding agents</span>.
             </h1>
+          </div>
+
+          <div className="flex min-w-0 flex-col items-start lg:pb-2">
             <h2
-              className="rise mt-5 font-sans text-base font-normal sm:mt-6 sm:text-lg tracking-[-0.01em] text-foreground md:text-xl"
+              className="rise font-sans text-base font-normal sm:text-lg tracking-[-0.01em] text-foreground md:text-xl"
               style={{ ['--d' as string]: '180ms' }}
             >
               Stop hunting for context. Start shipping with it.
@@ -81,28 +75,11 @@ export function HeroSection() {
               </Button>
             </div>
 
-            {/* what ConFuse unifies */}
-            <ul
-              className="rise mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground"
-              style={{ ['--d' as string]: '420ms' }}
-            >
-              {SOURCE_TAGS.map((tag) => (
-                <li key={tag.label} className="inline-flex items-center gap-2">
-                  <tag.icon className="h-3.5 w-3.5 text-subtle" aria-hidden="true" />
-                  {tag.label}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* the brain: fragmented dots fuse into the ConFuse mark */}
-          <div className="relative mx-auto w-full max-w-[260px] sm:max-w-[400px] lg:max-w-[500px]">
-            <HalftoneBrain className="block w-full" />
           </div>
         </div>
 
-        {/* product scene */}
-        <div className="mt-12 md:mt-16">
+        {/* product scene: the interactive diagram is the hero visual */}
+        <div className="mt-10 md:mt-14">
           <ContextFlow />
         </div>
 

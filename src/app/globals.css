@@ -597,3 +597,53 @@
 /* Solution stepper signal: only while in view */
 .stepper:not([data-visible="true"]) .flow-signal, .stepper:not([data-visible="true"]) .flow-edge { animation: none; }
 .stepper { --cycle: 8s; }
+
+/* ── Interactive context scene (ratel.sh pattern, measured timing:
+   state .3s cubic-bezier(.4,0,.2,1), transforms .38s cubic-bezier(.23,1,.32,1)) */
+.cf-line { stroke: hsl(var(--foreground) / .14); transition: stroke .3s cubic-bezier(.4, 0, .2, 1), opacity .3s cubic-bezier(.4, 0, .2, 1); }
+.cf-line[data-lit="true"] { stroke: hsl(var(--foreground) / .35); }
+.cf-line[data-dim="true"] { opacity: .35; }
+.cf-trace { stroke: hsl(var(--brand)); stroke-dasharray: 100; stroke-dashoffset: 100; animation: cf-trace .7s cubic-bezier(.32, .72, 0, 1) forwards; animation-delay: var(--d, 0s); }
+@keyframes cf-trace { to { stroke-dashoffset: 0; } }
+.cf-card { border-color: hsl(var(--border)); cursor: pointer; transition: opacity .3s cubic-bezier(.4, 0, .2, 1), border-color .3s cubic-bezier(.4, 0, .2, 1), transform .38s cubic-bezier(.23, 1, .32, 1), opacity .7s cubic-bezier(.32, .72, 0, 1); }
+.cf-card[data-dim="true"] { opacity: .45; }
+.cf-card[data-on="true"] { border-color: hsl(var(--foreground) / .35); transform: translateY(-1px); }
+.cf-core { transition: border-color .3s cubic-bezier(.4, 0, .2, 1); }
+.cf-core[data-on="true"] { border-color: hsl(var(--brand) / .55); }
+.cf-status { animation: cf-status .38s cubic-bezier(.23, 1, .32, 1) both; }
+@keyframes cf-status { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cf-trace { animation: none; stroke-dashoffset: 0; } .cf-status { animation: none; } }
+
+/* ── Feature explorer (sidebar window) ───────────────────────────────────── */
+.side-item { color: hsl(var(--foreground) / .7); transition: background-color .2s cubic-bezier(.4, 0, .2, 1), color .2s cubic-bezier(.4, 0, .2, 1); }
+.side-item:hover { color: hsl(var(--foreground)); background: hsl(var(--foreground) / .04); }
+.side-item[aria-selected="true"] { color: hsl(var(--foreground)); background: hsl(var(--card)); box-shadow: var(--shadow-card), 0 0 0 1px hsl(var(--border)); }
+.side-item:focus-visible { outline: none; box-shadow: 0 0 0 2px hsl(var(--ring)); }
+.step-link { color: hsl(var(--foreground) / .5); transition: color .2s cubic-bezier(.4, 0, .2, 1); }
+.step-link:hover, .step-link[aria-current="step"] { color: hsl(var(--foreground)); }
+.step-link[aria-current="step"] > span { color: hsl(var(--brand)); }
+.stage-in { animation: cf-status .38s cubic-bezier(.23, 1, .32, 1) both; }
+.stage-row { transition: opacity .3s cubic-bezier(.4, 0, .2, 1); }
+.stage-row[data-dim="true"] { opacity: .4; }
+.stage-step { animation: stage-step .38s cubic-bezier(.23, 1, .32, 1) both; animation-delay: var(--d, 0s); }
+@keyframes stage-step { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.stage-strike { position: relative; }
+.stage-strike::after { content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 1px; background: hsl(var(--brand)); transform: scaleX(0); transform-origin: left; animation: cf-grow .5s cubic-bezier(.4, 0, .2, 1) forwards; animation-delay: var(--d, .2s); }
+.stage-link { stroke: hsl(var(--foreground) / .08); stroke-width: 1; transition: stroke .3s cubic-bezier(.4, 0, .2, 1); }
+.stage-link[data-on="true"] { stroke: hsl(var(--foreground) / .32); }
+.stage-link[data-accent="true"] { stroke: hsl(var(--brand)); stroke-width: 1.5; }
+.stage-node { opacity: var(--age, 1); stroke-width: 1.5; transition: opacity .3s cubic-bezier(.4, 0, .2, 1); }
+.stage-node[data-on="false"] { opacity: .2; }
+.stage-node.g-code { fill: hsl(var(--foreground) / .85); stroke: transparent; }
+.stage-node.g-doc { fill: hsl(var(--card)); stroke: hsl(var(--foreground) / .75); }
+.stage-node[data-pulse="true"] { animation: stage-pulse 2.4s steps(1) infinite; animation-delay: var(--d, 0s); }
+@keyframes stage-pulse { 0% { opacity: 1; } 12%, 100% { opacity: .45; } }
+.stage-fade { animation: cf-status .38s cubic-bezier(.23, 1, .32, 1) both; }
+.stage-key { transition: color .3s cubic-bezier(.4, 0, .2, 1), background-color .3s cubic-bezier(.4, 0, .2, 1); border-radius: 4px; padding: 0 2px; }
+.stage-key[data-on="true"] { color: hsl(var(--brand-soft)); background: hsl(var(--brand) / .08); }
+.stage-key[data-on="false"] { color: hsl(var(--foreground) / .45); }
+@media (prefers-reduced-motion: reduce) {
+  .stage-in, .stage-step, .stage-fade { animation: none; }
+  .stage-strike::after { animation: none; transform: scaleX(1); }
+  .stage-node[data-pulse="true"] { animation: none; }
+}
