@@ -295,16 +295,11 @@ export function ContextFlow() {
               return focus.kind === 'src' ? si === focus.i : ai === focus.i
             })
             .map(([key, d], n) => (
-              <path
-                key={`${focusKey}-${key}`}
-                d={d}
-                pathLength={1}
-                fill="none"
-                strokeWidth={6}
-                strokeLinecap="round"
-                className="cf-run"
-                style={{ ['--d' as string]: `${n * 0.35}s` }}
-              />
+              <g key={`${focusKey}-${key}`} style={{ ['--d' as string]: `${n * 0.35}s` }}>
+                {/* halo in the page colour keeps an ink ball readable over the ink brain */}
+                <path d={d} pathLength={1} fill="none" strokeWidth={10} strokeLinecap="round" className="cf-run cf-run-halo" />
+                <path d={d} pathLength={1} fill="none" strokeWidth={6} strokeLinecap="round" className="cf-run" />
+              </g>
             ))}
         </svg>
       </div>
