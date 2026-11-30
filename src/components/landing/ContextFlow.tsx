@@ -247,9 +247,11 @@ export function ContextFlow() {
               <div className="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
                 <AgentLogo name={AGENTS[focus]} className="h-7 w-7 text-foreground" />
                 <p className="font-medium">{AGENTS[focus]} · connected to ConFuse over MCP</p>
-                <p className="flex flex-wrap justify-center gap-1 text-[11px] text-subtle">
+                <p className="flex justify-center gap-1.5 text-subtle">
                   {SOURCE_CATEGORIES.map((c) => (
-                    <span key={c.id} className="inline-flex items-center gap-1 rounded-md border border-border px-1.5 py-0.5"><c.icon className="h-3 w-3" aria-hidden="true" />{c.name}</span>
+                    <span key={c.id} title={c.name} className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-border">
+                      <c.icon className="h-3.5 w-3.5" aria-hidden="true" /><span className="sr-only">{c.name}</span>
+                    </span>
                   ))}
                 </p>
               </div>
