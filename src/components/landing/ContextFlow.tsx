@@ -412,7 +412,9 @@ export function ContextFlow() {
         </div>
 
         {/* ConFuse */}
-        <div ref={coreWrap} className="relative flex flex-col items-center gap-3 justify-self-center">
+        <div ref={coreWrap} className="relative flex flex-col items-center justify-self-center">
+          {/* the name sits on top of the mark, like a wordmark lockup; absolute so the brain stays centred on its lines */}
+          <span data-zoom-fade className="absolute bottom-full left-1/2 -mb-3 -translate-x-1/2 whitespace-nowrap rounded bg-[hsl(var(--window))] px-1.5 text-[15px] font-semibold tracking-[-0.02em]">ConFuse</span>
           <div
             ref={core}
             data-zoom-target
@@ -420,7 +422,6 @@ export function ContextFlow() {
           >
             <LogoMark className="h-20 w-auto text-foreground md:h-24" />
           </div>
-          <span data-zoom-fade className="relative rounded bg-[hsl(var(--window))] px-2 text-sm font-medium tracking-[-0.01em]">ConFuse</span>
         </div>
 
         {/* what ConFuse unifies, by category */}

@@ -29,6 +29,16 @@ const mono = localFont({
   fallback: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
 })
 
+// Instrument Serif italic (OFL): one accent word in the hero headline.
+const serif = localFont({
+  src: './fonts/InstrumentSerif-Italic.ttf',
+  weight: '400',
+  style: 'italic',
+  display: 'swap',
+  variable: '--font-serif',
+  fallback: ['ui-serif', 'Georgia', 'serif'],
+})
+
 export const metadata: Metadata = {
   title: 'ConFuse - Context Layer for coding agents',
   description: 'ConFuse is the Context Layer for coding agents — connecting repositories, documentation, conversations, and logs so every answer is grounded in what your team actually knows.',
@@ -77,7 +87,7 @@ export default function RootLayout({
       <head>
         <StructuredData />
       </head>
-      <body className={`${sans.variable} ${mono.variable} ${sans.className}`}>
+      <body className={`${sans.variable} ${mono.variable} ${serif.variable} ${sans.className}`}>
         <Providers>
           <TooltipProvider>
             <Toaster />

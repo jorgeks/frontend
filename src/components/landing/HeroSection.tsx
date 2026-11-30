@@ -9,6 +9,7 @@ import { ContextFlow } from "./ContextFlow";
 import { ZoomInto } from "./ZoomInto";
 import { InsideConFuse } from "./InsideConFuse";
 import { INTEGRATIONS, iconTone } from "./integrations";
+import { LogoMark } from "@/components/brand/Logo";
 
 /**
  * Hero: headline on the left, pitch and CTAs on the right, then the
@@ -43,7 +44,16 @@ export function HeroSection() {
               className="rise mt-6 font-display text-[2.4rem] font-normal leading-[1.08] tracking-[-0.025em] text-foreground sm:text-[3.4rem] xl:text-[4rem]"
               style={{ ['--d' as string]: '80ms' }}
             >
-              ConFuse: Context Layer for <span className="text-foreground/45">coding agents</span>.
+              ConFuse: Context Layer for{' '}
+              <span className="hero-accent relative inline-block whitespace-nowrap pr-[0.05em] font-serif italic tracking-[-0.01em]">
+                coding agents
+                {/* an ink thread from the brain underlines the words, drawn once on load */}
+                <svg className="hero-thread pointer-events-none absolute -bottom-[0.16em] left-0 h-[0.3em] w-[calc(100%+0.35em)] overflow-visible" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M2 34 C 120 20, 220 46, 330 30 S 520 18, 590 30" pathLength={1} className="hero-thread-main" />
+                  <path d="M2 34 C 120 20, 220 46, 300 34" pathLength={1} className="hero-thread-fine" />
+                </svg>
+                <LogoMark className="hero-thread-mark pointer-events-none absolute -bottom-[0.42em] -right-[0.62em] h-[0.5em] w-auto text-foreground" />
+              </span>.
             </h1>
           </div>
 
