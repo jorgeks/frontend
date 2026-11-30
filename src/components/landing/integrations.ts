@@ -31,17 +31,17 @@ export const SOURCE_CATEGORIES: SourceCategory[] = [
     name: 'Documentation',
     icon: FileText,
     items: [
-      { label: 'PDF', glyph: FileText },
-      { label: 'DOCX', glyph: FileType },
-      { label: 'Markdown', glyph: MarkdownMark },
-      { label: 'Web pages', glyph: Globe },
+      { label: '.pdf', glyph: FileText },
+      { label: '.docx', glyph: FileType },
+      { label: '.md', glyph: MarkdownMark },
+      { label: '.html', glyph: Globe },
     ],
   },
   {
     id: 'chat',
     name: 'Conversations',
     icon: MessageSquare,
-    items: [{ label: 'Slack', icon: '/integrations/slack.png' }, { label: 'Chat threads', glyph: MessagesSquare }],
+    items: [{ label: 'Slack', icon: '/integrations/slack.png' }, { label: 'Threads', glyph: MessagesSquare }],
   },
   {
     id: 'logs',

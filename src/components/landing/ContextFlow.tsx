@@ -157,8 +157,7 @@ export function ContextFlow() {
       {/* macOS-style title bar */}
       <div className="window-bar bg-card/70" data-zoom-fade>
         <span className="traffic" aria-hidden="true"><i /><i /><i /></span>
-        <span className="flex-1 text-center text-[13px] text-muted-foreground">Context Layer</span>
-        <span className="hidden font-mono text-xs text-subtle sm:inline">sources → confuse → agents</span>
+        <span className="flex-1 pr-14 text-center text-[13px] text-muted-foreground">Context Layer</span>
       </div>
 
       <div className="p-5 sm:p-8 md:p-10">
