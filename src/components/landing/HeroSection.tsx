@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/auth';
 import { DemoModal } from "./DemoModal";
 import { ContextFlow } from "./ContextFlow";
 import { ZoomInto } from "./ZoomInto";
+import { InsideConFuse } from "./InsideConFuse";
 import { INTEGRATIONS, iconTone } from "./integrations";
 
 /**
@@ -85,6 +86,9 @@ export function HeroSection() {
             <ContextFlow />
           </ZoomInto>
         </div>
+
+        {/* where the zoom lands: inside the mark, the Intelligence Layer */}
+        <InsideConFuse />
 
         {/* integrations marquee */}
         <div className="mt-12 pb-12 md:mt-16 md:pb-14">

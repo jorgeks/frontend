@@ -750,3 +750,46 @@
 /* The item a source reads for the answer (GitHub, .md, Slack, AWS) is picked out before its ball leaves */
 .cf-pill { transition: color .3s cubic-bezier(.4, 0, .2, 1), border-color .3s cubic-bezier(.4, 0, .2, 1), background-color .3s cubic-bezier(.4, 0, .2, 1); }
 .cf-pill[data-pick="true"] { color: hsl(var(--foreground)); border-color: hsl(var(--foreground) / .45); background: hsl(var(--foreground) / .06); }
+
+/* Inside ConFuse: the mark's strokes as the knowledge graph */
+.ib-mark { fill: hsl(var(--foreground) / .07); transition: fill .5s cubic-bezier(.4, 0, .2, 1); }
+.ib-mark[data-dim="true"] { fill: hsl(var(--foreground) / .035); }
+.ib-fade { opacity: 0; transition: opacity .45s cubic-bezier(.4, 0, .2, 1); }
+.ib-fade[data-on="true"] { opacity: 1; }
+.ib-grid { stroke: hsl(var(--foreground) / .07); stroke-width: 1.5; stroke-dasharray: 3 8; }
+.ib-axis { stroke: hsl(var(--foreground) / .2); stroke-width: 2; }
+.ib-label { paint-order: stroke; stroke: hsl(var(--window)); stroke-width: 7px; stroke-linejoin: round; fill: hsl(var(--subtle)); font-family: var(--font-mono, ui-monospace), monospace; font-size: 22px; }
+@media (max-width: 767px) { .ib-label { font-size: 34px; } }
+.ib-label.ib-on { fill: hsl(var(--brand-soft)); }
+.ib-name { fill: hsl(var(--foreground) / .8); opacity: 0; transition: opacity .35s cubic-bezier(.4, 0, .2, 1), transform .7s cubic-bezier(.32, .72, 0, 1); }
+.ib-name[data-on="true"] { opacity: 1; }
+.ib-edge { fill: none; stroke: hsl(var(--foreground) / .12); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke .35s cubic-bezier(.4, 0, .2, 1), stroke-width .35s; }
+.ib-edge[data-on="true"] { stroke: hsl(var(--foreground) / .38); }
+.ib-edge[data-lit="true"] { stroke: hsl(var(--brand)); stroke-width: 4; }
+.ib-edge[data-draw="true"] { stroke-dasharray: 1; animation: ib-draw .9s cubic-bezier(.32, .72, 0, 1) var(--d, 0s) both; }
+@keyframes ib-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.ib-semantic { fill: none; stroke: hsl(var(--brand)); stroke-width: 2.5; stroke-dasharray: 8 9; animation: ib-flow 1.6s linear infinite; }
+@keyframes ib-flow { to { stroke-dashoffset: -34; } }
+.ib-ring { fill: hsl(var(--brand) / .08); stroke: hsl(var(--brand) / .7); stroke-width: 2; stroke-dasharray: 4 6; }
+.ib-node { transition: transform .8s cubic-bezier(.32, .72, 0, 1), opacity .35s cubic-bezier(.4, 0, .2, 1); }
+.ib-node[data-on="false"] { opacity: .18; }
+.ib-fill { fill: hsl(var(--foreground) / .85); transition: fill .35s; }
+.ib-hollow { fill: hsl(var(--window)); stroke: hsl(var(--foreground) / .8); stroke-width: 3; transition: stroke .35s; }
+.ib-node[data-cited="true"] .ib-fill { fill: hsl(var(--brand)); }
+.ib-node[data-cited="true"] .ib-hollow { stroke: hsl(var(--brand)); }
+.ib-node[data-pulse="true"] > * { animation: ib-pulse 2.8s cubic-bezier(.4, 0, .2, 1) var(--d, 0s) infinite; }
+@keyframes ib-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+[data-mode="temporal-links"] .ib-node > * { animation: ib-age 4.8s linear var(--t, 0s) infinite; }
+@keyframes ib-age { 0% { opacity: 1; } 60%, 100% { opacity: .3; } }
+.ib-scan { stroke: hsl(var(--brand)); stroke-width: 2; animation: ib-scan 4.8s linear infinite; }
+@keyframes ib-scan { from { transform: translateX(180px); } to { transform: translateX(1180px); } }
+.ib-port { color: hsl(var(--foreground) / .3); filter: grayscale(1); transition: color .3s, filter .3s, opacity .3s; line-height: 0; }
+.ib-port[data-on="true"] { color: hsl(var(--foreground) / .75); filter: none; }
+.ib-port[data-on="false"] { opacity: .45; }
+.ib-port[data-focus="true"] { color: hsl(var(--brand)); }
+.ib-capsule { opacity: 0; transform: translateY(8px); transition: opacity .35s cubic-bezier(.4, 0, .2, 1), transform .5s cubic-bezier(.32, .72, 0, 1); pointer-events: none; }
+.ib-capsule[data-on="true"] { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ib-edge[data-draw="true"], .ib-semantic, .ib-node > *, .ib-scan { animation: none !important; }
+  .ib-node, .ib-name { transition: none; }
+}

@@ -20,9 +20,11 @@ interface FeatureGroup {
 
 /**
  * Landing feature catalogue (the full capability list lives here; the former
- * standalone /features route now anchors to this section).
+ * standalone /features route now anchors to this section). The Intelligence
+ * Layer renders right after the hero's zoom, inside the mark (InsideConFuse).
  */
-const featureGroups: FeatureGroup[] = [
+const listed = () => featureGroups.filter((g) => g.id !== 'intelligence')
+export const featureGroups: FeatureGroup[] = [
   {
     id: "sources",
     label: "Sources & Ingestion",
@@ -276,7 +278,7 @@ function FeatureExplorer({ group, index }: { group: FeatureGroup; index: number 
 function StepBar() {
   const [current, setCurrent] = useState(0)
   useEffect(() => {
-    const els = featureGroups.map((g) => document.getElementById(`feature-group-${g.id}`))
+    const els = listed().map((g) => document.getElementById(`feature-group-${g.id}`))
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -291,7 +293,7 @@ function StepBar() {
   return (
     <nav aria-label="Feature groups" className="sticky top-14 z-30 border-b border-border bg-background/85 backdrop-blur-xl">
       <ol className="container-lg flex gap-6 overflow-x-auto py-3 text-[15px]">
-        {featureGroups.map((g, i) => (
+        {listed().map((g, i) => (
           <li key={g.id} className="shrink-0">
             <a
               href={`#feature-group-${g.id}`}
@@ -312,7 +314,7 @@ export function LandingFeatures() {
   return (
     <div id="features" data-testid="features-section" className="scroll-mt-8 border-t border-border">
       <StepBar />
-      {featureGroups.map((group, gi) => (
+      {listed().map((group, gi) => (
         <section
           key={group.id}
           id={`feature-group-${group.id}`}

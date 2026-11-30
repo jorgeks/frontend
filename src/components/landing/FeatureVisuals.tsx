@@ -157,86 +157,6 @@ export function SourcesStage({ active }: StageProps) {
   )
 }
 
-/* ── 02 Intelligence Layer ──────────────────────────────────────────────── */
-
-const COLS = [60, 180, 300]
-const NODES: { c: number; y: number; k: 'code' | 'doc' }[] = [
-  { c: 0, y: 44, k: 'code' }, { c: 0, y: 104, k: 'doc' }, { c: 0, y: 164, k: 'code' },
-  { c: 1, y: 44, k: 'doc' }, { c: 1, y: 104, k: 'code' }, { c: 1, y: 164, k: 'doc' },
-  { c: 2, y: 74, k: 'code' }, { c: 2, y: 134, k: 'doc' },
-]
-const LINKS: [number, number][] = [[0, 4], [1, 4], [2, 5], [3, 6], [4, 6], [4, 7], [5, 7], [0, 1], [3, 4]]
-/** Nodes a single query pulls into one context pack (capsule view). */
-const PACK = [3, 4, 6, 7]
-
-export function GraphStage({ active }: StageProps) {
-  const p = (i: number) => ({ x: COLS[NODES[i].c], y: NODES[i].y })
-  const mode = active
-  const linkOn = (a: number, b: number) => {
-    if (mode === 'embeddings') return false
-    if (mode === 'cross-source-links') return NODES[a].k !== NODES[b].k
-    if (mode === 'context-capsules') return PACK.includes(a) && PACK.includes(b)
-    return true
-  }
-  const nodeOn = (i: number) => (mode === 'context-capsules' ? PACK.includes(i) : true)
-  return (
-    <div className="overflow-hidden rounded-[10px] border border-border bg-card shadow-card">
-      <div className="flex items-center justify-end gap-3 border-b border-border px-4 py-2 font-mono text-xs text-subtle">
-        <span className="inline-flex items-center gap-1.5"><i className="h-1.5 w-1.5 bg-foreground/80" />code</span>
-        <span className="inline-flex items-center gap-1.5"><i className="h-1.5 w-1.5 border border-foreground/60" />docs</span>
-      </div>
-      <svg viewBox="0 0 360 220" className="graph-t mx-auto block w-full max-w-[440px]" data-mode={mode} aria-hidden="true">
-        {mode === 'temporal-links' && COLS.map((x) => (
-          <line key={x} x1={x} y1={20} x2={x} y2={188} stroke="hsl(var(--foreground) / .08)" strokeDasharray="2 4" />
-        ))}
-        <line x1={24} y1={202} x2={336} y2={202} stroke="hsl(var(--foreground) / .14)" />
-        <text x={336} y={214} textAnchor="end" className="fill-subtle font-mono text-[9px]">{mode === 'temporal-links' ? 'time →' : ''}</text>
-        {mode === 'context-capsules' && (
-          <rect x={160} y={26} width={164} height={130} rx={12} fill="hsl(var(--foreground) / .03)" stroke="hsl(var(--brand) / .6)" strokeDasharray="4 4" className="stage-fade" />
-        )}
-        {LINKS.map(([a, b], i) => {
-          const A = p(a), B = p(b)
-          const mx = A.x === B.x ? A.x : (A.x + B.x) / 2
-          const d = A.x === B.x ? `M${A.x},${A.y} V${B.y}` : `M${A.x},${A.y} H${mx} V${B.y} H${B.x}`
-          const on = linkOn(a, b)
-          const cross = NODES[a].k !== NODES[b].k
-          return (
-            <path
-              key={i}
-              d={d}
-              fill="none"
-              className="stage-link"
-              data-on={on}
-              data-accent={on && mode === 'cross-source-links' && cross}
-            />
-          )
-        })}
-        {NODES.map((n, i) => (
-          <rect
-            key={i}
-            x={COLS[n.c] - 5}
-            y={n.y - 5}
-            width={10}
-            height={10}
-            rx={2}
-            className={`stage-node g-${n.k}`}
-            data-on={nodeOn(i)}
-            data-pulse={mode === 'embeddings'}
-            style={{
-              ['--d' as string]: `${i * 0.12}s`,
-              ['--age' as string]: mode === 'temporal-links' ? (n.c === 2 ? 1 : n.c === 1 ? 0.7 : 0.4) : 1,
-            }}
-          />
-        ))}
-        {mode === 'temporal-links' && <line x1={0} y1={20} x2={0} y2={188} stroke="hsl(var(--brand))" strokeWidth={1} className="g-scan" />}
-        {mode === 'context-capsules' && (
-          <text x={242} y={170} textAnchor="middle" className="fill-subtle font-mono text-[9px]">sources cited</text>
-        )}
-      </svg>
-    </div>
-  )
-}
-
 /* ── 03 Agent Interface ─────────────────────────────────────────────────── */
 
 const KEY_FOCUS: Record<string, string[]> = {
@@ -337,7 +257,6 @@ export function ScopeStage({ active }: StageProps) {
 
 export const STAGES: Record<string, React.ComponentType<StageProps>> = {
   sources: SourcesStage,
-  intelligence: GraphStage,
   interfaces: ToolStage,
   security: ScopeStage,
 }
