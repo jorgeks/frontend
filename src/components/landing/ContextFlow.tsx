@@ -454,18 +454,6 @@ export function ContextFlow() {
           ))}
         </div>
 
-        {/* "MCP" on each connected agent's line, at the curve's midpoint */}
-        {lines.slice(nSrc).map((l, ai) => selected.includes(ai) && (
-          <span
-            key={ai}
-            data-zoom-fade
-            className="stage-in pointer-events-none absolute z-[5] hidden -translate-x-1/2 -translate-y-1/2 rounded-full border border-border bg-card px-1.5 py-px font-mono text-[9.5px] leading-tight text-muted-foreground md:block"
-            style={{ left: (l.a[0] + l.b[0]) / 2, top: (l.a[1] + l.b[1]) / 2 }}
-          >
-            MCP
-          </span>
-        ))}
-
         {/* balls ride whole trips above the brain: agent -> sources (question), sources -> agent (context) */}
         <svg
           data-zoom-fade
