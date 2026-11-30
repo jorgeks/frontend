@@ -765,3 +765,7 @@
 .zoom-threads path { stroke: hsl(var(--foreground) / .55); stroke-width: 1.25px; }
 .zoom-threads path:nth-child(3n) { stroke: hsl(var(--foreground) / .3); }
 .zoom-threads path:nth-child(4n+1) { stroke-width: 1.75px; }
+
+/* Hovering an Intelligence Layer card: the mark steps back to a faint outline so its node field reads on top */
+.zin-mark > svg { transition: opacity .45s cubic-bezier(.4, 0, .2, 1); }
+.zin-mark[data-inside="true"] > svg { opacity: .09; }

@@ -5,6 +5,7 @@ import { LogoMark } from '@/components/brand/Logo'
 import { LOGO_VIEWBOX } from '@/components/brand/logo-path'
 import { BRAIN_ANCHORS } from './brain-routes'
 import { featureGroups } from './LandingFeatures'
+import { BrainField } from './BrainField'
 
 const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
@@ -99,8 +100,12 @@ export function InsideConFuse() {
           ))}
         </svg>
 
-        <div ref={mark} data-zoom-dest className="zin-mark order-first mx-auto w-[min(70%,300px)] text-foreground lg:order-none lg:col-start-2 lg:row-start-1 lg:w-[min(100%,calc((100vh-64px)*0.5*1.175))]">
+        <div ref={mark} data-zoom-dest data-inside={hover >= 0} className="zin-mark relative order-first mx-auto w-[min(70%,300px)] text-foreground lg:order-none lg:col-start-2 lg:row-start-1 lg:w-[min(100%,calc((100vh-64px)*0.5*1.175))]">
           <LogoMark className="h-auto w-full" />
+          <BrainField
+            mode={hover >= 0 ? group.features[hover].id : null}
+            anchor={hover < 0 ? null : hover < 3 ? { x: BRAIN_ANCHORS.L[hover][0], y: BRAIN_ANCHORS.L[hover][1] } : { x: BRAIN_ANCHORS.R[hover - 3][0], y: BRAIN_ANCHORS.R[hover - 3][1] }}
+          />
         </div>
         <div className="relative grid gap-3 sm:grid-cols-2 lg:col-start-1 lg:row-start-1 lg:grid-cols-1 lg:gap-4">
           {left.map((f, i) => card(f, i))}
