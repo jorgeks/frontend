@@ -72,7 +72,7 @@ export function HeroSection() {
             className="rise mt-8 font-sans text-base font-normal tracking-[-0.01em] text-foreground sm:text-lg md:mt-10 md:text-xl"
             style={{ ['--d' as string]: '180ms' }}
           >
-            Stop babysitting your agents. Ground them in what your team knows.
+            Stop babysitting your agents. Stop re-explaining.
           </h2>
           <p
             className="rise mt-3 max-w-[600px] text-[15px] leading-relaxed text-muted-foreground sm:text-base md:text-[17px]"
