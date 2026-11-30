@@ -268,7 +268,12 @@ export function ContextFlow() {
 
   return (
     <>
-    <div ref={viewRef} id="live-demo" data-visible={visible} className="frame relative scroll-mt-16 overflow-hidden">
+    {/* the demo window sits on a desktop: a brand wallpaper and a menu bar, cut at the window's bottom edge */}
+    <div className="demo-desk relative px-3 pt-9 sm:px-6 sm:pt-11 lg:px-10 lg:pt-14">
+    <div data-zoom-fade aria-hidden="true" className="demo-wall pointer-events-none absolute inset-0 overflow-hidden rounded-t-[22px] md:rounded-t-[28px]">
+      <div className="demo-menubar absolute inset-x-0 top-0 h-6" />
+    </div>
+    <div ref={viewRef} id="live-demo" data-visible={visible} className="frame relative scroll-mt-28 overflow-hidden">
       {/* macOS-style title bar */}
       <div className="window-bar relative bg-card/70" data-zoom-fade>
         <span className="traffic" aria-hidden="true"><i /><i /><i /></span>
@@ -583,6 +588,7 @@ export function ContextFlow() {
 
       </div>
 
+    </div>
     </div>
 
     {/* after the first answer: a cue to keep scrolling, centred under the window; it runs the zoom on the way down.

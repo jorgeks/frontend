@@ -807,5 +807,26 @@
   .hero-thread-mark { animation: none; }
 }
 
+/* Live demo desktop: a wallpaper in the brand's colours (gradients only, no image),
+   with a translucent menu bar; the window is cut flush at the bottom */
+.demo-wall {
+  background:
+    radial-gradient(60% 80% at 15% 20%, hsl(322 80% 80%) 0%, transparent 60%),
+    radial-gradient(50% 70% at 85% 30%, hsl(265 70% 82%) 0%, transparent 60%),
+    radial-gradient(70% 80% at 60% 100%, hsl(330 60% 70%) 0%, transparent 65%),
+    linear-gradient(160deg, hsl(300 40% 92%), hsl(322 45% 85%));
+}
+.dark .demo-wall {
+  background:
+    radial-gradient(60% 80% at 15% 20%, hsl(322 70% 32%) 0%, transparent 60%),
+    radial-gradient(50% 70% at 85% 30%, hsl(265 55% 26%) 0%, transparent 60%),
+    radial-gradient(70% 80% at 60% 100%, hsl(330 65% 28%) 0%, transparent 65%),
+    linear-gradient(160deg, hsl(300 25% 10%), hsl(322 35% 14%));
+}
+.demo-menubar { background: hsl(0 0% 100% / .2); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.dark .demo-menubar { background: hsl(0 0% 0% / .2); }
+.zoom-stage[data-zooming="true"] .demo-desk #live-demo { box-shadow: none; }
+.demo-desk #live-demo { border-bottom-left-radius: 0; border-bottom-right-radius: 0; box-shadow: 0 30px 80px -20px rgb(0 0 0 / .35), 0 0 0 1px rgb(0 0 0 / .06); }
+
 /* hero watermark: the mark fades out before the live demo */
 .hero-watermark { -webkit-mask-image: linear-gradient(#000 55%, transparent 95%); mask-image: linear-gradient(#000 55%, transparent 95%); }
