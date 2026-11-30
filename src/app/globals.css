@@ -600,8 +600,11 @@
 
 /* ── Interactive context scene (ratel.sh pattern, measured timing:
    state .3s cubic-bezier(.4,0,.2,1), transforms .38s cubic-bezier(.23,1,.32,1)) */
-.cf-line { stroke: hsl(var(--foreground) / .25); stroke-width: 1.25px; transition: stroke .3s cubic-bezier(.4, 0, .2, 1), stroke-width .3s cubic-bezier(.4, 0, .2, 1), opacity .3s cubic-bezier(.4, 0, .2, 1); }
-.cf-line[data-lit="true"] { stroke: hsl(var(--brand)); stroke-width: 2px; }
+.cf-line { stroke: hsl(var(--foreground) / .3); stroke-width: 1.25px; transition: stroke .3s cubic-bezier(.4, 0, .2, 1), stroke-width .3s cubic-bezier(.4, 0, .2, 1), opacity .3s cubic-bezier(.4, 0, .2, 1); }
+.cf-line[data-lit="true"] { stroke: hsl(var(--foreground)); stroke-width: 1.75px; }
+.cf-taper { stroke-width: unset; opacity: 0; animation: demo-fade .6s cubic-bezier(.4, 0, .2, 1) 1.2s forwards; }
+.cf-taper[data-lit="true"] { stroke-width: unset; }
+.cf-taper[data-dim="true"] { animation: none; opacity: .35; }
 .cf-line[data-dim="true"] { opacity: .35; }
 .cf-trace { stroke: hsl(var(--brand)); stroke-dasharray: 100; stroke-dashoffset: 100; animation: cf-trace .7s cubic-bezier(.32, .72, 0, 1) forwards; animation-delay: var(--d, 0s); }
 @keyframes cf-trace { to { stroke-dashoffset: 0; } }
@@ -719,6 +722,6 @@
 /* Hero connectors (ratel.sh, measured): base 1.25px ink at 25%; the active
    route turns brand at 2px over .3s cubic-bezier(.4,0,.2,1). A small token
    rides the active route (ratel moves items along its lines). */
-.cf-run { stroke: hsl(var(--brand)); stroke-dasharray: 0.001 0.999; stroke-dashoffset: 0.001; opacity: 0; animation: cf-run 2.4s linear infinite; animation-delay: var(--d, 0s); }
+.cf-run { stroke: hsl(var(--foreground)); stroke-dasharray: 0.001 0.999; stroke-dashoffset: 0.001; opacity: 0; animation: cf-run 2.4s linear infinite; animation-delay: var(--d, 0s); }
 @keyframes cf-run { 0% { stroke-dashoffset: 0.001; opacity: 1; } 92% { opacity: 1; } 100% { stroke-dashoffset: -0.999; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cf-run { display: none; } }

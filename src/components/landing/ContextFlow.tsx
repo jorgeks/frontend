@@ -11,6 +11,9 @@ const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
 /** Agent clients the product's own help copy names for the MCP server. */
 const AGENTS = ['Cursor', 'Windsurf', 'Claude Desktop']
 
+/** Tentacle taper: [share of the path next to the brain, stroke width]. */
+const TAPER: [number, number][] = [[0.45, 1.8], [0.22, 2.5], [0.09, 3.3]]
+
 const IN_STEP = 0.12
 const OUT_START = 0.75
 
@@ -70,6 +73,24 @@ export function ContextFlow() {
       const vertical = br.width < 768
       const cx = cr.left - br.left + cr.width / 2
       const cy = cr.top - br.top + cr.height / 2
+      // Tentacles: lines grow out of the brain drawing itself, fanned along
+      // its outline (an ellipse fitted to the mark), not out of a card edge.
+      const mark = c.querySelector('svg')?.getBoundingClientRect() ?? cr
+      const mx = mark.left - br.left + mark.width / 2
+      const my = mark.top - br.top + mark.height / 2
+      const rx = mark.width / 2
+      const ry = mark.height / 2
+      const onBrain = (k: number, n: number, side: -1 | 1): [number, number] => {
+        const t = n > 1 ? k / (n - 1) - 0.5 : 0 // -0.5 .. 0.5
+        if (vertical) {
+          const x = mx + t * rx * 1.1
+          const dy = ry * 0.9 * Math.sqrt(Math.max(0, 1 - ((x - mx) / rx) ** 2))
+          return [x, my + side * dy]
+        }
+        const y = my + t * ry * 1.1
+        const dx = rx * 0.9 * Math.sqrt(Math.max(0, 1 - ((y - my) / ry) ** 2))
+        return [mx + side * dx, y]
+      }
       // Bezier curves converging on ConFuse, as in ratel.sh's "From real runs
       // to better agents" diagram (measured): quiet base, one active route.
       const curve = (x1: number, y1: number, x2: number, y2: number) =>
@@ -86,16 +107,14 @@ export function ContextFlow() {
         next.push(line(
           vertical ? r.left - br.left + r.width / 2 : r.right - br.left,
           vertical ? r.bottom - br.top : r.top - br.top + r.height / 2,
-          vertical ? cx : cr.left - br.left,
-          vertical ? cr.top - br.top : cy,
+          ...onBrain(i, srcEls.length, -1),
           i * IN_STEP,
         ))
       })
       agentEls.forEach((el, i) => {
         const r = el.getBoundingClientRect()
         next.push(line(
-          vertical ? cx : cr.right - br.left,
-          vertical ? wr.bottom - br.top + 4 : cy,
+          ...onBrain(i, agentEls.length, 1),
           vertical ? r.left - br.left + r.width / 2 : r.left - br.left,
           vertical ? r.top - br.top : r.top - br.top + r.height / 2,
           OUT_START + i * IN_STEP,
@@ -154,11 +173,27 @@ export function ContextFlow() {
                 pathLength={100}
                 fill="none"
                 className="beam-base cf-line"
-                markerEnd="url(#cf-arrow)"
+                markerEnd={i >= nSrc ? 'url(#cf-arrow)' : undefined}
                 data-lit={lineLit(i)}
                 data-dim={focus !== null && !lineLit(i)}
                 style={{ ['--d' as string]: `${i * 0.05}s` }}
               />
+              {/* taper: thicker where the tentacle meets the brain */}
+              {TAPER.map(([len, w]) => (
+                <path
+                  key={len}
+                  d={l.d}
+                  pathLength={1}
+                  fill="none"
+                  strokeWidth={w}
+                  strokeLinecap="round"
+                  strokeDasharray={`${len} 2`}
+                  strokeDashoffset={i < nSrc ? -(1 - len) : 0}
+                  className="cf-line cf-taper"
+                  data-lit={lineLit(i)}
+                  data-dim={focus !== null && !lineLit(i)}
+                />
+              ))}
               {lineLit(i) && (
                 <path
                   key={focusKey}
@@ -216,10 +251,10 @@ export function ContextFlow() {
           <div
             ref={core}
             data-zoom-target
-            className="cf-core flex h-28 w-28 items-center justify-center rounded-[24px] border border-border bg-card shadow-card md:h-32 md:w-32"
+            className="cf-core flex h-28 w-28 items-center justify-center md:h-32 md:w-32"
             data-on={focus !== null}
           >
-            <LogoMark className="h-14 w-auto text-foreground md:h-16" />
+            <LogoMark className="h-20 w-auto text-foreground md:h-24" />
           </div>
           <span data-zoom-fade className="relative rounded bg-[hsl(var(--window))] px-2 text-sm font-medium tracking-[-0.01em]">ConFuse</span>
         </div>
