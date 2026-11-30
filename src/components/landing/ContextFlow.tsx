@@ -36,8 +36,8 @@ const GAPS = [
  * Product scene. The visitor adds the agents they use on the right (one or
  * several; the live demo below follows the last one added). Every source on
  * the left sends data now and then, with pauses: a ball rides its tentacle,
- * runs through the brain's strokes and comes out to each added agent. With
- * none added yet, the balls stop in the brain. A source line is ink
+ * runs through the brain's strokes and comes out to each added agent. Until
+ * an agent is added, every agent reads "Disconnected" and nothing flows. A source line is ink
  * only while it sends, then eases back to the resting grey.
  * State changes use ratel's measured timing (stroke .3s, cubic-bezier(.4,0,.2,1)).
  * Paths are measured from the DOM: left-to-right on desktop, top-to-bottom on
@@ -71,10 +71,13 @@ export function ContextFlow() {
       let k = 0
       const send = () => {
         const pid = ++id
-        setPulses((p) => [...p, { id: pid, src: si, to: [...selRef.current] }])
-        setActive((a) => a.map((v, j) => (j === si ? true : v)))
-        at(TRIP_MS * SRC_SHARE, () => setActive((a) => a.map((v, j) => (j === si ? false : v))))
-        at(TRIP_MS + 50, () => setPulses((p) => p.filter((x) => x.id !== pid)))
+        // nothing flows until an agent is connected
+        if (selRef.current.length) {
+          setPulses((p) => [...p, { id: pid, src: si, to: [...selRef.current] }])
+          setActive((a) => a.map((v, j) => (j === si ? true : v)))
+          at(TRIP_MS * SRC_SHARE, () => setActive((a) => a.map((v, j) => (j === si ? false : v))))
+          at(TRIP_MS + 50, () => setPulses((p) => p.filter((x) => x.id !== pid)))
+        }
         const gaps = GAPS[si % GAPS.length]
         at(TRIP_MS * SRC_SHARE + gaps[k++ % gaps.length], send)
       }
@@ -141,10 +144,6 @@ export function ContextFlow() {
           const mid = route.map(toBox).map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
           trips[`${si}-${ai}`] = `${next[si].d} ${mid} ${next[nS + ai].d.replace(/^M/, 'L')}`
         }
-        // no agent added yet: the ball ends inside the brain
-        const route = BRAIN_ROUTES[`${Math.min(si, inA.length - 1)}-0`] ?? []
-        const half = route.slice(0, Math.ceil(route.length * 0.6))
-        trips[`${si}-x`] = `${next[si].d} ${half.map(toBox).map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}`
       }
       setSize({ w: br.width, h: br.height })
       setLines(next)
@@ -283,7 +282,7 @@ export function ContextFlow() {
                     {on ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
                   </span>
                 </span>
-                <span className="mt-0.5 hidden text-xs text-subtle sm:block">{on ? 'Connected over MCP' : 'Add agent'}</span>
+                <span className="mt-0.5 hidden text-xs text-subtle sm:block">{on ? 'Connected over MCP' : 'Disconnected'}</span>
               </button>
             )
           })}
@@ -298,7 +297,7 @@ export function ContextFlow() {
           viewBox={`0 0 ${size.w || 1} ${size.h || 1}`}
           aria-hidden="true"
         >
-          {pulses.flatMap((p) => (p.to.length ? p.to : ['x']).map((a) => (
+          {pulses.flatMap((p) => p.to.map((a) => (
             <path
               key={`${p.id}-${a}`}
               d={trips[`${p.src}-${a}`]}
@@ -307,7 +306,7 @@ export function ContextFlow() {
               strokeWidth={6}
               strokeLinecap="round"
               className="cf-trip"
-              style={{ ['--dur' as string]: `${a === 'x' ? TRIP_MS * 0.6 : TRIP_MS}ms` }}
+              style={{ ['--dur' as string]: `${TRIP_MS}ms` }}
             />
           )))}
         </svg>
