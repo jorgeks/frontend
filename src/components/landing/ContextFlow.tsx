@@ -258,17 +258,29 @@ export function ContextFlow() {
             ) : (
               <>
                 <div className="stage-in ml-auto w-fit max-w-[92%] rounded-[10px] bg-foreground/[0.06] px-3 py-2">{QUESTION}</div>
-                {/* the tool call: one chip per source, ticked as each answers */}
-                <div className="stage-in rounded-[10px] border border-border px-2.5 py-2">
-                  <div className="flex items-center gap-2 font-mono text-[11px]">
-                    <span className={`h-1.5 w-1.5 rounded-full ${phase === 'answered' ? 'bg-foreground' : 'animate-pulse bg-foreground/50'}`} aria-hidden="true" />
+                {/* the tool call: one cell per source (icon only), ticked as each answers */}
+                <div className="stage-in overflow-hidden rounded-[12px] border border-border">
+                  <div className="flex items-center gap-2 px-3 pb-2 pt-2.5 font-mono text-[11px]">
+                    <LogoMark className={`h-[13px] w-auto text-foreground transition-opacity ${phase === 'answered' ? '' : 'animate-pulse opacity-60'}`} />
                     <span className="text-foreground">ConFuse · get_context</span>
-                    <span className="ml-auto text-subtle">{got}/{ANSWER.length} sources</span>
+                    <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-foreground/[0.06] px-2 py-0.5 text-subtle">
+                      {phase === 'answered' && <Check className="h-2.5 w-2.5" aria-hidden="true" />}
+                      {got}/{ANSWER.length} sources
+                    </span>
                   </div>
-                  <div className="mt-1.5 flex flex-wrap gap-1">
+                  <div className="grid grid-cols-4 divide-x divide-border border-t border-border">
                     {SOURCE_CATEGORIES.map((c, i) => (
-                      <span key={c.id} className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] transition-colors ${i < got ? 'border-foreground/25 text-foreground' : 'border-border text-subtle'}`}>
-                        {i < got ? <Check className="h-3 w-3" aria-hidden="true" /> : <c.icon className="h-3 w-3" aria-hidden="true" />}{c.name}
+                      <span key={c.id} title={c.name} className="flex items-center justify-center py-2.5">
+                        <span className={`relative inline-flex transition-colors duration-300 ${i < got ? 'text-foreground' : 'text-subtle/60'}`}>
+                          <c.icon className="h-4 w-4" aria-hidden="true" />
+                          <span
+                            className={`absolute -bottom-1 -right-[7px] inline-flex h-[11px] w-[11px] items-center justify-center rounded-full bg-foreground text-background ring-2 ring-background transition-[opacity,transform] duration-300 ${i < got ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`}
+                            aria-hidden="true"
+                          >
+                            <Check className="h-[7px] w-[7px]" strokeWidth={3.5} />
+                          </span>
+                        </span>
+                        <span className="sr-only">{c.name}{i < got ? ' (answered)' : ''}</span>
                       </span>
                     ))}
                   </div>
