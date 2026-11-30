@@ -611,7 +611,7 @@
 .cf-core { transition: border-color .3s cubic-bezier(.4, 0, .2, 1); }
 .cf-core[data-on="true"] { border-color: hsl(var(--brand) / .55); }
 .cf-status { animation: cf-status .38s cubic-bezier(.23, 1, .32, 1) both; }
-@keyframes cf-status { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes cf-status { from { opacity: .35; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .cf-trace { animation: none; stroke-dashoffset: 0; } .cf-status { animation: none; } }
 
 /* ── Feature explorer (sidebar window) ───────────────────────────────────── */
@@ -647,3 +647,32 @@
   .stage-strike::after { animation: none; transform: scaleX(1); }
   .stage-node[data-pulse="true"] { animation: none; }
 }
+
+/* ── Sources flow diagram (ratel.sh pipeline drawing) ────────────────────── */
+.flow { font-family: var(--font-sans); }
+.flow-line { stroke: hsl(var(--foreground) / .12); stroke-width: 1; transition: stroke .3s cubic-bezier(.4, 0, .2, 1); }
+.flow-line[data-on="true"] { stroke: hsl(var(--foreground) / .3); }
+.flow-arrow { color: hsl(var(--foreground) / .3); }
+.flow-label { font-size: 11px; fill: hsl(var(--foreground) / .35); transition: fill .3s cubic-bezier(.4, 0, .2, 1); }
+.flow-label[data-on="true"] { fill: hsl(var(--foreground) / .75); }
+.flow-mono { font-family: var(--font-mono), ui-monospace, monospace; font-size: 10.5px; }
+.flow-pill { fill: hsl(var(--card)); stroke: hsl(var(--foreground) / .12); transition: stroke .3s cubic-bezier(.4, 0, .2, 1); }
+.flow-pill[data-on="true"] { stroke: hsl(var(--foreground) / .35); }
+.flow-src rect { fill: hsl(var(--card)); stroke: hsl(var(--border)); transition: stroke .3s cubic-bezier(.4, 0, .2, 1), opacity .3s; }
+.flow-src text { font-size: 12.5px; fill: hsl(var(--foreground)); }
+.flow-src .flow-ico { color: hsl(var(--subtle)); }
+.flow-src { transition: opacity .3s cubic-bezier(.4, 0, .2, 1); }
+.flow-src[data-on="false"] { opacity: .4; }
+.flow-src[data-on="true"] rect { stroke: hsl(var(--foreground) / .35); }
+.flow-src[data-del="true"] rect { stroke: hsl(var(--brand)); stroke-dasharray: 4 3; }
+.flow-step rect { fill: hsl(var(--card)); stroke: hsl(var(--border)); transition: fill .3s cubic-bezier(.4, 0, .2, 1), stroke .3s cubic-bezier(.4, 0, .2, 1); transition-delay: var(--d, 0s); }
+.flow-step .flow-step-ico { color: hsl(var(--foreground) / .35); transition: color .3s cubic-bezier(.4, 0, .2, 1); transition-delay: var(--d, 0s); }
+.flow-step[data-on="true"] rect { fill: hsl(var(--foreground)); stroke: hsl(var(--foreground)); }
+.flow-step[data-on="true"] .flow-step-ico { color: hsl(var(--background)); }
+.flow-num { font-family: var(--font-mono), ui-monospace, monospace; font-size: 10px; fill: hsl(var(--brand)); }
+.flow-step[data-on="false"] .flow-num { fill: hsl(var(--foreground) / .3); }
+.flow-name { font-size: 14px; fill: hsl(var(--foreground)); letter-spacing: -0.01em; }
+.flow-step[data-on="false"] .flow-name { fill: hsl(var(--foreground) / .4); }
+.flow-strike { stroke: hsl(var(--brand)); stroke-width: 1; transform-box: fill-box; transform-origin: left; transform: scaleX(0); animation: cf-grow .5s cubic-bezier(.4, 0, .2, 1) forwards; animation-delay: var(--d, .2s); }
+.cf-trace-ink { stroke: hsl(var(--foreground) / .6); }
+@media (prefers-reduced-motion: reduce) { .flow-strike { animation: none; transform: none; } }

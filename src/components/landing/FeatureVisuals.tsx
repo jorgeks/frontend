@@ -1,4 +1,5 @@
-import { SOURCE_CATEGORIES, iconTone } from './integrations'
+import { ArrowDownToLine, Binary, Scissors, Waypoints } from 'lucide-react'
+import { SOURCE_CATEGORIES } from './integrations'
 
 /**
  * Stage visuals for the feature explorer. Each one takes the selected
@@ -10,113 +11,147 @@ import { SOURCE_CATEGORIES, iconTone } from './integrations'
 
 export type StageProps = { active: string }
 
-/** 5x5 dot matrix with a diagonal stepped scan (Linear-style loader). */
-function DotMatrix({ offset = 0 }: { offset?: number }) {
-  return (
-    <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true">
-      {Array.from({ length: 25 }, (_, i) => {
-        const c = i % 5, r = Math.floor(i / 5)
-        return (
-          <circle
-            key={i}
-            cx={2 + c * 3}
-            cy={2 + r * 3}
-            r={1}
-            className="dm-dot"
-            style={{ ['--d' as string]: `${((c + r) * 0.2 + offset).toFixed(2)}s` }}
-          />
-        )
-      })}
-    </svg>
-  )
-}
-
 const chip = 'inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-0.5 text-xs text-muted-foreground'
-const mono = 'font-mono text-[11.5px]'
 
 /* ── 01 Sources & Ingestion ─────────────────────────────────────────────── */
 
-/** Which source rows each feature's copy talks about. */
+/** Which sources each feature's copy talks about. */
 const SOURCE_FOCUS: Record<string, string[]> = {
   'multi-source': ['repo', 'docs', 'logs'],
-  'real-time-sync': ['repo', 'docs', 'chat', 'logs'],
+  'real-time-sync': ['repo', 'docs', 'logs'],
   'conversation-sources': ['chat'],
   'format-support': ['repo', 'docs'],
   'pipeline': ['repo', 'docs', 'chat', 'logs'],
   'source-deletion': ['repo'],
 }
 
-const PIPELINE = ['Ingestion', 'chunking', 'embedding', 'graph writes']
+/** The pipeline, in the order the Event-Driven Pipeline copy names it. */
+const STEPS = [
+  { label: 'Ingestion', icon: ArrowDownToLine, out: '' },
+  { label: 'Chunking', icon: Scissors, out: 'chunks' },
+  { label: 'Embedding', icon: Binary, out: 'embeddings' },
+  { label: 'Graph writes', icon: Waypoints, out: 'graph nodes' },
+]
+/** Which pipeline steps each feature lights. */
+const STEP_FOCUS: Record<string, number[]> = {
+  'multi-source': [0, 1, 2, 3],
+  'real-time-sync': [0, 1, 2, 3],
+  'conversation-sources': [0, 1, 2, 3],
+  'format-support': [1],
+  'pipeline': [0, 1, 2, 3],
+  'source-deletion': [1, 2, 3],
+}
 const FORMATS = ['Source code', 'Markdown', 'rich documents', 'web pages']
-const DERIVED = ['chunks', 'embeddings', 'graph nodes']
 
+/* Geometry (viewBox 760 x 320) */
+const SRC_Y = [46, 102, 158, 214]
+const SRC_X = 8, SRC_W = 150, SRC_H = 34
+const MERGE = { x: 212, y: 130 }
+const STEP_X = [266, 384, 502, 620]
+const STEP_Y = 130, NODE = 52
+
+/**
+ * Sources & Ingestion as a flow diagram (ratel.sh's pipeline drawing:
+ * sources fan into a row of dark step nodes, branches above and below).
+ * Each feature lights its own part: which sources, which steps, and the
+ * branch its copy names (webhooks loop, retries / dead-letter queue, the
+ * formats chunked, the derived data a deletion removes).
+ */
 export function SourcesStage({ active }: StageProps) {
-  const on = SOURCE_FOCUS[active] ?? []
-  const syncing = active === 'real-time-sync' || active === 'pipeline'
+  const srcOn = SOURCE_FOCUS[active] ?? []
+  const stepOn = STEP_FOCUS[active] ?? []
+  const del = active === 'source-deletion'
+  const trace = (d: string, delay = 0, accent = true) => (
+    <path key={`${active}-${d}`} d={d} fill="none" className={accent ? 'cf-trace' : 'cf-trace cf-trace-ink'} pathLength={100} strokeWidth={1.5} style={{ ['--d' as string]: `${delay}s` }} />
+  )
+  const srcPath = (i: number) => {
+    const y = SRC_Y[i] + SRC_H / 2
+    return `M${SRC_X + SRC_W},${y} C${(SRC_X + SRC_W + MERGE.x) / 2},${y} ${(SRC_X + SRC_W + MERGE.x) / 2},${MERGE.y} ${MERGE.x},${MERGE.y}`
+  }
+  const END = 748
+  const spine = `M${MERGE.x},${MERGE.y} H${END}`
+
   return (
-    <div className="space-y-4">
-      <ul className="divide-y divide-border overflow-hidden rounded-[10px] border border-border bg-card shadow-card">
+    <div className="overflow-x-auto rounded-[10px] border border-border bg-card shadow-card">
+      <svg viewBox="0 0 760 320" className="flow block w-full min-w-[620px]" aria-hidden="true">
+        {/* base wiring */}
+        {SOURCE_CATEGORIES.map((c, i) => (
+          <path key={c.id} d={srcPath(i)} fill="none" className="flow-line" data-on={srcOn.includes(c.id)} />
+        ))}
+        <path d={spine} fill="none" className="flow-line" data-on={stepOn.length > 0} markerEnd="url(#flow-arrow)" />
+        <text x={END} y={MERGE.y - 12} textAnchor="end" className="flow-label" data-on={stepOn.length > 0}>indexed context</text>
+
+        {/* webhooks loop (Real-Time Sync): a change at the source feeds the pipeline again */}
+        <path d={`M${SRC_X + 40},${SRC_Y[3] + SRC_H} V292 H${STEP_X[0]} V${STEP_Y + NODE / 2 + 48}`} fill="none" className="flow-line" data-on={active === 'real-time-sync'} strokeDasharray="3 4" markerEnd="url(#flow-arrow)" />
+        <text x={(SRC_X + 40 + STEP_X[0]) / 2} y={286} textAnchor="middle" className="flow-label" data-on={active === 'real-time-sync'}>webhooks · event pipeline</text>
+
+        {/* retries bump + dead-letter branch (Event-Driven Pipeline) */}
+        <path d={`M${STEP_X[1]},${STEP_Y - NODE / 2} C${STEP_X[1]},${STEP_Y - 80} ${STEP_X[2]},${STEP_Y - 80} ${STEP_X[2]},${STEP_Y - NODE / 2}`} fill="none" className="flow-line" data-on={active === 'pipeline'} />
+        <text x={(STEP_X[1] + STEP_X[2]) / 2} y={STEP_Y - 74} textAnchor="middle" className="flow-label" data-on={active === 'pipeline'}>automatic retries</text>
+        <path d={`M${STEP_X[2]},${STEP_Y + NODE / 2 + 26} V${STEP_Y + 104}`} fill="none" className="flow-line" data-on={active === 'pipeline'} strokeDasharray="3 4" />
+        <rect x={STEP_X[2] - 62} y={STEP_Y + 104} width={124} height={26} rx={13} className="flow-pill" data-on={active === 'pipeline'} />
+        <text x={STEP_X[2]} y={STEP_Y + 121} textAnchor="middle" className="flow-label flow-mono" data-on={active === 'pipeline'}>dead-letter queue</text>
+
+        {/* lit traces for the active feature */}
+        {!del && SOURCE_CATEGORIES.map((c, i) => (srcOn.includes(c.id) ? trace(srcPath(i), i * 0.06) : null))}
+        {!del && stepOn.length > 0 && trace(`M${MERGE.x},${MERGE.y} H${END}`, 0.35)}
+        {active === 'real-time-sync' && trace(`M${SRC_X + 40},${SRC_Y[3] + SRC_H} V292 H${STEP_X[0]} V${STEP_Y + NODE / 2 + 48}`, 0)}
+        {active === 'pipeline' && trace(`M${STEP_X[1]},${STEP_Y - NODE / 2} C${STEP_X[1]},${STEP_Y - 80} ${STEP_X[2]},${STEP_Y - 80} ${STEP_X[2]},${STEP_Y - NODE / 2}`, 0.8)}
+        {del && trace(`M${END},${MERGE.y} H${MERGE.x}`, 0)}
+        {del && trace(`M${MERGE.x},${MERGE.y} C${(SRC_X + SRC_W + MERGE.x) / 2},${MERGE.y} ${(SRC_X + SRC_W + MERGE.x) / 2},${SRC_Y[0] + SRC_H / 2} ${SRC_X + SRC_W},${SRC_Y[0] + SRC_H / 2}`, 0.45)}
+
+        {/* sources */}
         {SOURCE_CATEGORIES.map((c, i) => {
-          const lit = on.includes(c.id)
-          const removed = active === 'source-deletion' && lit
+          const on = srcOn.includes(c.id)
           return (
-            <li key={c.id} className="stage-row flex items-center gap-3 px-4 py-3" data-dim={!lit}>
-              <c.icon className="h-4 w-4 shrink-0 text-subtle" aria-hidden="true" />
-              <span className={`text-sm font-medium ${removed ? 'stage-strike' : ''}`}>{c.name}</span>
-              <span className="hidden flex-1 flex-wrap gap-1.5 sm:flex">
-                {lit && c.items.map((it) => (
-                  <span key={it.label} className={chip}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {it.icon && <img src={it.icon} alt="" className={`h-3.5 w-3.5 object-contain ${iconTone(it.icon)}`} />}
-                    {it.label}
-                  </span>
-                ))}
-              </span>
-              <span className="ml-auto">{syncing && lit ? <DotMatrix offset={i * 0.7} /> : null}</span>
-            </li>
+            <g key={c.id} className="flow-src" data-on={on} data-del={del && on}>
+              <rect x={SRC_X} y={SRC_Y[i]} width={SRC_W} height={SRC_H} rx={9} />
+              <c.icon x={SRC_X + 11} y={SRC_Y[i] + 10} width={14} height={14} className="flow-ico" />
+              <text x={SRC_X + 33} y={SRC_Y[i] + 21.5}>{c.name}</text>
+            </g>
           )
         })}
-      </ul>
 
-      {active === 'real-time-sync' && (
-        <p className="stage-in flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
-          <span className={`${chip} ${mono}`}>webhooks</span>→<span className={`${chip} ${mono}`}>event pipeline</span>→ indexed context
-        </p>
-      )}
-      {active === 'pipeline' && (
-        <div className="stage-in space-y-2">
-          <ol className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
-            {PIPELINE.map((st, k) => (
-              <li key={st} className="inline-flex items-center gap-2">
-                <span className={`${chip} ${mono} stage-step`} style={{ ['--d' as string]: `${k * 0.18}s` }}>{st}</span>
-                {k < PIPELINE.length - 1 && <span aria-hidden="true">→</span>}
-              </li>
+        {/* steps */}
+        {STEPS.map((st, k) => {
+          const on = stepOn.includes(k)
+          const x = STEP_X[k] - NODE / 2, y = STEP_Y - NODE / 2
+          return (
+            <g key={st.label} className="flow-step" data-on={on} style={{ ['--d' as string]: `${0.35 + k * 0.12}s` }}>
+              <rect x={x} y={y} width={NODE} height={NODE} rx={13} />
+              <st.icon x={STEP_X[k] - 11} y={STEP_Y - 11} width={22} height={22} className="flow-step-ico" />
+              <text x={STEP_X[k]} y={STEP_Y + NODE / 2 + 18} textAnchor="middle" className="flow-num">0{k + 1}</text>
+              <text x={STEP_X[k]} y={STEP_Y + NODE / 2 + 36} textAnchor="middle" className="flow-name">{st.label}</text>
+              {del && st.out && (
+                <g className="flow-out">
+                  <text x={STEP_X[k]} y={STEP_Y + NODE / 2 + 62} textAnchor="middle" className="flow-label flow-mono" data-on="true">{st.out}</text>
+                  <line x1={STEP_X[k] - 34} x2={STEP_X[k] + 34} y1={STEP_Y + NODE / 2 + 58} y2={STEP_Y + NODE / 2 + 58} className="flow-strike" style={{ ['--d' as string]: `${0.3 + k * 0.15}s` }} />
+                </g>
+              )}
+            </g>
+          )
+        })}
+
+        {/* formats chunked (Broad Format Support) */}
+        {active === 'format-support' && (
+          <g className="stage-fade">
+            {FORMATS.map((f, k) => (
+              <text key={f} x={STEP_X[1]} y={STEP_Y + NODE / 2 + 62 + k * 16} textAnchor="middle" className="flow-label flow-mono" data-on="true">{f}</text>
             ))}
-          </ol>
-          <p className="flex flex-wrap gap-2 text-[13px]">
-            <span className={`${chip} ${mono}`}>automatic retries</span>
-            <span className={`${chip} ${mono}`}>dead-letter queue</span>
-          </p>
-        </div>
-      )}
+          </g>
+        )}
+
+        <defs>
+          <marker id="flow-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L8,4 L0,8" fill="none" stroke="currentColor" className="flow-arrow" />
+          </marker>
+        </defs>
+      </svg>
       {active === 'format-support' && (
-        <div className="stage-in space-y-3">
-          <p className="flex flex-wrap gap-2">{FORMATS.map((f) => <span key={f} className={chip}>{f}</span>)}</p>
-          <div className="flex gap-1" aria-hidden="true">
-            {[22, 14, 30, 18, 16].map((w, k) => (
-              <span key={k} className="stage-step h-2 rounded-full bg-foreground/15" style={{ width: `${w}%`, ['--d' as string]: `${k * 0.1}s` }} />
-            ))}
-          </div>
-          <p className="text-[13px] text-muted-foreground">chunked at natural boundaries</p>
-        </div>
+        <p className="stage-in border-t border-border px-4 py-2.5 text-[13px] text-muted-foreground">chunked at natural boundaries</p>
       )}
       {active === 'source-deletion' && (
-        <p className="stage-in flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
-          {DERIVED.map((d, k) => (
-            <span key={d} className={`${chip} ${mono} stage-strike`} style={{ ['--d' as string]: `${0.2 + k * 0.15}s` }}>{d}</span>
-          ))}
-          <span>No orphaned context.</span>
-        </p>
+        <p className="stage-in border-t border-border px-4 py-2.5 text-[13px] text-muted-foreground">No orphaned context.</p>
       )}
     </div>
   )
