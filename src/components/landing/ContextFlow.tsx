@@ -26,45 +26,6 @@ type Focus = { kind: 'src' | 'agent'; i: number } | null
  * Paths are measured from the DOM: left-to-right on desktop, top-to-bottom on
  * phones.
  */
-/**
- * Travelling beam (the Vercel / Inngest / Magic UI "animated beam"): a
- * gradient in user space slides from the route's start to its end, so only
- * a short bright segment of the stroke shows at a time, fading at both
- * ends. Brand colour at the head, transparent tail. Runs while the route is
- * lit; the tour moves focus every 2.6s, so it reads as data flowing, not
- * as a loop.
- */
-function Beam({ id, line, delay }: { id: string; line: Line; delay: number }) {
-  const [x1, y1] = line.a
-  const [x2, y2] = line.b
-  const len = Math.hypot(x2 - x1, y2 - y1) || 1
-  const ux = (x2 - x1) / len
-  const uy = (y2 - y1) / len
-  const seg = Math.min(140, len * 0.45)
-  // gradient spans [p - seg, p]; p travels from start to end + seg
-  const from = (k: number) => `${x1 + ux * k}`
-  const fromY = (k: number) => `${y1 + uy * k}`
-  const dur = `${1.6 + len / 900}s`
-  const begin = `${delay}s`
-  return (
-    <>
-      <defs>
-        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={from(-seg)} y1={fromY(-seg)} x2={from(0)} y2={fromY(0)}>
-          <stop offset="0" stopColor="hsl(var(--brand))" stopOpacity="0" />
-          <stop offset=".7" stopColor="hsl(var(--brand))" stopOpacity=".6" />
-          <stop offset=".92" stopColor="hsl(var(--brand))" stopOpacity="1" />
-          <stop offset="1" stopColor="hsl(var(--brand))" stopOpacity="0" />
-          <animate attributeName="x1" values={`${from(-seg)};${from(len)}`} dur={dur} begin={begin} repeatCount="indefinite" />
-          <animate attributeName="x2" values={`${from(0)};${from(len + seg)}`} dur={dur} begin={begin} repeatCount="indefinite" />
-          <animate attributeName="y1" values={`${fromY(-seg)};${fromY(len)}`} dur={dur} begin={begin} repeatCount="indefinite" />
-          <animate attributeName="y2" values={`${fromY(0)};${fromY(len + seg)}`} dur={dur} begin={begin} repeatCount="indefinite" />
-        </linearGradient>
-      </defs>
-      <path d={line.d} fill="none" stroke={`url(#${id})`} strokeWidth={1.5} strokeLinecap="round" className="cf-beam" />
-    </>
-  )
-}
-
 export function ContextFlow() {
   const [viewRef, visible] = useInView<HTMLDivElement>()
   const box = useRef<HTMLDivElement>(null)
@@ -109,8 +70,8 @@ export function ContextFlow() {
       const vertical = br.width < 768
       const cx = cr.left - br.left + cr.width / 2
       const cy = cr.top - br.top + cr.height / 2
-      // Hairline curves, as on Vercel / Inngest diagrams: the route itself
-      // stays quiet; motion comes from a short beam that travels along it.
+      // Bezier curves converging on ConFuse, as in ratel.sh's "From real runs
+      // to better agents" diagram (measured): quiet base, one active route.
       const curve = (x1: number, y1: number, x2: number, y2: number) =>
         vertical
           ? `M${x1},${y1} C${x1},${(y1 + y2) / 2} ${x2},${(y1 + y2) / 2} ${x2},${y2}`
@@ -180,22 +141,35 @@ export function ContextFlow() {
           viewBox={`0 0 ${size.w || 1} ${size.h || 1}`}
           aria-hidden="true"
         >
+          {/* ratel.sh arrowhead: open chevron, round caps, takes the line's colour */}
+          <defs>
+            <marker id="cf-arrow" viewBox="-8 -8 12 16" refX="0" refY="0" markerWidth="12" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto">
+              <path d="M-6 -5.5L0.5 0L-6 5.5" fill="none" stroke="context-stroke" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
+            </marker>
+          </defs>
           {lines.map((l, i) => (
             <g key={i}>
               <path
                 d={l.d}
                 pathLength={100}
                 fill="none"
-                strokeWidth={1}
                 className="beam-base cf-line"
+                markerEnd="url(#cf-arrow)"
                 data-lit={lineLit(i)}
                 data-dim={focus !== null && !lineLit(i)}
                 style={{ ['--d' as string]: `${i * 0.05}s` }}
               />
               {lineLit(i) && (
-                <g key={focusKey}>
-                  <Beam id={`beam-${i}`} line={l} delay={i >= nSrc ? 0.5 : (i % nSrc) * 0.12} />
-                </g>
+                <path
+                  key={focusKey}
+                  d={l.d}
+                  pathLength={1}
+                  fill="none"
+                  strokeWidth={6}
+                  strokeLinecap="round"
+                  className="cf-run"
+                  style={{ ['--d' as string]: `${i >= nSrc ? 0.6 : 0}s` }}
+                />
               )}
             </g>
           ))}
