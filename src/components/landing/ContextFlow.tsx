@@ -6,7 +6,7 @@ import { LOGO_VIEWBOX } from '@/components/brand/logo-path'
 import { BRAIN_ANCHORS, BRAIN_ROUTES } from './brain-routes'
 import { SOURCE_CATEGORIES, iconTone } from './integrations'
 import { useInView } from './Reveal'
-import { Check, Plus } from 'lucide-react'
+import { ArrowDown, Check, Plus } from 'lucide-react'
 import { AgentLogo } from './AgentLogos'
 import { AGENTS, useAgent } from './agent-context'
 
@@ -254,7 +254,27 @@ export function ContextFlow() {
           >
             <LogoMark className="h-20 w-auto text-foreground md:h-24" />
           </div>
-          <span data-zoom-fade className="relative rounded bg-[hsl(var(--window))] px-2 text-sm font-medium tracking-[-0.01em]">ConFuse</span>
+          {/* fixed height so swapping label for button never moves the brain */}
+          <div className="flex h-7 items-center">
+          {selected.length ? (
+            // once an agent is connected: on to the problem section, through the zoom
+            <button
+              type="button"
+              data-zoom-fade
+              onClick={() => {
+                // smooth scroll runs the zoom into the brain on the way down
+                const el = document.getElementById('whats-confuse')
+                if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 64, behavior: 'smooth' })
+              }}
+              className="stage-in relative inline-flex h-7 items-center gap-1.5 rounded-full bg-foreground px-3 text-[13px] font-medium text-background transition-opacity hover:opacity-85"
+            >
+              What&apos;s ConFuse?
+              <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          ) : (
+            <span data-zoom-fade className="relative rounded bg-[hsl(var(--window))] px-2 text-sm font-medium tracking-[-0.01em]">ConFuse</span>
+          )}
+          </div>
         </div>
 
         {/* agents: the visitor adds the ones they use */}

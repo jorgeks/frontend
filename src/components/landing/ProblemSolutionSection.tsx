@@ -53,7 +53,7 @@ export function ProblemSolutionSection() {
   return (
     <>
       {/* ── The problem ── */}
-      <section className="relative py-20 md:py-24">
+      <section id="whats-confuse" className="relative scroll-mt-16 py-20 md:py-24">
         <div className="container-lg">
           <SectionHeading
             eyebrow="The problem"
