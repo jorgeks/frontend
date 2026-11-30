@@ -6,9 +6,20 @@ import { createContext, useCallback, useContext, useState } from 'react'
 export const AGENTS = ['Cursor', 'Windsurf', 'Claude Desktop'] as const
 export type AgentName = (typeof AGENTS)[number]
 
-/** The walkthrough's use case: the question asked, and the source it cites. */
-export const QUESTION = 'How does authentication work in dealmate-auth-api?'
-export const QUESTION_SOURCE = 'Skyto-inc/dealmate-auth-api'
+/**
+ * The hero's example (illustrative, not a real customer): a question no single
+ * source can answer. Each part of the answer comes from one source category,
+ * in SOURCE_CATEGORIES order (repositories, documentation, conversations,
+ * logs), so the source that lights up in the diagram is the one cited.
+ */
+export const QUESTION = 'Why is the session token TTL 15 minutes, and can I raise it?'
+export const ANSWER: { text: string; cite: string }[] = [
+  { text: 'The 15-minute TTL is set in auth/session.ts.', cite: 'auth/session.ts' },
+  { text: 'The security policy caps access tokens at 15 minutes; longer sessions use refresh tokens.', cite: 'Security policy' },
+  { text: 'It was cut from 24 hours in #security after a leaked-token incident.', cite: '#security' },
+  { text: 'The 401 spikes in the auth-api logs since then come from clients that don’t refresh.', cite: 'auth-api logs' },
+]
+export const CONCLUSION = 'So don’t raise it: fix token refresh in the client.'
 
 type Ctx = {
   /** Agents the visitor added in the hero, in the order they were added (Cursor is connected to start). */
