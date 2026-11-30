@@ -773,11 +773,13 @@
 /* Hero headline: one pencil line under the accent words that runs on and writes the brain
    without lifting. Steady pace (linear): the whole line takes --ht, the part under the words
    --hu, so the heavier body under the words keeps time with it. */
-.hero-thread-line { fill: none; stroke: hsl(var(--foreground)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; animation: hero-thread var(--ht, 1.4s) cubic-bezier(.5,0,.25,1) .55s both; }
+/* the accent words, their line and the mark share the brand magenta */
+.hero-accent { color: hsl(var(--brand)); }
+.hero-thread-line { fill: none; stroke: hsl(var(--brand)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; animation: hero-thread var(--ht, 1.4s) cubic-bezier(.5,0,.25,1) .55s both; }
 .hero-thread-body { stroke-linecap: butt; }
 @keyframes hero-thread { to { stroke-dashoffset: 0; } }
 /* the mark arrives softly as the line reaches it */
-.hero-thread-mark { color: hsl(var(--foreground)); transform-box: fill-box; transform-origin: 20% 80%; animation: hero-mark-in .7s cubic-bezier(.23,1,.32,1) calc(.33s + var(--ht, 1.4s)) both; }
+.hero-thread-mark { color: hsl(var(--brand)); transform-box: fill-box; transform-origin: 20% 80%; animation: hero-mark-in .7s cubic-bezier(.23,1,.32,1) calc(.33s + var(--ht, 1.4s)) both; }
 @keyframes hero-mark-in { from { opacity: 0; filter: blur(3px); transform: scale(.94); } }
 @media (prefers-reduced-motion: reduce) {
   .hero-thread-line { stroke-dashoffset: 0; animation: none; }
