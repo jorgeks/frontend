@@ -472,7 +472,7 @@ export function ContextFlow() {
               d={p.d}
               pathLength={1}
               fill="none"
-              strokeWidth={6}
+              strokeWidth={2}
               strokeLinecap="round"
               className="cf-trip"
               style={{ ['--dur' as string]: `${p.dur}ms` }}
