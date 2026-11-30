@@ -7,11 +7,9 @@ import { BRAIN_ANCHORS, BRAIN_ROUTES } from './brain-routes'
 import { SOURCE_CATEGORIES, iconTone } from './integrations'
 import { useInView } from './Reveal'
 import { AgentLogo } from './AgentLogos'
+import { AGENTS, useAgent } from './agent-context'
 
 const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
-
-/** Agent clients the product's own help copy names for the MCP server. */
-const AGENTS = ['Cursor', 'Windsurf', 'Claude Desktop']
 
 /** Tentacle taper: [share of the path next to the brain, stroke width]. */
 const TAPER: [number, number][] = [[0.45, 1.8], [0.22, 2.5], [0.09, 3.3]]
@@ -21,12 +19,24 @@ const OUT_START = 0.75
 
 type Line = { d: string; delay: number; a: [number, number]; b: [number, number] }
 
-type Focus = { kind: 'src' | 'agent'; i: number } | null
+/** One ball's whole trip (source -> brain -> agent), ms. */
+const TRIP_MS = 3200
+/** Share of the trip spent on the source tentacle: that line stays lit this long. */
+const SRC_SHARE = 0.38
+/** Pauses between sends, per source, cycled: irregular so lines never fire in step. */
+const GAPS = [
+  [900, 4200, 2600, 5400],
+  [2400, 3100, 6000, 1800],
+  [4100, 2200, 3600, 5000],
+  [1600, 5600, 2900, 3800],
+]
 
 /**
- * Product scene, interactive (ratel.sh pattern: the diagram is the
- * explanation). Pick a source category or an agent and its path through
- * ConFuse lights up while the rest dims. Until the visitor touches it, it steps through the paths on its own, one every 2.6s, in a fixed order.
+ * Product scene. The visitor picks an agent on the right (it stays picked,
+ * and the live demo below follows it). Every source on the left sends data
+ * now and then, with pauses: a ball rides its tentacle, runs through the
+ * brain's strokes and comes out to the picked agent. A source line is ink
+ * only while it sends, then eases back to the resting grey.
  * State changes use ratel's measured timing (stroke .3s, cubic-bezier(.4,0,.2,1)).
  * Paths are measured from the DOM: left-to-right on desktop, top-to-bottom on
  * phones.
@@ -41,30 +51,32 @@ export function ContextFlow() {
   const [lines, setLines] = useState<Line[]>([])
   const [trips, setTrips] = useState<Record<string, string>>({})
   const [size, setSize] = useState({ w: 0, h: 0 })
-  const [focus, setFocus] = useState<Focus>(null)
-  const [touched, setTouched] = useState(false)
+  const { agent, setAgent } = useAgent()
+  const [active, setActive] = useState<boolean[]>(() => SOURCE_CATEGORIES.map(() => false))
+  const [pulses, setPulses] = useState<{ id: number; src: number }[]>([])
 
-  // Guided tour until the first interaction: sources, then agents, in order.
+  // Each source sends on its own irregular rhythm while the scene is visible.
   useEffect(() => {
-    if (!visible || touched) return
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const order: Focus[] = [
-      ...SOURCE_CATEGORIES.map((_, i) => ({ kind: 'src' as const, i })),
-      ...AGENTS.map((_, i) => ({ kind: 'agent' as const, i })),
-    ]
-    let k = 0
-    setFocus(order[0])
-    const t = window.setInterval(() => {
-      k = (k + 1) % order.length
-      setFocus(order[k])
-    }, 2600)
-    return () => window.clearInterval(t)
-  }, [visible, touched])
-
-  const pick = (f: Focus) => {
-    setTouched(true)
-    setFocus(f)
-  }
+    if (!visible) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timers: number[] = []
+    let id = 0
+    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms))
+    SOURCE_CATEGORIES.forEach((_, si) => {
+      let k = 0
+      const send = () => {
+        const pid = ++id
+        setPulses((p) => [...p, { id: pid, src: si }])
+        setActive((a) => a.map((v, j) => (j === si ? true : v)))
+        at(TRIP_MS * SRC_SHARE, () => setActive((a) => a.map((v, j) => (j === si ? false : v))))
+        at(TRIP_MS + 50, () => setPulses((p) => p.filter((x) => x.id !== pid)))
+        const gaps = GAPS[si % GAPS.length]
+        at(TRIP_MS * SRC_SHARE + gaps[k++ % gaps.length], send)
+      }
+      at(GAPS[si % GAPS.length][0], send)
+    })
+    return () => timers.forEach((t) => window.clearTimeout(t))
+  }, [visible])
 
   useIso(() => {
     const measure = () => {
@@ -136,19 +148,12 @@ export function ContextFlow() {
   }, [])
 
   const nSrc = SOURCE_CATEGORIES.length
-  const lineLit = (i: number) => {
-    if (!focus) return false
-    if (focus.kind === 'src') return i === focus.i || i >= nSrc
-    return i < nSrc || i === nSrc + focus.i
-  }
-  const srcDim = (i: number) => focus !== null && focus.kind === 'src' && focus.i !== i
-  const agentDim = (i: number) => focus !== null && focus.kind === 'agent' && focus.i !== i
-  const focusKey = focus ? `${focus.kind}-${focus.i}` : 'none'
+  const lineLit = (i: number) => (i < nSrc ? active[i] : i - nSrc === agent)
 
   const card = 'cf-card rounded-[10px] border bg-card text-left shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
   return (
-    <div ref={viewRef} data-visible={visible} className="frame relative overflow-hidden" onMouseLeave={() => touched && setFocus(null)}>
+    <div ref={viewRef} data-visible={visible} className="frame relative overflow-hidden">
       {/* macOS-style title bar */}
       <div className="window-bar bg-card/70" data-zoom-fade>
         <span className="traffic" aria-hidden="true"><i /><i /><i /></span>
@@ -181,7 +186,6 @@ export function ContextFlow() {
                 className="beam-base cf-line"
                 markerEnd={i >= nSrc ? 'url(#cf-arrow)' : undefined}
                 data-lit={lineLit(i)}
-                data-dim={focus !== null && !lineLit(i)}
                 style={{ ['--d' as string]: `${i * 0.05}s` }}
               />
               {/* taper: thicker where the tentacle meets the brain */}
@@ -197,7 +201,6 @@ export function ContextFlow() {
                   strokeDashoffset={i < nSrc ? -(1 - len) : 0}
                   className="cf-line cf-taper"
                   data-lit={lineLit(i)}
-                  data-dim={focus !== null && !lineLit(i)}
                 />
               ))}
             </g>
@@ -207,36 +210,31 @@ export function ContextFlow() {
         {/* what ConFuse unifies, by category */}
         <div data-zoom-fade className="relative grid grid-cols-2 gap-2 md:grid-cols-1 md:gap-3 md:justify-self-start md:w-full md:max-w-[280px]" role="group" aria-label="Sources">
           {SOURCE_CATEGORIES.map((c, i) => (
-            <button
-              type="button"
+            <div
               key={c.id}
-              ref={(el) => { srcRefs.current[i] = el as unknown as HTMLDivElement }}
-              onMouseEnter={() => pick({ kind: 'src', i })}
-              onFocus={() => pick({ kind: 'src', i })}
-              onClick={() => pick({ kind: 'src', i })}
-              aria-pressed={focus?.kind === 'src' && focus.i === i}
-              className={`reveal ${card} px-3 py-2.5`}
+              ref={(el) => { srcRefs.current[i] = el }}
+              className={`reveal ${card} cursor-default px-3 py-2.5`}
               data-visible={visible}
-              data-dim={srcDim(i)}
-              data-on={focus?.kind === 'src' && focus.i === i}
+              data-on={active[i]}
               style={{ ['--d' as string]: `${i * 80}ms` }}
             >
               <div className="flex items-center gap-2">
                 <c.icon className="h-4 w-4 text-subtle" aria-hidden="true" />
                 <span className="text-sm font-medium text-foreground">{c.name}</span>
               </div>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
+              <ul className="mt-2 flex flex-wrap gap-1">
                 {c.items.map((it) => (
-                  <li key={it.label} className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
+                  <li key={it.label} className="inline-flex items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-xs text-muted-foreground">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {it.icon && <img src={it.icon} alt="" className={`h-3.5 w-3.5 object-contain ${iconTone(it.icon)} ${it.iconDark ? 'dark:hidden' : ''}`} />}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {it.iconDark && <img src={it.iconDark} alt="" className="hidden h-3.5 w-3.5 object-contain dark:block" />}
+                    {it.glyph && <it.glyph className="h-3 w-3 shrink-0 text-foreground/60" />}
                     {it.label}
                   </li>
                 ))}
               </ul>
-            </button>
+            </div>
           ))}
         </div>
 
@@ -246,7 +244,6 @@ export function ContextFlow() {
             ref={core}
             data-zoom-target
             className="cf-core flex h-28 w-28 items-center justify-center md:h-32 md:w-32"
-            data-on={focus !== null}
           >
             <LogoMark className="h-20 w-auto text-foreground md:h-24" />
           </div>
@@ -254,20 +251,18 @@ export function ContextFlow() {
         </div>
 
         {/* agents */}
-        <div data-zoom-fade className="relative grid grid-cols-3 gap-2 md:grid-cols-1 md:gap-6 md:justify-self-end md:w-full md:max-w-[240px]" role="group" aria-label="Coding agents">
+        <div data-zoom-fade className="relative grid grid-cols-3 gap-2 md:grid-cols-1 md:gap-6 md:justify-self-end md:w-full md:max-w-[240px]" role="group" aria-label="Pick your coding agent">
           {AGENTS.map((label, i) => (
             <button
               type="button"
               key={label}
               ref={(el) => { agentRefs.current[i] = el as unknown as HTMLDivElement }}
-              onMouseEnter={() => pick({ kind: 'agent', i })}
-              onFocus={() => pick({ kind: 'agent', i })}
-              onClick={() => pick({ kind: 'agent', i })}
-              aria-pressed={focus?.kind === 'agent' && focus.i === i}
+              onClick={() => setAgent(i)}
+              aria-pressed={agent === i}
               className={`reveal ${card} px-3 py-3`}
               data-visible={visible}
-              data-dim={agentDim(i)}
-              data-on={focus?.kind === 'agent' && focus.i === i}
+              data-dim={agent !== i}
+              data-on={agent === i}
               style={{ ['--d' as string]: `${400 + i * 100}ms` }}
             >
               <span className="flex items-center gap-2">
@@ -289,18 +284,18 @@ export function ContextFlow() {
           viewBox={`0 0 ${size.w || 1} ${size.h || 1}`}
           aria-hidden="true"
         >
-          {focus && Object.entries(trips)
-            .filter(([key]) => {
-              const [si, ai] = key.split('-').map(Number)
-              return focus.kind === 'src' ? si === focus.i : ai === focus.i
-            })
-            .map(([key, d], n) => (
-              <g key={`${focusKey}-${key}`} style={{ ['--d' as string]: `${n * 0.35}s` }}>
-                {/* halo in the page colour keeps an ink ball readable over the ink brain */}
-                <path d={d} pathLength={1} fill="none" strokeWidth={10} strokeLinecap="round" className="cf-run cf-run-halo" />
-                <path d={d} pathLength={1} fill="none" strokeWidth={6} strokeLinecap="round" className="cf-run" />
-              </g>
-            ))}
+          {pulses.map((p) => (
+            <path
+              key={p.id}
+              d={trips[`${p.src}-${agent}`]}
+              pathLength={1}
+              fill="none"
+              strokeWidth={6}
+              strokeLinecap="round"
+              className="cf-trip"
+              style={{ ['--dur' as string]: `${TRIP_MS}ms` }}
+            />
+          ))}
         </svg>
       </div>
       </div>

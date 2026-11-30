@@ -6,6 +6,8 @@ import {
 } from 'lucide-react'
 
 import { iconTone } from './integrations'
+import { AgentLogo } from './AgentLogos'
+import { AGENTS, useAgent, type AgentName } from './agent-context'
 
 /** Provider logo from the site's integrations set. */
 function Logo({ name }: { name: 'github' | 'gitlab' | 'bitbucket' }) {
@@ -20,7 +22,7 @@ const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
  * Live demo: the product walkthrough (the Supademo linked from the hero),
  * rebuilt screen by screen in the site's macOS look and told as one
  * successful run: connect a repository, let ConFuse keep it in sync, then
- * plug the MCP URL into Claude Code and ask. Chapter copy is the old
+ * plug ConFuse into the agent picked in the hero and ask. Chapter copy is the old
  * Connect / Unify / Ask section, verbatim; captions are the walkthrough's
  * own step texts. Screen data (repos, URL, configs) is what the
  * walkthrough shows; the MCP URL is masked.
@@ -56,8 +58,8 @@ const BEATS: { ch: number; screen: Screen; caption: string }[] = [
   { ch: 0, screen: 'config', caption: 'Click “Connect”.' },
   { ch: 1, screen: 'repos', caption: 'Auto-sync: automatically re-sync this repository on a schedule.' },
   { ch: 2, screen: 'agents', caption: 'Use the MCP URL or the JSON schemas to connect to ConFuse.' },
-  { ch: 2, screen: 'cc-add', caption: 'Add the MCP URL to Claude Code.' },
-  { ch: 2, screen: 'cc-ask', caption: 'Claude Code calls ConFuse’s get_context tool.' },
+  { ch: 2, screen: 'cc-add', caption: 'Use the JSON schema to connect {agent} to ConFuse.' },
+  { ch: 2, screen: 'cc-ask', caption: '{agent} calls ConFuse’s get_context tool.' },
   { ch: 2, screen: 'cc-answer', caption: 'Grounded answers with sources.' },
 ]
 
@@ -323,55 +325,85 @@ function Agents() {
   )
 }
 
-/* ── Claude Code ─────────────────────────────────────────────────────── */
+/* ── The picked agent (from the hero) ──────────────────────────────── */
 
-function Terminal({ screen }: { screen: Screen }) {
-  const ask = screen === 'cc-ask' || screen === 'cc-answer'
+/**
+ * Where each agent reads its MCP servers, and the entry for ConFuse. The
+ * bodies are the walkthrough's own JSON schemas (Native sse / Stdio Proxy);
+ * file names and the Windsurf key are those agents' documented config.
+ */
+const AGENT_SETUP: Record<AgentName, { file: string; json: string }> = {
+  Cursor: {
+    file: '~/.cursor/mcp.json',
+    json: `{\n  "mcpServers": {\n    "ConFuse": {\n      "url": "${MCP_URL}",\n      "type": "sse"\n    }\n  }\n}`,
+  },
+  Windsurf: {
+    file: '~/.codeium/windsurf/mcp_config.json',
+    json: `{\n  "mcpServers": {\n    "ConFuse": {\n      "serverUrl": "${MCP_URL}"\n    }\n  }\n}`,
+  },
+  'Claude Desktop': {
+    file: 'claude_desktop_config.json',
+    json: `{\n  "mcpServers": {\n    "ConFuse": {\n      "command": "npx",\n      "args": ["-y", "mcp-remote", "${MCP_URL}"]\n    }\n  }\n}`,
+  },
+}
+
+const QUESTION = 'How does authentication work in dealmate-auth-api?'
+
+function AgentConfig({ agent }: { agent: AgentName }) {
+  const setup = AGENT_SETUP[agent]
   return (
-    <div className="h-full bg-card px-7 py-6 font-mono text-[11.5px] leading-[1.7] text-foreground">
-      <p>
-        <span className="text-subtle">$ </span>
-        {screen === 'cc-add' ? <Typed text={`claude mcp add --transport sse confuse ${MCP_URL}`} speed={14} /> : `claude mcp add --transport sse confuse ${MCP_URL}`}
-      </p>
-      <p className={`text-subtle ${screen === 'cc-add' ? 'demo-late' : ''}`}>Added SSE MCP server confuse</p>
+    <div className="h-full bg-card">
+      <div className="flex h-9 items-center gap-2 border-b border-border px-5 font-mono text-[10.5px] text-subtle">
+        <FileText className="h-3 w-3" aria-hidden="true" />{setup.file}
+      </div>
+      <pre className="whitespace-pre-wrap break-all px-6 py-5 font-mono text-[11.5px] leading-[1.75] text-foreground">
+        <Typed text={setup.json} speed={9} />
+      </pre>
+    </div>
+  )
+}
 
-      {ask && (
-        <div className="mt-5 rounded-[8px] border border-border px-3 py-2">
-          <span className="text-subtle">&gt; </span>
-          {screen === 'cc-ask' ? <Typed text="How does authentication work in dealmate-auth-api?" /> : 'How does authentication work in dealmate-auth-api?'}
-        </div>
-      )}
+function AgentChat({ agent, answered }: { agent: AgentName; answered: boolean }) {
+  return (
+    <div className="flex h-full flex-col bg-card px-8 py-6 text-[12px]">
+      <div className="ml-auto max-w-[80%] rounded-[12px] bg-foreground/[0.06] px-3.5 py-2.5">
+        {answered ? QUESTION : <Typed text={QUESTION} />}
+      </div>
 
-      {ask && (
-        <div className={`mt-4 ${screen === 'cc-ask' ? 'demo-late' : ''}`}>
-          <p><span className="text-[hsl(var(--brand))]">⏺</span> confuse - get_context <span className="text-subtle">(MCP)</span></p>
-          <p className="pl-4 text-subtle">
-            ⎿ {'{'} <span className="text-foreground">&quot;chunks&quot;</span>: […], <span className="text-foreground">&quot;entities&quot;</span>: […], <span className="text-foreground">&quot;relationships&quot;</span>: […] {'}'}
-          </p>
-        </div>
-      )}
+      <div className={`mt-5 inline-flex w-fit items-center gap-2 rounded-full border border-border px-3 py-1 font-mono text-[10.5px] ${answered ? '' : 'demo-late'}`}>
+        <span className="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />
+        ConFuse · get_context
+        <span className="text-subtle">chunks · entities · relationships</span>
+      </div>
 
-      {screen === 'cc-answer' && (
-        <div className="stage-in mt-4">
-          <p><span className="text-foreground">⏺</span> <span className="text-subtle">Answer, grounded in your workspace</span></p>
-          <div className="mt-2 space-y-2 pl-4" aria-hidden="true">
-            {[92, 78, 85, 54].map((w, i) => (
-              <span key={i} className="demo-skel block h-[7px] rounded-full bg-foreground/[0.08]" style={{ width: `${w}%`, ['--d' as string]: `${i * 90}ms` }} />
-            ))}
+      {answered && (
+        <div className="stage-in mt-4 flex gap-3">
+          <AgentLogo name={agent} className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
+          <div className="min-w-0 flex-1">
+            <div className="space-y-2" aria-hidden="true">
+              {[92, 78, 85, 54].map((w, i) => (
+                <span key={i} className="demo-skel block h-[7px] rounded-full bg-foreground/[0.08]" style={{ width: `${w}%`, ['--d' as string]: `${i * 90}ms` }} />
+              ))}
+            </div>
+            <p className="mt-4 text-[11px] text-subtle">
+              Sources <span className="ml-1 rounded-full border border-border px-2 py-0.5 font-mono text-[10px] text-foreground">Skyto-inc/dealmate-auth-api</span>
+            </p>
           </div>
-          <p className="mt-3 pl-4 text-subtle">
-            Sources <span className="ml-1 rounded-full border border-border px-2 py-0.5 text-[10px] text-foreground">Skyto-inc/dealmate-auth-api</span>
-          </p>
         </div>
       )}
+
+      <div className="mt-auto flex h-9 items-center rounded-[10px] border border-border px-3 text-[11px] text-subtle">
+        Ask {agent}…
+      </div>
     </div>
   )
 }
 
 /* ── Player ──────────────────────────────────────────────────────────── */
 
-function Canvas({ screen }: { screen: Screen }) {
-  if (screen.startsWith('cc-')) return <Terminal screen={screen} />
+function Canvas({ screen, agent }: { screen: Screen; agent: AgentName }) {
+  if (screen === 'cc-add') return <AgentConfig agent={agent} />
+  if (screen === 'cc-ask' || screen === 'cc-answer') return <AgentChat agent={agent} answered={screen === 'cc-answer'} />
   if (screen === 'agents') return <><AppHeader tab="agents" /><Agents /></>
   if (screen === 'overview') return <><AppHeader tab="overview" /><Overview hlRepo repos={1} /></>
   if (screen === 'repos') return <Repos withNew />
@@ -430,6 +462,8 @@ export function LiveDemo() {
 
   const go = useCallback((b: number) => { setPlaying(false); setBeat(Math.max(0, Math.min(last, b))) }, [last])
   const current = BEATS[beat]
+  const { agent: agentIdx } = useAgent()
+  const agent = AGENTS[agentIdx]
   const terminal = current.screen.startsWith('cc-')
   const ended = !playing && beat === last
 
@@ -465,17 +499,17 @@ export function LiveDemo() {
       <div className="frame overflow-hidden">
         <div className="window-bar bg-card/70">
           <span className="traffic" aria-hidden="true"><i /><i /><i /></span>
-          <span className="flex-1 text-center text-[13px] text-muted-foreground">{terminal ? 'Claude Code' : 'ConFuse'}</span>
+          <span className="flex-1 text-center text-[13px] text-muted-foreground">{terminal ? <span className="inline-flex items-center gap-1.5"><AgentLogo name={agent} className="h-3.5 w-3.5 text-foreground" />{agent}</span> : 'ConFuse'}</span>
           <span className="hidden font-mono text-xs text-subtle sm:inline">{beat + 1} / {BEATS.length}</span>
         </div>
 
         <div ref={stage} className="relative overflow-hidden bg-background" style={{ height: CANVAS_H * scale }}>
           <div
-            key={beat}
+            key={`${beat}-${agent}`}
             className="demo-screen absolute left-0 top-0 origin-top-left"
             style={{ width: canvasW, height: CANVAS_H, transform: `scale(${scale})` }}
           >
-            <Canvas screen={current.screen} />
+            <Canvas screen={current.screen} agent={agent} />
           </div>
         </div>
 
@@ -502,7 +536,7 @@ export function LiveDemo() {
           </div>
           <div className="flex items-center gap-3">
             <p className="min-w-0 flex-1 text-[14px] text-foreground" aria-live="polite">
-              <span key={beat} className="stage-in inline-block">{current.caption}</span>
+              <span key={beat} className="stage-in inline-block">{current.caption.replace('{agent}', agent)}</span>
             </p>
             <div className="flex shrink-0 items-center gap-1">
               <button type="button" onClick={() => go(beat - 1)} disabled={beat === 0} className="demo-ctl" aria-label="Previous step">

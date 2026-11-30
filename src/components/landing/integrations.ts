@@ -1,4 +1,6 @@
-import { GitBranch, FileText, MessageSquare, Terminal, type LucideIcon } from 'lucide-react'
+import type { ComponentType } from 'react'
+import { GitBranch, FileText, FileType, Globe, MessageSquare, MessagesSquare, Terminal, type LucideIcon } from 'lucide-react'
+import { MarkdownMark } from './MarkdownMark'
 
 /**
  * What ConFuse unifies, by category, exactly as the public site describes it:
@@ -9,7 +11,8 @@ import { GitBranch, FileText, MessageSquare, Terminal, type LucideIcon } from 'l
  *   Cloud logos: devicon 2.18 (MIT), the providers' official marks.
  */
 /** iconDark: variant for the dark theme when the logo has dark ink (AWS). */
-export type SourceItem = { label: string; icon?: string; iconDark?: string }
+/** glyph: line icon for generic formats that have no brand logo. */
+export type SourceItem = { label: string; icon?: string; iconDark?: string; glyph?: ComponentType<{ className?: string }> }
 export type SourceCategory = { id: 'repo' | 'docs' | 'chat' | 'logs'; name: string; icon: LucideIcon; items: SourceItem[] }
 
 export const SOURCE_CATEGORIES: SourceCategory[] = [
@@ -27,13 +30,18 @@ export const SOURCE_CATEGORIES: SourceCategory[] = [
     id: 'docs',
     name: 'Documentation',
     icon: FileText,
-    items: [{ label: 'PDF' }, { label: 'DOCX' }, { label: 'Markdown' }, { label: 'Web pages' }],
+    items: [
+      { label: 'PDF', glyph: FileText },
+      { label: 'DOCX', glyph: FileType },
+      { label: 'Markdown', glyph: MarkdownMark },
+      { label: 'Web pages', glyph: Globe },
+    ],
   },
   {
     id: 'chat',
     name: 'Conversations',
     icon: MessageSquare,
-    items: [{ label: 'Slack', icon: '/integrations/slack.png' }, { label: 'Chat threads' }],
+    items: [{ label: 'Slack', icon: '/integrations/slack.png' }, { label: 'Chat threads', glyph: MessagesSquare }],
   },
   {
     id: 'logs',
