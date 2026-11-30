@@ -733,6 +733,8 @@
    A short bright streak with a soft halo, so it reads as light on the line, not an object. */
 .cf-trip { stroke: hsl(var(--foreground)); stroke-dasharray: .03 .97; stroke-dashoffset: .03; filter: drop-shadow(0 0 3px hsl(var(--foreground) / .9)) drop-shadow(0 0 8px hsl(var(--foreground) / .5)); animation: cf-trip var(--dur, 3.2s) cubic-bezier(.45, .05, .55, .95) forwards; }
 @keyframes cf-trip { 0% { stroke-dashoffset: .03; opacity: 0; } 10% { opacity: .9; } 50% { opacity: .55; } 90% { opacity: .9; } 100% { stroke-dashoffset: -.97; opacity: 0; } }
+/* on white a light glint reads as a smudge: plum streak with a pink halo, like the headline's line */
+:root:not(.dark) .cf-trip { stroke: hsl(322 55% 30%); filter: drop-shadow(0 0 4px hsl(var(--brand) / .45)); }
 @media (prefers-reduced-motion: reduce) { .cf-trip { display: none; } }
 .cf-card[data-on="true"] { border-color: hsl(var(--foreground) / .35); }
 
