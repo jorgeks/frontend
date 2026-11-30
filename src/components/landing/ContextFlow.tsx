@@ -280,7 +280,7 @@ export function ContextFlow() {
 
         {/* agents: the visitor adds the ones they use */}
         <div data-zoom-fade className="relative grid grid-cols-3 gap-2 md:grid-cols-1 md:gap-6 md:justify-self-end md:w-full md:max-w-[240px]" role="group" aria-label="Add the agents you use">
-          <p className="col-span-3 text-xs text-subtle md:absolute md:-top-7 md:left-0 md:col-span-1">Add an agent to begin</p>
+          <p className="col-span-3 text-xs text-subtle md:absolute md:-top-7 md:left-0 md:col-span-1">Add the agents you use</p>
           {AGENTS.map((label, i) => {
             const on = selected.includes(i)
             return (

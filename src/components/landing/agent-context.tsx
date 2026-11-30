@@ -11,7 +11,7 @@ export const QUESTION = 'How does authentication work in dealmate-auth-api?'
 export const QUESTION_SOURCE = 'Skyto-inc/dealmate-auth-api'
 
 type Ctx = {
-  /** Agents the visitor added in the hero, in the order they were added. */
+  /** Agents the visitor added in the hero, in the order they were added (Cursor is connected to start). */
   selected: number[]
   toggle: (i: number) => void
   /** The agent the live demo shows: the last one added (Cursor if none). */
@@ -26,7 +26,7 @@ const AgentContext = createContext<Ctx>({ selected: [], toggle: () => {}, focus:
  * demo below reads it to show the focused agent's setup and chat.
  */
 export function AgentProvider({ children }: { children: React.ReactNode }) {
-  const [selected, setSelected] = useState<number[]>([])
+  const [selected, setSelected] = useState<number[]>([0])
   const [focus, setFocus] = useState(0)
   const toggle = useCallback((i: number) => {
     setSelected((s) => {
