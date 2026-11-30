@@ -32,7 +32,7 @@ export function HeroSection() {
               href="#features"
               className="rise group inline-flex max-w-full items-center gap-3 text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
             >
-              <span className="shrink-0 whitespace-nowrap font-mono text-[12px] text-subtle">v1.0.0-beta</span>
+              <span className="shrink-0 whitespace-nowrap font-mono text-[12px] text-subtle">Now live</span>
               <span className="hidden h-3.5 w-px shrink-0 bg-border min-[420px]:block" aria-hidden="true" />
               <span className="hidden min-w-0 truncate text-foreground min-[420px]:inline">The Context Layer for coding agents is here</span>
               <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
