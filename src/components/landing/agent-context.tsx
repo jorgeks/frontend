@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useState } from 'react'
 
-/** Agent clients the product's own help copy names for the MCP server. */
+/** Agent clients the product names for the MCP server: /help ("Cursor, Windsurf, Claude Desktop, etc."), dashboard Agents Config ("your AI agent or IDE (like Cursor or Windsurf)"). */
 export const AGENTS = ['Cursor', 'Windsurf', 'Claude Desktop'] as const
 export type AgentName = (typeof AGENTS)[number]
 

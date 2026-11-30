@@ -352,8 +352,8 @@ export function ContextFlow() {
         </svg>
 
         {/* the user's side: their agents, facing the brain */}
-        <div data-zoom-fade className="relative grid grid-cols-3 gap-2 md:grid-cols-1 md:gap-3 md:justify-self-start md:w-full md:max-w-[220px]" role="group" aria-label="Add the agents you use">
-          <p className="col-span-3 text-xs text-subtle md:absolute md:-top-7 md:left-0 md:col-span-1">Add the agents you use</p>
+        <div data-zoom-fade className="relative grid grid-cols-3 gap-2 md:grid-cols-1 md:gap-3 md:justify-self-start md:w-full md:max-w-[220px]" role="group" aria-label="Connect your AI agent or IDE">
+          <p className="col-span-3 text-xs text-subtle md:absolute md:-top-7 md:left-0 md:col-span-1">Connect your AI agent or IDE</p>
           {AGENTS.map((label, i) => {
             const on = selected.includes(i)
             return (
@@ -380,6 +380,23 @@ export function ContextFlow() {
               </button>
             )
           })}
+          {/* not functional: shows ConFuse works with any MCP agent */}
+          <span
+            className="reveal hidden w-fit items-center gap-2 rounded-full border border-dashed border-foreground/20 bg-card py-1 pl-1.5 pr-1.5 text-[12px] text-muted-foreground md:inline-flex"
+            data-visible={visible}
+            style={{ ['--d' as string]: '700ms' }}
+            title="Any agent that speaks MCP"
+          >
+            <span className="flex h-5 w-5 items-center justify-center rounded-full border border-foreground/20" aria-hidden="true"><Plus className="h-3 w-3" /></span>
+            Add another agent
+            <span className="flex -space-x-1.5" aria-hidden="true">
+              {['Codex', 'GitHub Copilot', 'Gemini'].map((n, k) => (
+                <span key={n} className="flex h-6 w-6 items-center justify-center rounded-full border border-border bg-card" style={{ zIndex: 3 - k }}>
+                  <AgentLogo name={n} className="h-3.5 w-3.5 text-foreground" />
+                </span>
+              ))}
+            </span>
+          </span>
         </div>
 
         {/* ConFuse */}
@@ -444,6 +461,18 @@ export function ContextFlow() {
             </div>
           ))}
         </div>
+
+        {/* "MCP" on each connected agent's line, at the curve's midpoint */}
+        {lines.slice(nSrc).map((l, ai) => selected.includes(ai) && (
+          <span
+            key={ai}
+            data-zoom-fade
+            className="stage-in pointer-events-none absolute z-[5] hidden -translate-x-1/2 -translate-y-1/2 rounded-full border border-border bg-card px-1.5 py-px font-mono text-[9.5px] leading-tight text-muted-foreground md:block"
+            style={{ left: (l.a[0] + l.b[0]) / 2, top: (l.a[1] + l.b[1]) / 2 }}
+          >
+            MCP
+          </span>
+        ))}
 
         {/* balls ride whole trips above the brain: agent -> sources (question), sources -> agent (context) */}
         <svg
