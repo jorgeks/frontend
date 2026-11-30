@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from 'react'
  * prefers-reduced-motion: the stage and the end frame then render as plain blocks.
  */
 /** Scroll length of the pinned scene, in viewport heights: zoom, then the end frame builds, then it holds. */
-const TRAVEL_VH = 190
+const TRAVEL_VH = 120
 /** Shares of the travel: the camera push ends at ZOOM_END, the end frame is built by BUILD_END, then holds. */
 const ZOOM_END = 0.3
 const BUILD_END = 0.72

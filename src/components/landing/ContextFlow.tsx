@@ -105,7 +105,7 @@ export function ContextFlow() {
       if (state === 'armed') {
         state = 'holding'
         setNudge((n) => n + 1)
-        timer = window.setTimeout(() => { state = 'done' }, 900)
+        timer = window.setTimeout(() => { state = 'done' }, 1800)
       }
     }
     window.addEventListener('wheel', onWheel, { passive: false })
