@@ -97,7 +97,7 @@ export function BrainField({ mode, anchor }: { mode: string | null; anchor: P | 
     const ctx = canvas.getContext('2d')!
     const { nodes, edges, adj } = field()
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    let raf = 0, last = performance.now(), k = 1, dpr = 1
+    let raf = 0, last = performance.now(), k = 1, dpr = 1, idle = false
     const css = getComputedStyle(document.documentElement)
     const v = (name: string) => css.getPropertyValue(name).trim()
     let FG = v('--foreground'), BR = v('--brand'), BG = v('--card')
@@ -157,7 +157,9 @@ export function BrainField({ mode, anchor }: { mode: string | null; anchor: P | 
       raf = requestAnimationFrame(frame)
       const dt = Math.min(48, now - last); last = now
       const s = live.current
-      if (!s.mode) { ctx.clearRect(0, 0, canvas.width, canvas.height); return }
+      // idle: clear once, then leave the canvas alone (no repaint every frame)
+      if (!s.mode) { if (!idle) { ctx.clearRect(0, 0, canvas.width, canvas.height); idle = true } return }
+      idle = false
       if (run.mode !== s.mode || run.t0 !== s.t0) {
         run = { mode: s.mode, t0: s.t0 }
         sparks = []; arcs = []; trail = new Map(); acc = 0; cycle = -1

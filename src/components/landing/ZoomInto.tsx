@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react'
  * end frame's [data-zoom-dest], as if going inside ConFuse. There the end frame (`end`) builds
  * around the mark and holds before the page moves on.
  *
- * Progress is tied 1:1 to scroll (no timers, no easing lag), so it scrubs
+ * Progress follows the scroll with a short glide (so wheel notches don't jump), so it scrubs
  * both ways. The scale ramps in on an accelerating curve, the way a camera
  * push reads. Off below 1024px, on short screens and under
  * prefers-reduced-motion: the stage and the end frame then render as plain blocks.
@@ -64,6 +64,12 @@ export function ZoomInto({ children, end }: { children: React.ReactNode; end?: R
     let top = 0
     let travel = 1
     let raf = 0
+    let cur = -1
+    const GLIDE = 0.2
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // what fades while the camera pushes in: written per element, so the whole stage's styles aren't recalculated each frame
+    let fades: HTMLElement[] = []
+    let last = { zf: -1, landed: '', zooming: '', zin: -1, pe: '', op: '' }
 
     const measure = () => {
       const prev = st.style.transform
@@ -115,34 +121,44 @@ export function ZoomInto({ children, end }: { children: React.ReactNode; end?: R
     const frame = () => {
       raf = 0
       const r = t.getBoundingClientRect()
-      const p = Math.min(1, Math.max(0, (top - r.top) / travel))
+      const target = Math.min(1, Math.max(0, (top - r.top) / travel))
+      // A mouse wheel scrolls in notches (~100px jumps): followed 1:1 the camera
+      // jumps with them and reads as lag. Glide towards the scroll instead, and
+      // keep gliding until it catches up (snaps when close or reduced motion).
+      const gap = target - cur
+      cur = cur < 0 || Math.abs(gap) < 0.0008 || reduced ? target : cur + gap * GLIDE
+      if (cur !== target) raf = requestAnimationFrame(frame)
+      const p = cur
       // camera push: slow start, then settling on the mark at its end-frame size
       const z = Math.min(1, p / ZOOM_END)
       const e = z * z * (3 - 2 * z)
       const s = 1 + (sEnd - 1) * e
       st.style.transform = p === 0 ? '' : `translate3d(${shift.x * e}px, ${shift.y * e}px, 0) scale(${s})`
-      st.style.setProperty('--zf', String(Math.max(0, 1 - z / 0.35)))
-      const landed = z >= 1
+      const zf = Math.round(Math.max(0, 1 - z / 0.35) * 1000) / 1000
+      if (zf !== last.zf) { last.zf = zf; fades = Array.from(st.querySelectorAll<HTMLElement>('[data-zoom-fade]')); fades.forEach((el) => { el.style.opacity = zf === 1 ? '' : String(zf) }) }
+      const landed = String(z >= 1)
       // once landed, the end frame's own (crisp) mark takes over from the scaled one
-      st.style.opacity = landed ? '0' : '1'
-      ov.dataset.landed = String(landed)
+      if (landed !== last.landed) { last.landed = landed; st.style.opacity = landed === 'true' ? '0' : '1'; ov.dataset.landed = landed }
       const b = Math.min(1, Math.max(0, (p - ZOOM_END) / (BUILD_END - ZOOM_END)))
-      ov.style.setProperty('--zin', String(b))
-      ov.style.pointerEvents = b > 0.6 ? 'auto' : 'none'
+      if (b !== last.zin) { last.zin = b; ov.style.setProperty('--zin', String(b)) }
+      const pe = b > 0.6 ? 'auto' : 'none'
+      if (pe !== last.pe) { last.pe = pe; ov.style.pointerEvents = pe }
       // threads draw in with the push (staggered), then hand over to the cards' own lines
       const svg = threads.current
-      if (svg) {
-        svg.style.opacity = String(1 - b)
-        svg.querySelectorAll('path').forEach((el, i) => {
+      if (svg && (b < 1 || last.op !== '0')) {
+        const op = String(1 - b)
+        if (op !== last.op) { last.op = op; svg.style.opacity = op }
+        if (b < 1) svg.querySelectorAll('path').forEach((el, i) => {
           const q = Math.min(1, Math.max(0, (p / ZOOM_END - 0.15 - (i % 5) * 0.06) / 0.7))
           const qe = 1 - Math.pow(1 - q, 3)
-          el.setAttribute('stroke-dashoffset', String(1 - qe))
+          el.setAttribute('stroke-dashoffset', (1 - qe).toFixed(4))
         })
       }
-      st.dataset.zooming = p > 0.05 ? 'true' : 'false'
+      const zooming = String(p > 0.05)
+      if (zooming !== last.zooming) { last.zooming = zooming; st.dataset.zooming = zooming }
     }
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(frame) }
-    const onResize = () => { measure(); frame() }
+    const onResize = () => { measure(); cur = -1; frame() }
 
     measure()
     frame()
@@ -161,7 +177,7 @@ export function ZoomInto({ children, end }: { children: React.ReactNode; end?: R
       pn.style.top = ''
       st.style.transform = ''
       st.style.opacity = ''
-      st.style.removeProperty('--zf')
+      fades.forEach((el) => { el.style.opacity = '' })
     }
   }, [on])
 

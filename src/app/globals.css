@@ -711,7 +711,6 @@
 }
 
 /* ── Zoom into the ConFuse mark on scroll (ZoomInto) ─────────────────── */
-.zoom-stage [data-zoom-fade] { opacity: var(--zf, 1); }
 /* an entrance animation must not pin opacity at 1, or the element would stay put while the rest fades into the zoom */
 .zoom-stage [data-zoom-fade].stage-in { animation-fill-mode: backwards; }
 .zoom-stage[data-zooming="true"] .frame { box-shadow: none; }
