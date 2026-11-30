@@ -9,7 +9,7 @@ import { ContextFlow } from "./ContextFlow";
 import { ZoomInto } from "./ZoomInto";
 import { InsideConFuse } from "./InsideConFuse";
 import { INTEGRATIONS, iconTone } from "./integrations";
-import { LogoMark } from "@/components/brand/Logo";
+import { HeroThread } from "./HeroThread";
 
 /**
  * Hero: headline on the left, pitch and CTAs on the right, then the
@@ -24,6 +24,17 @@ export function HeroSection() {
     window.location.href = isAuthenticated ? '/dashboard' : '/auth/login';
   };
 
+  // The badge leads to the live demo window, centred below the navbar and fully in view.
+  const toDemo = (e: React.MouseEvent) => {
+    const el = document.getElementById('live-demo')
+    if (!el) return
+    e.preventDefault()
+    const r = el.getBoundingClientRect()
+    const top = Math.max(64, (window.innerHeight - r.height) / 2)
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: Math.max(0, Math.floor(window.scrollY + r.top - top)), behavior: reduce ? 'auto' : 'smooth' })
+  }
+
   return (
     <section className="relative overflow-x-clip border-b border-border">
       <div className="container-lg relative pt-6 md:pt-16 lg:pt-16">
@@ -31,7 +42,8 @@ export function HeroSection() {
           {/* copy */}
           <div className="flex min-w-0 max-w-full flex-col items-start text-left">
             <a
-              href="#features"
+              href="#live-demo"
+              onClick={toDemo}
               className="rise group inline-flex max-w-full items-center gap-3 text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
             >
               <span className="shrink-0 whitespace-nowrap font-mono text-[12px] text-subtle">Now live</span>
@@ -47,12 +59,8 @@ export function HeroSection() {
               ConFuse: Context Layer for{' '}
               <span className="hero-accent relative inline-block whitespace-nowrap pr-[0.05em] font-serif italic tracking-[-0.01em]">
                 coding agents
-                {/* an ink thread from the brain underlines the words, drawn once on load */}
-                <svg className="hero-thread pointer-events-none absolute -bottom-[0.16em] left-0 h-[0.3em] w-[calc(100%+0.35em)] overflow-visible" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M2 34 C 120 20, 220 46, 330 30 S 520 18, 590 30" pathLength={1} className="hero-thread-main" />
-                  <path d="M2 34 C 120 20, 220 46, 300 34" pathLength={1} className="hero-thread-fine" />
-                </svg>
-                <LogoMark className="hero-thread-mark pointer-events-none absolute -bottom-[0.42em] -right-[0.62em] h-[0.5em] w-auto text-foreground" />
+                {/* an ink thread underlines the words and runs into the brain, drawn once on load */}
+                <HeroThread />
               </span>.
             </h1>
           </div>

@@ -216,7 +216,7 @@ export function ContextFlow() {
 
   return (
     <>
-    <div ref={viewRef} data-visible={visible} className="frame relative overflow-hidden">
+    <div ref={viewRef} id="live-demo" data-visible={visible} className="frame relative scroll-mt-16 overflow-hidden">
       {/* macOS-style title bar */}
       <div className="window-bar relative bg-card/70" data-zoom-fade>
         <span className="traffic" aria-hidden="true"><i /><i /><i /></span>
