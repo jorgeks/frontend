@@ -38,13 +38,13 @@ export function HeroSection() {
   return (
     <section className="relative overflow-x-clip border-b border-border">
       <div className="container-lg relative pt-6 md:pt-16 lg:pt-16">
-        <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto] lg:gap-x-16 lg:gap-y-0">
           {/* copy */}
-          <div className="flex min-w-0 max-w-full flex-col items-start text-left">
+          <div className="flex min-w-0 max-w-full flex-col items-start text-left lg:contents">
             <a
               href="#live-demo"
               onClick={toDemo}
-              className="rise group inline-flex max-w-full items-center gap-3 text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
+              className="rise group inline-flex max-w-full items-center gap-3 lg:col-start-1 lg:row-start-1 lg:justify-self-start text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
             >
               <span className="shrink-0 whitespace-nowrap font-mono text-[12px] text-subtle">Now live</span>
               <span className="hidden h-3.5 w-px shrink-0 bg-border min-[420px]:block" aria-hidden="true" />
@@ -53,10 +53,10 @@ export function HeroSection() {
             </a>
 
             <h1
-              className="rise mt-6 font-display text-[2.4rem] font-normal leading-[1.08] tracking-[-0.025em] text-foreground sm:text-[3.4rem] xl:text-[4rem]"
+              className="rise mt-6 font-display text-[2.4rem] font-normal leading-[1.08] tracking-[-0.025em] text-foreground sm:text-[3.4rem] lg:col-start-1 lg:row-start-2 lg:text-[3rem] xl:text-[4rem]"
               style={{ ['--d' as string]: '80ms' }}
             >
-              ConFuse: Context Layer for{' '}
+              ConFuse: Context Layer{' '}<br className="hidden lg:inline" />for{' '}
               <span className="hero-accent relative inline-block whitespace-nowrap pr-[0.05em] font-serif italic tracking-[-0.01em]">
                 coding agents
                 {/* an ink thread underlines the words and runs into the brain, drawn once on load */}
@@ -65,7 +65,7 @@ export function HeroSection() {
             </h1>
           </div>
 
-          <div className="flex min-w-0 flex-col items-start lg:pb-2">
+          <div className="flex min-w-0 flex-col items-start lg:col-start-2 lg:row-start-2 lg:mt-6 lg:pt-[0.1rem] xl:pt-[0.3rem]">
             <h2
               className="rise font-sans text-base font-normal sm:text-lg tracking-[-0.01em] text-foreground md:text-xl"
               style={{ ['--d' as string]: '180ms' }}
