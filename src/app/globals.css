@@ -751,3 +751,12 @@
 .cf-pill { transition: color .3s cubic-bezier(.4, 0, .2, 1), border-color .3s cubic-bezier(.4, 0, .2, 1), background-color .3s cubic-bezier(.4, 0, .2, 1); }
 .cf-pill[data-pick="true"] { color: hsl(var(--foreground)); border-color: hsl(var(--foreground) / .45); background: hsl(var(--foreground) / .06); }
 
+
+/* Zoom end frame: the mark lands, then the cards and their lines build with the scroll (--zin 0..1) */
+.zoom-end .zin-mark { opacity: 0; }
+.zoom-end[data-landed="true"] .zin-mark { opacity: 1; }
+.zoom-end .zin-head { opacity: clamp(0, calc(var(--zin, 0) * 4), 1); }
+.zoom-end .zin-card { --k: clamp(0, calc((var(--zin, 0) - var(--i) * .14) * 3.2), 1); opacity: var(--k); translate: 0 calc((1 - var(--k)) * 14px); transition: border-color .3s cubic-bezier(.4, 0, .2, 1), transform .38s cubic-bezier(.23, 1, .32, 1); }
+.zoom-end .zin-line { --k: clamp(0, calc((var(--zin, 0) - var(--i) * .14 - .08) * 2.6), 1); }
+.zoom-end .zin-draw { stroke-dasharray: 100; stroke-dashoffset: calc(100 - 100 * var(--k)); }
+.zoom-end .zin-taper { opacity: var(--k); }

@@ -5,7 +5,6 @@ import { LogoMark } from '@/components/brand/Logo'
 import { LOGO_VIEWBOX } from '@/components/brand/logo-path'
 import { BRAIN_ANCHORS } from './brain-routes'
 import { featureGroups } from './LandingFeatures'
-import { useInView } from './Reveal'
 
 const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
@@ -13,7 +12,7 @@ const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
 const TAPER: [number, number][] = [[0.45, 1.8], [0.22, 2.5], [0.09, 3.3]]
 
 /**
- * Where the hero's zoom lands: the ConFuse mark, with the Intelligence Layer
+ * The zoom's end frame: the ConFuse mark, with the Intelligence Layer
  * feature cards (the catalogue's copy, verbatim) wired to it by the hero's
  * lines: three on the left ink points, three on the right. Hovering a card
  * lights its line. Phones stack the cards under the mark, without lines.
@@ -24,7 +23,7 @@ export function InsideConFuse() {
   const box = useRef<HTMLDivElement>(null)
   const mark = useRef<HTMLDivElement>(null)
   const cards = useRef<(HTMLDivElement | null)[]>([])
-  const [ref, visible] = useInView<HTMLElement>()
+  const ref = useRef<HTMLDivElement>(null)
   const [lines, setLines] = useState<string[]>([])
   const [size, setSize] = useState({ w: 0, h: 0 })
   const [hover, setHover] = useState(-1)
@@ -69,8 +68,8 @@ export function InsideConFuse() {
       data-testid={`feature-${f.id}`}
       onMouseEnter={() => setHover(i)}
       onMouseLeave={() => setHover(-1)}
-      className="cf-card rounded-[12px] border border-border bg-card p-4 shadow-card"
-      style={{ cursor: 'default' }}
+      className="zin-card cf-card rounded-[12px] border border-border bg-card p-4 shadow-card"
+      style={{ cursor: 'default', ['--i' as string]: i % 3 + (i < 3 ? 0 : 0.5) }}
       data-on={hover === i}
     >
       <h3 className="mb-1.5 font-sans text-[15px] font-normal tracking-[-0.01em]">{f.title}</h3>
@@ -79,37 +78,37 @@ export function InsideConFuse() {
   )
 
   return (
-    <section ref={ref} id="whats-confuse" data-testid="feature-group-intelligence" className="relative scroll-mt-16 pt-6 md:pt-10">
-      <div className="mb-8 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end md:gap-16">
+    <div ref={ref} data-testid="feature-group-intelligence" className="flex h-full flex-col justify-center py-4">
+      <div className="zin-head mb-6 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end md:gap-16 xl:mb-8">
         <div>
-          <p className="eyebrow mb-4 text-subtle">{group.label}</p>
+          <p className="eyebrow mb-3 text-subtle">{group.label}</p>
           <h2 className="text-3xl font-normal leading-[1.15] tracking-[-0.02em] md:text-4xl">{group.title}</h2>
         </div>
         <p className="max-w-md text-lg leading-relaxed text-muted-foreground">{group.subtitle}</p>
       </div>
 
-      <div ref={box} data-visible={visible} className="relative grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12">
+      <div ref={box} className="relative grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12">
         <svg className="pointer-events-none absolute inset-0 hidden lg:block" width={size.w} height={size.h} viewBox={`0 0 ${size.w || 1} ${size.h || 1}`} aria-hidden="true">
           {lines.map((d, i) => d && (
-            <g key={i}>
-              <path d={d} pathLength={100} fill="none" className="beam-base cf-line" data-lit={hover === i} style={{ ['--d' as string]: `${i * 0.08}s` }} />
+            <g key={i} className="zin-line" style={{ ['--i' as string]: i % 3 + (i < 3 ? 0 : 0.5) }}>
+              <path d={d} pathLength={100} fill="none" className="cf-line zin-draw" data-lit={hover === i} />
               {TAPER.map(([len, w]) => (
-                <path key={len} d={d} pathLength={1} fill="none" strokeWidth={w} strokeLinecap="round" strokeDasharray={`${len} 2`} strokeDashoffset={-(1 - len)} className="cf-line cf-taper" data-lit={hover === i} />
+                <path key={len} d={d} pathLength={1} fill="none" strokeWidth={w} strokeLinecap="round" strokeDasharray={`${len} 2`} strokeDashoffset={-(1 - len)} className="cf-line zin-taper" data-lit={hover === i} />
               ))}
             </g>
           ))}
         </svg>
 
-        <div ref={mark} className="order-first mx-auto w-[min(70%,320px)] text-foreground lg:order-none lg:col-start-2 lg:row-start-1 lg:w-full">
+        <div ref={mark} data-zoom-dest className="zin-mark order-first mx-auto w-[min(70%,300px)] text-foreground lg:order-none lg:col-start-2 lg:row-start-1 lg:w-[min(100%,calc((100vh-64px)*0.5*1.175))]">
           <LogoMark className="h-auto w-full" />
         </div>
-        <div className="relative grid gap-3 sm:grid-cols-2 lg:col-start-1 lg:row-start-1 lg:grid-cols-1 lg:gap-5">
+        <div className="relative grid gap-3 sm:grid-cols-2 lg:col-start-1 lg:row-start-1 lg:grid-cols-1 lg:gap-4">
           {left.map((f, i) => card(f, i))}
         </div>
-        <div className="relative grid gap-3 sm:grid-cols-2 lg:col-start-3 lg:row-start-1 lg:grid-cols-1 lg:gap-5">
+        <div className="relative grid gap-3 sm:grid-cols-2 lg:col-start-3 lg:row-start-1 lg:grid-cols-1 lg:gap-4">
           {right.map((f, i) => card(f, i + 3))}
         </div>
       </div>
-    </section>
+    </div>
   )
 }
