@@ -6,8 +6,10 @@ import { GitBranch, FileText, MessageSquare, Terminal, type LucideIcon } from 'l
  * - Documents: PDF, DOCX, Markdown (/changelog 0.3.0) and web pages (/changelog 0.2.0, /docs/connecting-sources)
  * - Conversations: chat-platform conversations (feature copy); Slack is the one named (/llms.txt)
  * - Logs: cloud logs streamed via Kafka from AWS, GCP and Azure (/changelog 0.4.0)
+ *   Cloud logos: devicon 2.18 (MIT), the providers' official marks.
  */
-export type SourceItem = { label: string; icon?: string }
+/** iconDark: variant for the dark theme when the logo has dark ink (AWS). */
+export type SourceItem = { label: string; icon?: string; iconDark?: string }
 export type SourceCategory = { id: 'repo' | 'docs' | 'chat' | 'logs'; name: string; icon: LucideIcon; items: SourceItem[] }
 
 export const SOURCE_CATEGORIES: SourceCategory[] = [
@@ -37,7 +39,11 @@ export const SOURCE_CATEGORIES: SourceCategory[] = [
     id: 'logs',
     name: 'Logs',
     icon: Terminal,
-    items: [{ label: 'AWS' }, { label: 'GCP' }, { label: 'Azure' }],
+    items: [
+      { label: 'AWS', icon: '/integrations/aws.svg', iconDark: '/integrations/aws-dark.svg' },
+      { label: 'GCP', icon: '/integrations/gcp.svg' },
+      { label: 'Azure', icon: '/integrations/azure.svg' },
+    ],
   },
 ]
 

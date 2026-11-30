@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { LogoMark } from '@/components/brand/Logo'
 import { SOURCE_CATEGORIES, iconTone } from './integrations'
 import { useInView } from './Reveal'
+import { AgentLogo } from './AgentLogos'
 
 const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
@@ -183,7 +184,9 @@ export function ContextFlow() {
                 {c.items.map((it) => (
                   <li key={it.label} className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {it.icon && <img src={it.icon} alt="" className={`h-3.5 w-3.5 object-contain ${iconTone(it.icon)}`} />}
+                    {it.icon && <img src={it.icon} alt="" className={`h-3.5 w-3.5 object-contain ${iconTone(it.icon)} ${it.iconDark ? 'dark:hidden' : ''}`} />}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {it.iconDark && <img src={it.iconDark} alt="" className="hidden h-3.5 w-3.5 object-contain dark:block" />}
                     {it.label}
                   </li>
                 ))}
@@ -221,9 +224,12 @@ export function ContextFlow() {
               data-on={focus?.kind === 'agent' && focus.i === i}
               style={{ ['--d' as string]: `${400 + i * 100}ms` }}
             >
-              <span className="block text-[13px] font-medium leading-tight sm:truncate sm:text-sm">{label}</span>
+              <span className="flex items-center gap-2">
+                <AgentLogo name={label} className="h-4 w-4 shrink-0 text-foreground" />
+                <span className="block min-w-0 text-[13px] font-medium leading-tight sm:truncate sm:text-sm">{label}</span>
+              </span>
               <span className="sr-only"> (coding agent)</span>
-              <span className="hidden font-mono text-xs text-subtle sm:block">get_context</span>
+              <span className="mt-0.5 hidden text-xs text-subtle sm:block">Connected over MCP</span>
             </button>
           ))}
         </div>
