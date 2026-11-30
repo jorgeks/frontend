@@ -218,9 +218,9 @@ export function ContextFlow() {
     <>
     <div ref={viewRef} data-visible={visible} className="frame relative overflow-hidden">
       {/* macOS-style title bar */}
-      <div className="window-bar bg-card/70" data-zoom-fade>
+      <div className="window-bar relative bg-card/70" data-zoom-fade>
         <span className="traffic" aria-hidden="true"><i /><i /><i /></span>
-        <span className="flex-1 pr-14 text-center text-[13px] text-muted-foreground">Live demo</span>
+        <span className="pointer-events-none absolute inset-x-0 text-center text-[13px] text-muted-foreground">Live demo</span>
       </div>
 
       <div className="grid gap-8 p-5 sm:p-6 xl:grid-cols-[minmax(0,370px)_minmax(0,1fr)] xl:items-center xl:gap-10">
