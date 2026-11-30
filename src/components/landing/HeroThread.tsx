@@ -12,7 +12,8 @@ const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
  * enters the mark at its leftmost ink point travelling along the outline's
  * own direction there (vertical), and narrows to the outline's stroke width,
  * so line and brain read as a single stroke. Measured in px from the words,
- * so the brain is never distorted. Drawn once on load (CSS in globals).
+ * so the brain is never distorted. Drawn once on load like a pencil: the line,
+ * then the mark's outline in the same stroke, then its ink (CSS in globals).
  */
 const [VBX, VBY, , VBH] = LOGO_VIEWBOX.split(' ').map(Number)
 const [TX, TY] = LOGO_TRANSFORM.match(/-?[\d.]+/g)!.map(Number)
@@ -20,6 +21,31 @@ const [TX, TY] = LOGO_TRANSFORM.match(/-?[\d.]+/g)!.map(Number)
 const ENTRY = BRAIN_ANCHORS.L[1]
 /** Outline stroke width of the mark, in logo units (measured on the official path). */
 const INK = 26
+/** Re-start a closed contour ("M p C … C … Z") at its vertex nearest (x, y), so the pencil
+ *  begins writing where the thread arrives. */
+function startAt(d: string, x: number, y: number) {
+  const segs = d.replace(/^M[^C]*/, '').replace(/Z\s*$/, '').split('C').map((c) => c.trim()).filter(Boolean)
+  const end = (c: string) => c.split(/[\s,]+/).slice(-2).map(Number)
+  let k = 0, best = Infinity
+  segs.forEach((c, i) => { const [ex, ey] = end(c); const dd = (ex - x) ** 2 + (ey - y) ** 2; if (dd < best) { best = dd; k = i } })
+  const [sx, sy] = end(segs[k])
+  return `M${sx},${sy} ` + [...segs.slice(k + 1), ...segs.slice(0, k + 1)].map((c) => `C${c}`).join(' ') + ' Z'
+}
+/** The mark's contours, written one after another like a pencil; each gets a share of the
+ *  writing time by its length (path text length is a close proxy, the commands are uniform). */
+const PENCIL_S = 1.5
+const CONTOURS = (() => {
+  const parts = LOGO_PATH.split(/(?=M)/).map((d) => d.trim()).filter(Boolean)
+  parts[0] = startAt(parts[0], ENTRY[0] - TX, ENTRY[1] - TY)
+  const total = parts.reduce((n, d) => n + d.length, 0)
+  let at = 0
+  return parts.map((d) => {
+    const dur = (d.length / total) * PENCIL_S
+    const c = { d, delay: at, dur }
+    at += dur
+    return c
+  })
+})()
 
 export function HeroThread() {
   const ref = useRef<SVGSVGElement>(null)
@@ -77,7 +103,13 @@ export function HeroThread() {
           {[[0.66, 1.9], [0.76, 1.75], [0.84, 1.6], [0.9, 1.45]].map(([len, w]) => (
             <path key={len} d={g.d} pathLength={1} className="hero-thread-line hero-thread-body" style={{ strokeWidth: Math.max(g.ink, w), strokeDasharray: `${len} 2` }} />
           ))}
-          <path d={LOGO_PATH} transform={g.brain} fillRule="evenodd" className="hero-thread-mark" />
+          <g transform={g.brain}>
+            {/* the ink, filled in once the outline is written */}
+            <path d={LOGO_PATH} fillRule="evenodd" className="hero-thread-mark" />
+            {CONTOURS.map((c, i) => (
+              <path key={i} d={c.d} pathLength={1} className="hero-thread-pencil" style={{ ['--pd' as string]: `${c.delay.toFixed(3)}s`, ['--pl' as string]: `${c.dur.toFixed(3)}s` }} />
+            ))}
+          </g>
         </>
       )}
     </svg>
