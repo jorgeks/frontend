@@ -17,15 +17,10 @@ type Line = { d: string; delay: number }
 
 type Focus = { kind: 'src' | 'agent'; i: number } | null
 
-/** Stages of the ingestion pipeline, as the feature copy names them. */
-const STAGES = ['Ingestion', 'Chunking', 'Embedding', 'Graph writes']
-
 /**
  * Product scene, interactive (ratel.sh pattern: the diagram is the
  * explanation). Pick a source category or an agent and its path through
- * ConFuse lights up while the rest dims; the status bar spells out what that
- * path carries, using only the site's own copy. Until the visitor touches it,
- * it steps through the paths on its own, one every 2.6s, in a fixed order.
+ * ConFuse lights up while the rest dims. Until the visitor touches it, it steps through the paths on its own, one every 2.6s, in a fixed order.
  * State changes use ratel's measured timing (stroke .3s, cubic-bezier(.4,0,.2,1)).
  * Paths are measured from the DOM: left-to-right on desktop, top-to-bottom on
  * phones.
@@ -122,8 +117,6 @@ export function ContextFlow() {
   }
   const srcDim = (i: number) => focus !== null && focus.kind === 'src' && focus.i !== i
   const agentDim = (i: number) => focus !== null && focus.kind === 'agent' && focus.i !== i
-  const cat = focus?.kind === 'src' ? SOURCE_CATEGORIES[focus.i] : null
-  const agent = focus?.kind === 'agent' ? AGENTS[focus.i] : null
   const focusKey = focus ? `${focus.kind}-${focus.i}` : 'none'
 
   const card = 'cf-card rounded-[10px] border bg-card text-left shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -237,35 +230,6 @@ export function ContextFlow() {
       </div>
       </div>
 
-      {/* status bar: what the highlighted path carries */}
-      <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-card/70 px-4 py-2.5 text-[13px]" aria-live="polite">
-        <span key={focusKey} className="cf-status flex flex-wrap items-center gap-x-2 gap-y-1">
-          {cat && (
-            <>
-              <span className="text-foreground">{cat.name}</span>
-              <span className="text-subtle">→</span>
-              {STAGES.map((st, k) => (
-                <span key={st} className="inline-flex items-center gap-2">
-                  <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[11.5px] text-muted-foreground">{st}</span>
-                  {k < STAGES.length - 1 && <span className="text-subtle">·</span>}
-                </span>
-              ))}
-            </>
-          )}
-          {agent && (
-            <>
-              <span className="text-foreground">{agent}</span>
-              <span className="text-subtle">→</span>
-              <span className="font-mono text-[12px] text-foreground">get_context</span>
-              <span className="text-subtle">→</span>
-              {['chunks', 'entities', 'relationships'].map((k) => (
-                <span key={k} className="rounded-full border border-border px-2 py-0.5 font-mono text-[11.5px] text-muted-foreground">{k}</span>
-              ))}
-            </>
-          )}
-          {!focus && <span className="text-muted-foreground">Point at a source or an agent to follow its path.</span>}
-        </span>
-      </div>
     </div>
   )
 }
