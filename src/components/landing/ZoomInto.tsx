@@ -15,10 +15,20 @@ import { useEffect, useRef, useState } from 'react'
  * prefers-reduced-motion: the stage and the end frame then render as plain blocks.
  */
 /** Scroll length of the pinned scene, in viewport heights: zoom, then the end frame builds, then it holds. */
-const TRAVEL_VH = 230
+const TRAVEL_VH = 190
 /** Shares of the travel: the camera push ends at ZOOM_END, the end frame is built by BUILD_END, then holds. */
-const ZOOM_END = 0.48
-const BUILD_END = 0.8
+const ZOOM_END = 0.3
+const BUILD_END = 0.72
+
+/**
+ * Ink threads that reach in from the screen edges and attach to the mark as
+ * the camera lands (start point as a share of the end frame, bend sign).
+ * Fixed set, drawn 1:1 with the scroll, so it never reads as random noise.
+ */
+const THREADS: [number, number, number][] = [
+  [0, 0.12, 1], [0.2, 0, -1], [0.47, 0, 1], [0.78, 0, -1], [1, 0.18, 1],
+  [1, 0.58, -1], [0.88, 1, 1], [0.55, 1, -1], [0.16, 1, 1], [0, 0.66, -1],
+]
 
 export function ZoomInto({ children, end }: { children: React.ReactNode; end?: React.ReactNode }) {
   const track = useRef<HTMLDivElement>(null)
@@ -26,6 +36,7 @@ export function ZoomInto({ children, end }: { children: React.ReactNode; end?: R
   const stage = useRef<HTMLDivElement>(null)
   const over = useRef<HTMLDivElement>(null)
   const anchor = useRef<HTMLDivElement>(null)
+  const threads = useRef<SVGSVGElement>(null)
   const [on, setOn] = useState(false)
 
   useEffect(() => {
@@ -75,6 +86,29 @@ export function ZoomInto({ children, end }: { children: React.ReactNode; end?: R
       sEnd = dr.width / tr.width
       st.style.transformOrigin = `${origin.x}px ${origin.y}px`
       if (anchor.current) anchor.current.style.top = `${travel * (BUILD_END + 0.02) - top + 64}px`
+      // threads: from the end frame's edges to the mark's outline, aimed at its centre
+      const svg = threads.current
+      if (svg) {
+        const or = ov.getBoundingClientRect()
+        const W = or.width, H = or.height
+        const cx = dr.left + dr.width / 2 - or.left, cy = dr.top + dr.height / 2 - or.top
+        const rx = dr.width * 0.47, ry = dr.height * 0.44
+        const vw = window.innerWidth
+        // the end frame sits in the page container; let the threads start at the real screen edge
+        const ox = -or.left, ow = vw
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
+        svg.innerHTML = THREADS.map(([fx, fy, bend], i) => {
+          const sx = ox + fx * ow, sy = fy * H
+          const a = Math.atan2(sy - cy, sx - cx)
+          const ex = cx + Math.cos(a) * rx, ey = cy + Math.sin(a) * ry
+          const dx = ex - sx, dy = ey - sy
+          const k = 0.22 * bend
+          const c1 = [sx + dx * 0.4 - dy * k, sy + dy * 0.4 + dx * k]
+          const c2 = [ex - dx * 0.25, ey - dy * 0.25]
+          const d = `M${sx.toFixed(1)},${sy.toFixed(1)} C${c1.map((v) => v.toFixed(1))} ${c2.map((v) => v.toFixed(1))} ${ex.toFixed(1)},${ey.toFixed(1)}`
+          return `<path d="${d}" pathLength="1" fill="none" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1" data-i="${i}" />`
+        }).join('')
+      }
       st.style.transform = prev
     }
 
@@ -95,6 +129,16 @@ export function ZoomInto({ children, end }: { children: React.ReactNode; end?: R
       const b = Math.min(1, Math.max(0, (p - ZOOM_END) / (BUILD_END - ZOOM_END)))
       ov.style.setProperty('--zin', String(b))
       ov.style.pointerEvents = b > 0.6 ? 'auto' : 'none'
+      // threads draw in with the push (staggered), then hand over to the cards' own lines
+      const svg = threads.current
+      if (svg) {
+        svg.style.opacity = String(1 - b)
+        svg.querySelectorAll('path').forEach((el, i) => {
+          const q = Math.min(1, Math.max(0, (p / ZOOM_END - 0.15 - (i % 5) * 0.06) / 0.7))
+          const qe = 1 - Math.pow(1 - q, 3)
+          el.setAttribute('stroke-dashoffset', String(1 - qe))
+        })
+      }
       st.dataset.zooming = p > 0.05 ? 'true' : 'false'
     }
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(frame) }
@@ -131,6 +175,7 @@ export function ZoomInto({ children, end }: { children: React.ReactNode; end?: R
           </div>
           {on && end && (
             <div ref={over} className="zoom-end absolute inset-x-0" data-landed="false">
+              <svg ref={threads} className="zoom-threads pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden="true" />
               {end}
             </div>
           )}

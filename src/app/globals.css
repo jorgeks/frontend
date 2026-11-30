@@ -760,3 +760,8 @@
 .zoom-end .zin-line { --k: clamp(0, calc((var(--zin, 0) - var(--i) * .14 - .08) * 2.6), 1); }
 .zoom-end .zin-draw { stroke-dasharray: 100; stroke-dashoffset: calc(100 - 100 * var(--k)); }
 .zoom-end .zin-taper { opacity: var(--k); }
+
+/* Zoom threads: hairline ink reaching in from the screen edges to the mark */
+.zoom-threads path { stroke: hsl(var(--foreground) / .55); stroke-width: 1.25px; }
+.zoom-threads path:nth-child(3n) { stroke: hsl(var(--foreground) / .3); }
+.zoom-threads path:nth-child(4n+1) { stroke-width: 1.75px; }
