@@ -8,16 +8,24 @@ import { Providers } from './providers'
 import { StructuredData } from '@/components/StructuredData'
 
 // Self-hosted so the production build never depends on a font CDN being
-// reachable at build time. One grotesk family for text and headings; the
-// variable file carries an optical-size axis, so large headings get the
-// tighter display cut automatically (iOS-style).
+// reachable at build time. Geist (Vercel, OFL) for text and headings, Geist
+// Mono for code and version tags: the pairing most dev-tool / AI startups use.
 const sans = localFont({
-  src: './fonts/Inter-Variable.woff2',
+  src: './fonts/Geist-Variable.woff2',
   weight: '100 900',
   style: 'normal',
   display: 'swap',
   variable: '--font-sans',
   fallback: ['-apple-system', 'BlinkMacSystemFont', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+})
+
+const mono = localFont({
+  src: './fonts/GeistMono-Variable.woff2',
+  weight: '100 900',
+  style: 'normal',
+  display: 'swap',
+  variable: '--font-mono',
+  fallback: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
 })
 
 export const metadata: Metadata = {
@@ -68,7 +76,7 @@ export default function RootLayout({
       <head>
         <StructuredData />
       </head>
-      <body className={`${sans.variable} ${sans.className}`}>
+      <body className={`${sans.variable} ${mono.variable} ${sans.className}`}>
         <Providers>
           <TooltipProvider>
             <Toaster />
