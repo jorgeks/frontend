@@ -78,9 +78,9 @@ export function HeroSection() {
             className="rise mt-3 max-w-[600px] text-[15px] leading-relaxed text-muted-foreground sm:text-base md:text-[17px]"
             style={{ ['--d' as string]: '260ms' }}
           >
-            Your repositories, documentation, conversations, and logs — connected
-            in one living context layer. Every answer, for every teammate and every
-            AI agent, is grounded in what your team actually knows.
+            Your repositories, docs, conversations and logs, connected in one
+            living context layer. Every teammate and every agent understands
+            what&apos;s true now, and what used to be.
           </p>
 
           <div
