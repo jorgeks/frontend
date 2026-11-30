@@ -148,13 +148,17 @@ export function ContextFlow() {
       // Agents sit on the left (the side the user talks to), sources on the right.
       // Source lines run card -> brain's right edge; agent lines run brain's
       // left edge -> card, ending in an arrow into the agent.
-      const srcAnchor = (i: number) => outA[Math.min(i, outA.length - 1)]
+      // 4 sources on 3 right anchors: the middle two share the centre one, so both sides mirror
+      const srcAnchor = (i: number) => outA[[0, 1, 1, 2][i] ?? outA.length - 1]
       const agentAnchor = (i: number) => inA[Math.min(i, inA.length - 1)]
+      // on phones the sources sit in a 2x2 grid: every line ends at the grid's
+      // top edge (above its column) so none runs behind the first row
+      const srcTop = Math.min(...srcEls.map((el) => el.getBoundingClientRect().top)) - br.top
       srcEls.forEach((el, i) => {
         const r = el.getBoundingClientRect()
         next.push(line(
           vertical ? r.left - br.left + r.width / 2 : r.left - br.left,
-          vertical ? r.top - br.top : r.top - br.top + r.height / 2,
+          vertical ? srcTop : r.top - br.top + r.height / 2,
           ...srcAnchor(i),
           OUT_START + i * IN_STEP,
         ))
@@ -178,7 +182,7 @@ export function ContextFlow() {
         ps.map(toBox).map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
       for (let si = 0; si < nS; si++) {
         for (let ai = 0; ai < agentEls.length; ai++) {
-          const route = BRAIN_ROUTES[`${Math.min(ai, inA.length - 1)}-${Math.min(si, outA.length - 1)}`] ?? []
+          const route = BRAIN_ROUTES[`${Math.min(ai, inA.length - 1)}-${[0, 1, 1, 2][si] ?? outA.length - 1}`] ?? []
           const ag = next[nS + ai], src = next[si]
           trips[`req-${ai}-${si}`] = `${ag.rev} ${pts(route)} ${src.rev.replace(/^M/, 'L')}`
           trips[`res-${si}-${ai}`] = `${src.d} ${pts([...route].reverse())} ${ag.d.replace(/^M/, 'L')}`
@@ -253,113 +257,35 @@ export function ContextFlow() {
           ))}
         </svg>
 
-        {/* the user's side: their agents, and the chat in the one in focus */}
-        <div data-zoom-fade className="relative flex flex-col gap-4 md:w-full md:max-w-[440px] md:justify-self-start">
-          <div className="grid grid-cols-3 gap-2 md:grid-cols-1" role="group" aria-label="Add the agents you use">
-            <p className="col-span-3 text-xs text-subtle md:col-span-1">Add the agents you use</p>
-            {AGENTS.map((label, i) => {
-              const on = selected.includes(i)
-              return (
-                <button
-                  type="button"
-                  key={label}
-                  ref={(el) => { agentRefs.current[i] = el as unknown as HTMLDivElement }}
-                  onClick={() => toggle(i)}
-                  aria-pressed={on}
-                  className={`reveal ${card} cf-agent px-3 py-2`}
-                  data-visible={visible}
-                  data-dim={!on}
-                  data-on={on}
-                  style={{ ['--d' as string]: `${400 + i * 100}ms` }}
-                >
-                  <span className="flex items-center gap-2">
-                    <AgentLogo name={label} className="cf-agent-logo h-4 w-4 shrink-0 text-foreground" />
-                    <span className="block min-w-0 flex-1 text-[13px] font-medium leading-tight sm:truncate sm:text-sm">{label}</span>
-                    <span className="hidden text-xs text-subtle sm:inline">{on ? 'Connected over MCP' : 'Disconnected'}</span>
-                    <span className="cf-agent-mark hidden h-5 w-5 shrink-0 items-center justify-center rounded-full border sm:flex" aria-hidden="true">
-                      {on ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
-                    </span>
+        {/* the user's side: their agents, facing the brain */}
+        <div data-zoom-fade className="relative grid grid-cols-3 gap-2 md:grid-cols-1 md:gap-4 md:justify-self-start md:w-full md:max-w-[260px]" role="group" aria-label="Add the agents you use">
+          <p className="col-span-3 text-xs text-subtle md:absolute md:-top-7 md:left-0 md:col-span-1">Add the agents you use</p>
+          {AGENTS.map((label, i) => {
+            const on = selected.includes(i)
+            return (
+              <button
+                type="button"
+                key={label}
+                ref={(el) => { agentRefs.current[i] = el as unknown as HTMLDivElement }}
+                onClick={() => toggle(i)}
+                aria-pressed={on}
+                className={`reveal ${card} cf-agent px-3 py-3`}
+                data-visible={visible}
+                data-dim={!on}
+                data-on={on}
+                style={{ ['--d' as string]: `${400 + i * 100}ms` }}
+              >
+                <span className="flex items-center gap-2">
+                  <AgentLogo name={label} className="cf-agent-logo h-4 w-4 shrink-0 text-foreground" />
+                  <span className="block min-w-0 flex-1 text-[13px] font-medium leading-tight sm:truncate sm:text-sm">{label}</span>
+                  <span className="cf-agent-mark hidden h-5 w-5 shrink-0 items-center justify-center rounded-full border sm:flex" aria-hidden="true">
+                    {on ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
                   </span>
-                </button>
-              )
-            })}
-          </div>
-
-          {/* the chat: what proves the agent used ConFuse. Its height is fixed so nothing jumps as the answer arrives. */}
-          <div
-            className="cf-chat w-full overflow-hidden rounded-[12px] border border-border bg-card shadow-card"
-            data-on={selected.length > 0}
-            aria-hidden={!selected.length}
-          >
-            <div className="flex items-center gap-1 border-b border-border px-3 py-2 text-[12px] text-muted-foreground">
-              {(selected.length ? selected : [focus]).map((i) => (
-                <button
-                  key={i}
-                  type="button"
-                  tabIndex={selected.length ? 0 : -1}
-                  onClick={() => setFocus(i)}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 transition-colors ${i === focus ? 'bg-foreground/[0.06] text-foreground' : 'hover:text-foreground'}`}
-                >
-                  <AgentLogo name={AGENTS[i]} className="h-3.5 w-3.5" />{AGENTS[i]}
-                </button>
-              ))}
-            </div>
-            <div className="flex h-[340px] flex-col gap-2.5 px-3.5 py-3 text-[12.5px]">
-              {phase !== 'idle' && (
-                <div className="stage-in ml-auto w-fit max-w-[90%] rounded-[10px] bg-foreground/[0.06] px-3 py-2">{QUESTION}</div>
-              )}
-              {phase !== 'idle' && phase !== 'sent' && (
-                // the tool call, as agents show it: the visible proof ConFuse was used
-                <div className="stage-in rounded-[10px] border border-border">
-                  <div className="flex items-center gap-2 px-3 py-1.5 font-mono text-[11px]">
-                    <span className={`h-1.5 w-1.5 rounded-full ${phase === 'called' ? 'animate-pulse bg-foreground/50' : 'bg-foreground'}`} aria-hidden="true" />
-                    <span className="text-foreground">ConFuse · get_context</span>
-                    <span className="ml-auto text-subtle">{got < ANSWER.length ? `${got}/${ANSWER.length} sources` : `${ANSWER.length} sources · done`}</span>
-                  </div>
-                </div>
-              )}
-              {got > 0 && (
-                // the reply: one line per source, each cited, built as the context arrives
-                <div className="flex gap-2.5">
-                  <AgentLogo name={AGENTS[focus]} className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
-                  <div className="min-w-0 flex-1 space-y-1.5 leading-snug">
-                    {ANSWER.slice(0, got).map((l, i) => {
-                      const C = SOURCE_CATEGORIES[i].icon
-                      return (
-                        <p key={i} className="stage-in">
-                          {l.text}{' '}
-                          <span className="inline-flex translate-y-[-1px] items-center gap-1 whitespace-nowrap rounded-md border border-border px-1.5 align-middle font-mono text-[10px] text-muted-foreground">
-                            <C className="h-2.5 w-2.5" aria-hidden="true" />{l.cite}
-                          </span>
-                        </p>
-                      )
-                    })}
-                    {phase === 'answered' && <p className="stage-in pt-0.5 font-medium">{CONCLUSION}</p>}
-                  </div>
-                </div>
-              )}
-              <div className="mt-auto flex items-center gap-2 rounded-[10px] border border-border py-1 pl-3 pr-1">
-                <span className={`min-w-0 flex-1 truncate ${phase === 'idle' ? 'text-foreground' : 'text-subtle'}`}>
-                  {phase === 'idle' ? QUESTION : `Ask ${AGENTS[focus]}…`}
                 </span>
-                {phase === 'answered' ? (
-                  <button type="button" onClick={send} className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground" aria-label="Ask again">
-                    <RotateCcw className="h-3.5 w-3.5" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={send}
-                    disabled={phase !== 'idle' || !selected.length}
-                    className="cf-send inline-flex h-7 w-7 items-center justify-center rounded-full bg-foreground text-background transition-opacity disabled:opacity-30"
-                    aria-label="Send"
-                  >
-                    <ArrowUp className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
+                <span className="mt-0.5 hidden text-xs text-subtle sm:block">{on ? 'Connected over MCP' : 'Disconnected'}</span>
+              </button>
+            )
+          })}
         </div>
 
         {/* ConFuse */}
@@ -449,6 +375,95 @@ export function ContextFlow() {
         </svg>
       </div>
 
+
+      {/* The chat in the agent in focus, under the whole diagram: the proof the agent used ConFuse. */}
+      {selected.length > 0 && (
+      <div data-zoom-fade className="stage-in mt-10 overflow-hidden rounded-[12px] border border-border bg-card shadow-card">
+        <div className="flex items-center gap-1 border-b border-border px-3 py-2 text-[12px] text-muted-foreground">
+          {selected.map((i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => setFocus(i)}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 transition-colors ${i === focus ? 'bg-foreground/[0.06] text-foreground' : 'hover:text-foreground'}`}
+            >
+              <AgentLogo name={AGENTS[i]} className="h-3.5 w-3.5" />{AGENTS[i]}
+            </button>
+          ))}
+          <span className="ml-auto pr-1 text-[11px] text-subtle">Example workspace</span>
+        </div>
+
+        {phase !== 'idle' && (
+          <div className="grid gap-5 px-4 pt-4 text-[13px] md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-8 md:px-5 md:pt-5">
+            {/* the ask, and the tool call it triggers: one row per source ConFuse reads */}
+            <div className="space-y-3">
+              <div className="stage-in w-fit max-w-full rounded-[10px] bg-foreground/[0.06] px-3 py-2">{QUESTION}</div>
+              <div className="stage-in rounded-[10px] border border-border">
+                <div className="flex items-center gap-2 border-b border-border px-3 py-1.5 font-mono text-[11px]">
+                  <span className={`h-1.5 w-1.5 rounded-full ${phase === 'answered' ? 'bg-foreground' : 'animate-pulse bg-foreground/50'}`} aria-hidden="true" />
+                  <span className="text-foreground">ConFuse · get_context</span>
+                  <span className="ml-auto text-subtle">{got}/{ANSWER.length}</span>
+                </div>
+                <ul className="divide-y divide-border">
+                  {SOURCE_CATEGORIES.map((c, i) => (
+                    <li key={c.id} className="flex items-center gap-2 px-3 py-1.5 text-[12px]">
+                      <c.icon className="h-3.5 w-3.5 text-subtle" aria-hidden="true" />
+                      <span className={i < got ? 'text-foreground' : 'text-subtle'}>{c.name}</span>
+                      <span className="ml-auto font-mono text-[10.5px] text-subtle">{i < got ? ANSWER[i].cite : ''}</span>
+                      <span className="flex h-3.5 w-3.5 items-center justify-center" aria-hidden="true">
+                        {i < got ? <Check className="h-3 w-3 text-foreground" /> : <span className="h-1 w-1 rounded-full bg-foreground/25" />}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {/* the reply, built line by line as each source answers, every line cited */}
+            <div className="flex min-h-[176px] gap-2.5">
+              <AgentLogo name={AGENTS[focus]} className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
+              <div className="min-w-0 flex-1 space-y-2 leading-snug">
+                {got === 0 && <p className="text-subtle">Reading your sources through ConFuse…</p>}
+                {ANSWER.slice(0, got).map((l, i) => {
+                  const C = SOURCE_CATEGORIES[i].icon
+                  return (
+                    <p key={i} className="stage-in">
+                      {l.text}{' '}
+                      <span className="inline-flex translate-y-[-1px] items-center gap-1 whitespace-nowrap rounded-md border border-border px-1.5 align-middle font-mono text-[10px] text-muted-foreground">
+                        <C className="h-2.5 w-2.5" aria-hidden="true" />{l.cite}
+                      </span>
+                    </p>
+                  )
+                })}
+                {phase === 'answered' && <p className="stage-in pt-1 font-medium">{CONCLUSION}</p>}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="p-4 md:px-5">
+          <div className="flex items-center gap-2 rounded-[10px] border border-border py-1.5 pl-3.5 pr-1.5 text-[13px]">
+            <span className={`min-w-0 flex-1 truncate ${phase === 'idle' ? 'text-foreground' : 'text-subtle'}`}>
+              {phase === 'idle' ? QUESTION : `Ask ${AGENTS[focus]}…`}
+            </span>
+            {phase === 'answered' ? (
+              <button type="button" onClick={send} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-[12px] text-muted-foreground hover:text-foreground">
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />Ask again
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={send}
+                disabled={phase !== 'idle' || !selected.length}
+                className="cf-send inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground px-3.5 text-[12px] font-medium text-background transition-opacity disabled:opacity-30"
+              >
+                Send <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+      )}
       </div>
 
     </div>
