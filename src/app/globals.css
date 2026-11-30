@@ -770,22 +770,14 @@
 .zin-mark > svg { transition: opacity .45s cubic-bezier(.4, 0, .2, 1); }
 .zin-mark[data-inside="true"] > svg { opacity: .09; }
 
-/* Hero headline: one ink thread under the accent words that runs on into the brain and
-   writes it like a pencil: the line travels at a steady pace, then the same stroke traces
-   the mark's outline, and the ink fills in once the outline closes. */
-.hero-thread-line { fill: none; stroke: hsl(var(--foreground)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; animation: hero-thread 1.05s cubic-bezier(.45, .05, .7, .9) .55s forwards; }
-.hero-thread-body { stroke-linecap: butt; }
-.hero-thread-mark { fill: hsl(var(--foreground)); fill-opacity: 0; animation: hero-ink .5s ease 3.05s forwards; }
-.hero-thread-pencil { fill: none; stroke: hsl(var(--foreground)); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1;
-  animation: hero-pencil var(--pl) linear calc(1.55s + var(--pd)) forwards, hero-unstroke .4s ease 3.3s forwards; }
+/* Hero headline: one pencil line under the accent words that runs on and writes the brain
+   without lifting. Steady pace (linear): the whole line takes --ht, the part under the words
+   --hu, so the heavier body under the words keeps time with it. */
+.hero-thread-line { fill: none; stroke: hsl(var(--foreground)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; animation: hero-thread var(--ht, 2.4s) linear .55s forwards; }
+.hero-thread-body { stroke-linecap: butt; animation-duration: var(--hu, 1.2s); }
 @keyframes hero-thread { to { stroke-dashoffset: 0; } }
-@keyframes hero-pencil { to { stroke-dashoffset: 0; } }
-@keyframes hero-ink { to { fill-opacity: 1; } }
-@keyframes hero-unstroke { to { stroke-opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .hero-thread-line { stroke-dashoffset: 0; animation: none; }
-  .hero-thread-mark { fill-opacity: 1; animation: none; }
-  .hero-thread-pencil { display: none; }
 }
 
 /* hero watermark: the mark fades out before the live demo */
