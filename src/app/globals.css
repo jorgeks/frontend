@@ -757,7 +757,7 @@
 /* Hint over Send until the visitor tries the demo; it pulses once when the soft gate holds the scroll */
 .cf-hint { background: hsl(var(--foreground)); color: hsl(var(--background)); box-shadow: 0 8px 24px -8px rgb(0 0 0 / .35); animation: cf-hint-in .38s cubic-bezier(.23, 1, .32, 1) .8s both; }
 .cf-hint::after { content: ''; position: absolute; right: 22px; top: 100%; border: 6px solid transparent; border-top-color: hsl(var(--foreground)); }
-.cf-hint:not([data-nudge="0"]) { animation: cf-hint-pulse 1.8s cubic-bezier(.4, 0, .2, 1); }
+.cf-hint:not([data-nudge="0"]) { animation: cf-hint-pulse 2.8s cubic-bezier(.4, 0, .2, 1); }
 @keyframes cf-hint-in { from { opacity: 0; transform: translateY(4px); } }
 @keyframes cf-hint-pulse { 0%, 50%, 100% { transform: none; } 12% { transform: translateY(-4px) scale(1.04); } 25% { transform: none; } 37% { transform: translateY(-3px) scale(1.02); } }
 @media (prefers-reduced-motion: reduce) { .cf-hint { animation: none; } }
@@ -782,8 +782,8 @@
 .zoom-end .zin-mark { opacity: 0; }
 .zoom-end[data-landed="true"] .zin-mark { opacity: 1; }
 .zoom-end .zin-head { opacity: clamp(0, calc(var(--zin, 0) * 4), 1); }
-.zoom-end .zin-card { --k: clamp(0, calc((var(--zin, 0) - var(--i) * .14) * 3.2), 1); opacity: var(--k); translate: 0 calc((1 - var(--k)) * 14px); transition: border-color .3s cubic-bezier(.4, 0, .2, 1), transform .38s cubic-bezier(.23, 1, .32, 1); }
-.zoom-end .zin-line { --k: clamp(0, calc((var(--zin, 0) - var(--i) * .14 - .08) * 2.6), 1); }
+.zoom-end .zin-card { --k: clamp(0, calc((var(--zin, 0) - var(--i) * .1) * 4), 1); opacity: var(--k); translate: 0 calc((1 - var(--k)) * 14px); transition: border-color .3s cubic-bezier(.4, 0, .2, 1), transform .38s cubic-bezier(.23, 1, .32, 1); }
+.zoom-end .zin-line { --k: clamp(0, calc((var(--zin, 0) - var(--i) * .1 - .06) * 3.4), 1); }
 .zoom-end .zin-draw { stroke-dasharray: 100; stroke-dashoffset: calc(100 - 100 * var(--k)); }
 .zoom-end .zin-taper { opacity: var(--k); }
 

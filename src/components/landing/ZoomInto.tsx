@@ -17,8 +17,8 @@ import { useEffect, useRef, useState } from 'react'
 /** Scroll length of the pinned scene, in viewport heights: zoom, then the end frame builds, then it holds. */
 const TRAVEL_VH = 120
 /** Shares of the travel: the camera push ends at ZOOM_END, the end frame is built by BUILD_END, then holds. */
-const ZOOM_END = 0.3
-const BUILD_END = 0.72
+const ZOOM_END = 0.26
+const BUILD_END = 0.5
 
 /**
  * Ink threads that reach in from the screen edges and attach to the mark as
