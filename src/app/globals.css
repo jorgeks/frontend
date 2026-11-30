@@ -780,3 +780,6 @@
   .hero-thread-line { stroke-dashoffset: 0; animation: none; }
   .hero-thread-mark { opacity: 1; animation: none; }
 }
+
+/* hero watermark: the mark fades out before the live demo */
+.hero-watermark { -webkit-mask-image: linear-gradient(#000 55%, transparent 95%); mask-image: linear-gradient(#000 55%, transparent 95%); }
