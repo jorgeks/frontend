@@ -6,9 +6,9 @@ import { LOGO_VIEWBOX } from '@/components/brand/logo-path'
 import { BRAIN_ANCHORS, BRAIN_ROUTES } from './brain-routes'
 import { SOURCE_CATEGORIES, iconTone } from './integrations'
 import { useInView } from './Reveal'
-import { ArrowDown, ArrowUp, Check, Plus, RotateCcw } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, FilePen, Plus, RotateCcw } from 'lucide-react'
 import { AgentLogo } from './AgentLogos'
-import { AGENTS, ANSWER, CONCLUSION, QUESTION, useAgent } from './agent-context'
+import { AGENTS, ANSWER, CONCLUSION, EDIT, INTRO, PLAN, QUESTION, useAgent } from './agent-context'
 
 const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
@@ -34,10 +34,16 @@ const PICK_MS = 200
 /** The reply streams the way Claude's does: a word at a time at its usual reading pace, once the tool call is back. */
 const STREAM_TICK = 70
 const tokens = (t: string) => t.match(/\S+\s*/g) ?? []
-const LINE_TOKENS = ANSWER.map((l) => tokens(l.text))
-const END_TOKENS = tokens(CONCLUSION)
-/** token offset where each answer line starts, then where the conclusion starts, then the total */
-const OFFSETS = [...LINE_TOKENS, END_TOKENS].reduce<number[]>((acc, t) => [...acc, acc[acc.length - 1] + t.length], [0])
+/** The agent's turn, in order: intro, one cited line per source, plan, the edit (one step), conclusion. */
+const SEGMENTS = [tokens(INTRO), ...ANSWER.map((l) => tokens(l.text)), tokens(PLAN), ['edit'], tokens(CONCLUSION)]
+const LINE0 = 1
+const PLAN_SEG = LINE0 + ANSWER.length
+const EDIT_SEG = PLAN_SEG + 1
+const END_SEG = EDIT_SEG + 1
+/** token offset where each segment starts, then the total */
+const OFFSETS = SEGMENTS.reduce<number[]>((acc, t) => [...acc, acc[acc.length - 1] + t.length], [0])
+const seg = (typed: number, i: number) => SEGMENTS[i].slice(0, Math.max(0, typed - OFFSETS[i])).join('')
+const done = (typed: number, i: number) => typed >= OFFSETS[i + 1]
 const TOTAL_TOKENS = OFFSETS[OFFSETS.length - 1]
 
 /**
@@ -133,13 +139,17 @@ export function ContextFlow() {
     // every source is back: the reply streams in, one or two words per tick
     const back = REQ_MS + PICK_MS + SEND_STAGGER * (SOURCE_CATEGORIES.length - 1) + TRIP_MS + 150
     let n = 0, t = back
-    const ALL = [...LINE_TOKENS.flat(), ...END_TOKENS]
+    const ALL = SEGMENTS.flat()
     while (n < TOTAL_TOKENS) {
-      n = Math.min(TOTAL_TOKENS, n + (n % 5 === 2 ? 2 : 1))
+      const editNext = n === OFFSETS[EDIT_SEG]
+      n = Math.min(TOTAL_TOKENS, editNext ? n + 1 : n + (n % 5 === 2 ? 2 : 1))
       const k = n
+      // the edit is a step, not words: the agent works on the file for a moment
+      if (editNext) t += 650
       at(t, () => setTyped(k))
-      // Claude's pace: steady words, a short breath after each sentence
-      t += STREAM_TICK + (k % 3 === 0 ? 25 : 0) + (/[.;:]\s*$/.test(ALL[k - 1] ?? '') ? 160 : 0)
+      // Claude's pace: steady words, a short breath after each sentence or line
+      t += STREAM_TICK + (k % 3 === 0 ? 25 : 0) + (editNext || /[.;:]\s*$/.test(ALL[k - 1] ?? '') ? 160 : 0)
+      if (OFFSETS.includes(k)) t += 60
     }
     at(t, () => setPhase('answered'))
   }
@@ -305,14 +315,15 @@ export function ContextFlow() {
                   <AgentLogo name={AGENTS[focus]} className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
                   <div className="min-w-0 flex-1 space-y-1.5">
                     {typed === 0 && <p className="text-subtle">Reading your sources through ConFuse…</p>}
+                    {typed > 0 && <p className="text-muted-foreground">{seg(typed, 0)}</p>}
                     {ANSWER.map((l, i) => {
-                      const shown = typed - OFFSETS[i]
-                      if (shown <= 0) return null
+                      const k = LINE0 + i
+                      if (typed <= OFFSETS[k]) return null
                       const C = SOURCE_CATEGORIES[i].icon
                       return (
                         <p key={i}>
-                          {LINE_TOKENS[i].slice(0, shown).join('')}
-                          {shown >= LINE_TOKENS[i].length && (
+                          {seg(typed, k)}
+                          {done(typed, k) && (
                             <span className="stage-in ml-1 inline-flex translate-y-[-1px] items-center gap-1 whitespace-nowrap rounded-md border border-border px-1.5 align-middle font-mono text-[10px] text-muted-foreground">
                               <C className="h-2.5 w-2.5" aria-hidden="true" />{l.cite}
                             </span>
@@ -320,7 +331,19 @@ export function ContextFlow() {
                         </p>
                       )
                     })}
-                    {typed > OFFSETS[ANSWER.length] && <p className="pt-0.5 font-medium">{END_TOKENS.slice(0, typed - OFFSETS[ANSWER.length]).join('')}</p>}
+                    {typed > OFFSETS[PLAN_SEG] && <p className="pt-0.5">{seg(typed, PLAN_SEG)}</p>}
+                    {typed > OFFSETS[EDIT_SEG] && (
+                      // the edit, as the IDE shows it: file, what changed, lines added and removed
+                      <div className="stage-in rounded-[8px] border border-border px-2.5 py-1.5 font-mono text-[11px]">
+                        <div className="flex items-center gap-2">
+                          <FilePen className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+                          <span className="min-w-0 truncate text-foreground">{EDIT.file}</span>
+                          <span className="ml-auto shrink-0"><span className="text-[hsl(142_60%_38%)] dark:text-[hsl(142_55%_55%)]">+{EDIT.add}</span> <span className="text-[hsl(0_65%_50%)] dark:text-[hsl(0_70%_65%)]">−{EDIT.del}</span></span>
+                        </div>
+                        <div className="mt-0.5 pl-5 text-subtle">{EDIT.what}</div>
+                      </div>
+                    )}
+                    {typed > OFFSETS[END_SEG] && <p className="pt-0.5 font-medium">{seg(typed, END_SEG)}</p>}
                   </div>
                 </div>
               </>
