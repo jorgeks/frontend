@@ -6,6 +6,7 @@ import { ArrowRight, ChevronRight, Play } from "lucide-react";
 import { useAuth } from '@/contexts/auth';
 import { DemoModal } from "./DemoModal";
 import { ContextFlow } from "./ContextFlow";
+import { ZoomInto } from "./ZoomInto";
 import { INTEGRATIONS, iconTone } from "./integrations";
 
 /**
@@ -22,7 +23,7 @@ export function HeroSection() {
   };
 
   return (
-    <section className="relative overflow-hidden border-b border-border">
+    <section className="relative overflow-x-clip border-b border-border">
       <div className="container-lg relative pt-6 md:pt-16 lg:pt-16">
         <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
           {/* copy */}
@@ -80,7 +81,9 @@ export function HeroSection() {
 
         {/* product scene: the interactive diagram is the hero visual */}
         <div className="mt-10 md:mt-14">
-          <ContextFlow />
+          <ZoomInto>
+            <ContextFlow />
+          </ZoomInto>
         </div>
 
         {/* integrations marquee */}

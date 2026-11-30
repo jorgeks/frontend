@@ -70,33 +70,57 @@ export function ContextFlow() {
       const vertical = br.width < 768
       const cx = cr.left - br.left + cr.width / 2
       const cy = cr.top - br.top + cr.height / 2
-      const curve = (x1: number, y1: number, x2: number, y2: number) =>
-        vertical
-          ? `M${x1},${y1} C${x1},${(y1 + y2) / 2} ${x2},${(y1 + y2) / 2} ${x2},${y2}`
-          : `M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`
+      // Orthogonal routing with rounded elbows (circuit / bus style): each
+      // line leaves its card, runs to a shared bus halfway across, turns,
+      // and enters ConFuse head-on. Vertical on phones.
+      const R = 10
+      const elbow = (x1: number, y1: number, x2: number, y2: number, bus: number) => {
+        if (vertical) {
+          const dx = x2 - x1
+          if (Math.abs(dx) < 1) return `M${x1},${y1} V${y2}`
+          const r = Math.min(R, Math.abs(dx) / 2, Math.abs(bus - y1), Math.abs(y2 - bus))
+          const sx = Math.sign(dx)
+          return `M${x1},${y1} V${bus - r} Q${x1},${bus} ${x1 + sx * r},${bus} H${x2 - sx * r} Q${x2},${bus} ${x2},${bus + r} V${y2}`
+        }
+        const dy = y2 - y1
+        if (Math.abs(dy) < 1) return `M${x1},${y1} H${x2}`
+        const r = Math.min(R, Math.abs(dy) / 2, Math.abs(bus - x1), Math.abs(x2 - bus))
+        const sy = Math.sign(dy)
+        return `M${x1},${y1} H${bus - r} Q${bus},${y1} ${bus},${y1 + sy * r} V${y2 - sy * r} Q${bus},${y2} ${bus + r},${y2} H${x2}`
+      }
       const next: Line[] = []
-      srcRefs.current.forEach((el, i) => {
-        if (!el) return
+      const srcEls = srcRefs.current.filter(Boolean) as HTMLDivElement[]
+      const agentEls = agentRefs.current.filter(Boolean) as HTMLDivElement[]
+      const srcEdge = vertical
+        ? Math.max(...srcEls.map((el) => el.getBoundingClientRect().bottom - br.top))
+        : Math.max(...srcEls.map((el) => el.getBoundingClientRect().right - br.left))
+      const agentEdge = vertical
+        ? Math.min(...agentEls.map((el) => el.getBoundingClientRect().top - br.top))
+        : Math.min(...agentEls.map((el) => el.getBoundingClientRect().left - br.left))
+      const inBus = vertical ? (srcEdge + (cr.top - br.top)) / 2 : (srcEdge + (cr.left - br.left)) / 2
+      const outBus = vertical ? (wr.bottom - br.top + agentEdge) / 2 : (cr.right - br.left + agentEdge) / 2
+      srcEls.forEach((el, i) => {
         const r = el.getBoundingClientRect()
         next.push({
-          d: curve(
+          d: elbow(
             vertical ? r.left - br.left + r.width / 2 : r.right - br.left,
             vertical ? r.bottom - br.top : r.top - br.top + r.height / 2,
             vertical ? cx : cr.left - br.left,
-            vertical ? cr.top - br.top : cy
+            vertical ? cr.top - br.top : cy,
+            inBus
           ),
           delay: i * IN_STEP,
         })
       })
-      agentRefs.current.forEach((el, i) => {
-        if (!el) return
+      agentEls.forEach((el, i) => {
         const r = el.getBoundingClientRect()
         next.push({
-          d: curve(
+          d: elbow(
             vertical ? cx : cr.right - br.left,
             vertical ? wr.bottom - br.top + 4 : cy,
             vertical ? r.left - br.left + r.width / 2 : r.left - br.left,
-            vertical ? r.top - br.top : r.top - br.top + r.height / 2
+            vertical ? r.top - br.top : r.top - br.top + r.height / 2,
+            outBus
           ),
           delay: OUT_START + i * IN_STEP,
         })
@@ -125,7 +149,7 @@ export function ContextFlow() {
   return (
     <div ref={viewRef} data-visible={visible} className="frame relative overflow-hidden" onMouseLeave={() => touched && setFocus(null)}>
       {/* macOS-style title bar */}
-      <div className="window-bar bg-card/70">
+      <div className="window-bar bg-card/70" data-zoom-fade>
         <span className="traffic" aria-hidden="true"><i /><i /><i /></span>
         <span className="flex-1 text-center text-[13px] text-muted-foreground">Context Layer</span>
         <span className="hidden font-mono text-xs text-subtle sm:inline">sources → confuse → agents</span>
@@ -134,6 +158,7 @@ export function ContextFlow() {
       <div className="p-5 sm:p-8 md:p-10">
       <div ref={box} className="relative grid grid-cols-1 items-center gap-12 md:grid-cols-[1fr_auto_1fr] md:gap-8">
         <svg
+          data-zoom-fade
           className="pointer-events-none absolute inset-0 h-full w-full"
           width={size.w}
           height={size.h}
@@ -153,14 +178,17 @@ export function ContextFlow() {
                 style={{ ['--d' as string]: `${i * 0.05}s` }}
               />
               {lineLit(i) && (
-                <path key={focusKey} d={l.d} pathLength={100} fill="none" strokeWidth={1.5} className="cf-trace" style={{ ['--d' as string]: `${i >= nSrc ? 0.25 : 0}s` }} />
+                <g key={focusKey}>
+                  <path d={l.d} pathLength={100} fill="none" strokeWidth={1.25} className="cf-trace cf-trace-ink" style={{ ['--d' as string]: `${i >= nSrc ? 0.25 : 0}s` }} />
+                  <path d={l.d} pathLength={100} fill="none" strokeWidth={2} strokeLinecap="round" className="cf-pulse" style={{ ['--d' as string]: `${i >= nSrc ? 0.45 : 0.1}s` }} />
+                </g>
               )}
             </g>
           ))}
         </svg>
 
         {/* what ConFuse unifies, by category */}
-        <div className="relative grid grid-cols-2 gap-2 md:grid-cols-1 md:gap-3 md:justify-self-start md:w-full md:max-w-[280px]" role="group" aria-label="Sources">
+        <div data-zoom-fade className="relative grid grid-cols-2 gap-2 md:grid-cols-1 md:gap-3 md:justify-self-start md:w-full md:max-w-[280px]" role="group" aria-label="Sources">
           {SOURCE_CATEGORIES.map((c, i) => (
             <button
               type="button"
@@ -199,16 +227,17 @@ export function ContextFlow() {
         <div ref={coreWrap} className="relative flex flex-col items-center gap-3 justify-self-center">
           <div
             ref={core}
+            data-zoom-target
             className="cf-core flex h-28 w-28 items-center justify-center rounded-[24px] border border-border bg-card shadow-card md:h-32 md:w-32"
             data-on={focus !== null}
           >
             <LogoMark className="h-14 w-auto text-foreground md:h-16" />
           </div>
-          <span className="relative rounded bg-[hsl(var(--window))] px-2 text-sm font-medium tracking-[-0.01em]">ConFuse</span>
+          <span data-zoom-fade className="relative rounded bg-[hsl(var(--window))] px-2 text-sm font-medium tracking-[-0.01em]">ConFuse</span>
         </div>
 
         {/* agents */}
-        <div className="relative grid grid-cols-3 gap-2 md:grid-cols-1 md:gap-6 md:justify-self-end md:w-full md:max-w-[240px]" role="group" aria-label="Coding agents">
+        <div data-zoom-fade className="relative grid grid-cols-3 gap-2 md:grid-cols-1 md:gap-6 md:justify-self-end md:w-full md:max-w-[240px]" role="group" aria-label="Coding agents">
           {AGENTS.map((label, i) => (
             <button
               type="button"
