@@ -22,15 +22,23 @@ const OUT_START = 0.75
 type Line = { d: string; rev: string; delay: number; a: [number, number]; b: [number, number] }
 
 /** The question's trip (agent -> brain -> every source), ms. */
-const REQ_MS = 2000
+const REQ_MS = 700
 /** One answer ball's whole trip (source -> brain -> agent), ms. */
-const TRIP_MS = 3200
+const TRIP_MS = 1100
 /** Share of the trip spent on the source tentacle: that line stays lit this long. */
 const SRC_SHARE = 0.38
 /** On send, sources fire one after another, this far apart (ms). */
-const SEND_STAGGER = 420
+const SEND_STAGGER = 120
 /** How long a source card shows the item it picked before its ball leaves (ms). */
-const PICK_MS = 550
+const PICK_MS = 200
+/** The reply streams the way Claude's does: a word or two per tick, once the tool call is back. */
+const STREAM_TICK = 38
+const tokens = (t: string) => t.match(/\S+\s*/g) ?? []
+const LINE_TOKENS = ANSWER.map((l) => tokens(l.text))
+const END_TOKENS = tokens(CONCLUSION)
+/** token offset where each answer line starts, then where the conclusion starts, then the total */
+const OFFSETS = [...LINE_TOKENS, END_TOKENS].reduce<number[]>((acc, t) => [...acc, acc[acc.length - 1] + t.length], [0])
+const TOTAL_TOKENS = OFFSETS[OFFSETS.length - 1]
 
 /**
  * Product scene, played by the visitor and read from their side: agents on
@@ -63,6 +71,8 @@ export function ContextFlow() {
   const [phase, setPhase] = useState<'idle' | 'sent' | 'called' | 'answered'>('idle')
   /** how many sources have answered: each one adds its cited line to the reply */
   const [got, setGot] = useState(0)
+  /** how many reply tokens have streamed in */
+  const [typed, setTyped] = useState(0)
   /** sources whose cited item has been picked out (the card lights, then its ball leaves) */
   const [picked, setPicked] = useState<boolean[]>(() => SOURCE_CATEGORIES.map(() => false))
   const timers = useRef<number[]>([])
@@ -76,6 +86,7 @@ export function ContextFlow() {
     setActive(SOURCE_CATEGORIES.map(() => false))
     setPhase('idle')
     setGot(0)
+    setTyped(0)
     setPicked(SOURCE_CATEGORIES.map(() => false))
   }, [focus, selected.length])
   useEffect(() => clear, [])
@@ -97,10 +108,11 @@ export function ContextFlow() {
     clear()
     setPulses([])
     setGot(0)
+    setTyped(0)
     setPicked(SOURCE_CATEGORIES.map(() => false))
     setPhase('sent')
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      at(300, () => { setGot(SOURCE_CATEGORIES.length); setPhase('answered') })
+      at(300, () => { setGot(SOURCE_CATEGORIES.length); setTyped(TOTAL_TOKENS); setPhase('answered') })
       return
     }
     const a = focus
@@ -118,7 +130,16 @@ export function ContextFlow() {
       at(back + TRIP_MS, () => setGot(si + 1))
     })
     at(REQ_MS * 0.45, () => setPhase('called'))
-    at(REQ_MS + PICK_MS + SEND_STAGGER * (SOURCE_CATEGORIES.length - 1) + TRIP_MS + 400, () => setPhase('answered'))
+    // every source is back: the reply streams in, one or two words per tick
+    const back = REQ_MS + PICK_MS + SEND_STAGGER * (SOURCE_CATEGORIES.length - 1) + TRIP_MS + 150
+    let n = 0, t = back
+    while (n < TOTAL_TOKENS) {
+      n = Math.min(TOTAL_TOKENS, n + 1 + (n % 3 === 1 ? 1 : 0))
+      const k = n
+      at(t, () => setTyped(k))
+      t += STREAM_TICK + (k % 4 === 0 ? 22 : 0)
+    }
+    at(t, () => setPhase('answered'))
   }
 
   useIso(() => {
@@ -281,19 +302,23 @@ export function ContextFlow() {
                 <div className="flex gap-2.5">
                   <AgentLogo name={AGENTS[focus]} className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
                   <div className="min-w-0 flex-1 space-y-1.5">
-                    {got === 0 && <p className="text-subtle">Reading your sources through ConFuse…</p>}
-                    {ANSWER.slice(0, got).map((l, i) => {
+                    {typed === 0 && <p className="text-subtle">Reading your sources through ConFuse…</p>}
+                    {ANSWER.map((l, i) => {
+                      const shown = typed - OFFSETS[i]
+                      if (shown <= 0) return null
                       const C = SOURCE_CATEGORIES[i].icon
                       return (
-                        <p key={i} className="stage-in">
-                          {l.text}{' '}
-                          <span className="inline-flex translate-y-[-1px] items-center gap-1 whitespace-nowrap rounded-md border border-border px-1.5 align-middle font-mono text-[10px] text-muted-foreground">
-                            <C className="h-2.5 w-2.5" aria-hidden="true" />{l.cite}
-                          </span>
+                        <p key={i}>
+                          {LINE_TOKENS[i].slice(0, shown).join('')}
+                          {shown >= LINE_TOKENS[i].length && (
+                            <span className="stage-in ml-1 inline-flex translate-y-[-1px] items-center gap-1 whitespace-nowrap rounded-md border border-border px-1.5 align-middle font-mono text-[10px] text-muted-foreground">
+                              <C className="h-2.5 w-2.5" aria-hidden="true" />{l.cite}
+                            </span>
+                          )}
                         </p>
                       )
                     })}
-                    {phase === 'answered' && <p className="stage-in pt-0.5 font-medium">{CONCLUSION}</p>}
+                    {typed > OFFSETS[ANSWER.length] && <p className="pt-0.5 font-medium">{END_TOKENS.slice(0, typed - OFFSETS[ANSWER.length]).join('')}</p>}
                   </div>
                 </div>
               </>
