@@ -18,9 +18,12 @@ const TAPER: [number, number][] = [[0.45, 1.8], [0.22, 2.5], [0.09, 3.3]]
 const IN_STEP = 0.12
 const OUT_START = 0.75
 
-type Line = { d: string; delay: number; a: [number, number]; b: [number, number] }
+/** rev: the same curve drawn the other way, for balls going back. */
+type Line = { d: string; rev: string; delay: number; a: [number, number]; b: [number, number] }
 
-/** One ball's whole trip (source -> brain -> agent), ms. */
+/** The question's trip (agent -> brain -> every source), ms. */
+const REQ_MS = 2000
+/** One answer ball's whole trip (source -> brain -> agent), ms. */
 const TRIP_MS = 3200
 /** Share of the trip spent on the source tentacle: that line stays lit this long. */
 const SRC_SHARE = 0.38
@@ -28,11 +31,13 @@ const SRC_SHARE = 0.38
 const SEND_STAGGER = 320
 
 /**
- * Product scene, played by the visitor. Agents on the right start
- * "Disconnected"; adding one (or several) opens a mini chat for the last one
- * added, with the walkthrough's question ready. Pressing Send fires the flow:
- * each source sends once, a ball rides its tentacle, runs through the brain's
- * strokes and comes out to that agent, which then shows ConFuse's
+ * Product scene, played by the visitor and read from their side: agents on
+ * the left (what the user talks to), ConFuse in the middle, sources on the
+ * right. Cursor starts connected with its mini chat open and the
+ * walkthrough's question ready; others can be added. Pressing Send fires the
+ * flow: the question leaves the agent, runs through the brain's strokes and
+ * out to every source; then each source answers in turn and its context
+ * travels back through the brain to the agent, which shows ConFuse's
  * get_context call and the answer with its source. Nothing moves until then.
  * A source line is ink only while it sends, then eases back to the resting grey.
  * State changes use ratel's measured timing (stroke .3s, cubic-bezier(.4,0,.2,1)).
@@ -51,7 +56,7 @@ export function ContextFlow() {
   const [size, setSize] = useState({ w: 0, h: 0 })
   const { selected, toggle, focus, setFocus } = useAgent()
   const [active, setActive] = useState<boolean[]>(() => SOURCE_CATEGORIES.map(() => false))
-  const [pulses, setPulses] = useState<{ id: number; src: number; to: number }[]>([])
+  const [pulses, setPulses] = useState<{ id: string; d: string; dur: number }[]>([])
   // the mini chat: idle (prompt ready) -> sent (balls flying, get_context) -> answered
   const [phase, setPhase] = useState<'idle' | 'sent' | 'called' | 'answered'>('idle')
   const timers = useRef<number[]>([])
@@ -67,24 +72,37 @@ export function ContextFlow() {
   }, [focus, selected.length])
   useEffect(() => clear, [])
 
-  /** Send: every source answers once, staggered, through the brain to the agent in focus. */
+  const tripsRef = useRef(trips)
+  tripsRef.current = trips
+  const ball = (id: string, key: string, dur: number, delay: number) =>
+    at(delay, () => {
+      setPulses((p) => [...p, { id, d: tripsRef.current[key], dur }])
+      at(dur + 50, () => setPulses((p) => p.filter((x) => x.id !== id)))
+    })
+
+  /**
+   * Send: the question leaves the agent in focus, runs through the brain and
+   * out to every source; then each source answers, one after another, and its
+   * context travels back through the brain to the agent.
+   */
   const send = () => {
     clear()
+    setPulses([])
     setPhase('sent')
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       at(300, () => setPhase('answered'))
       return
     }
+    const a = focus
     SOURCE_CATEGORIES.forEach((_, si) => {
-      at(SEND_STAGGER * si, () => {
-        setPulses((p) => [...p, { id: si, src: si, to: focus }])
-        setActive((a) => a.map((v, j) => (j === si ? true : v)))
-        at(TRIP_MS * SRC_SHARE, () => setActive((a) => a.map((v, j) => (j === si ? false : v))))
-        at(TRIP_MS + 50, () => setPulses((p) => p.filter((x) => x.id !== si)))
-      })
+      ball(`q${si}`, `req-${a}-${si}`, REQ_MS, 0)
+      const back = REQ_MS + SEND_STAGGER * si
+      at(back, () => setActive((v) => v.map((x, j) => (j === si ? true : x))))
+      at(back + TRIP_MS * SRC_SHARE, () => setActive((v) => v.map((x, j) => (j === si ? false : x))))
+      ball(`r${si}`, `res-${si}-${a}`, TRIP_MS, back)
     })
-    at(TRIP_MS * 0.5, () => setPhase('called'))
-    at(SEND_STAGGER * (SOURCE_CATEGORIES.length - 1) + TRIP_MS, () => setPhase('answered'))
+    at(REQ_MS * 0.45, () => setPhase('called'))
+    at(REQ_MS + SEND_STAGGER * (SOURCE_CATEGORIES.length - 1) + TRIP_MS, () => setPhase('answered'))
   }
 
   useIso(() => {
@@ -109,41 +127,56 @@ export function ContextFlow() {
       const outA = BRAIN_ANCHORS.R.map(toBox)
       // Bezier curves converging on ConFuse, as in ratel.sh's "From real runs
       // to better agents" diagram (measured): quiet base, one active route.
-      const curve = (x1: number, y1: number, x2: number, y2: number) =>
-        vertical
-          ? `M${x1},${y1} C${x1},${(y1 + y2) / 2} ${x2},${(y1 + y2) / 2} ${x2},${y2}`
-          : `M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`
-      const line = (x1: number, y1: number, x2: number, y2: number, delay: number): Line =>
-        ({ d: curve(x1, y1, x2, y2), delay, a: [x1, y1], b: [x2, y2] })
+      const line = (x1: number, y1: number, x2: number, y2: number, delay: number): Line => {
+        const [c1, c2] = vertical
+          ? [[x1, (y1 + y2) / 2], [x2, (y1 + y2) / 2]]
+          : [[(x1 + x2) / 2, y1], [(x1 + x2) / 2, y2]]
+        return {
+          d: `M${x1},${y1} C${c1} ${c2} ${x2},${y2}`,
+          rev: `M${x2},${y2} C${c2} ${c1} ${x1},${y1}`,
+          delay, a: [x1, y1], b: [x2, y2],
+        }
+      }
       const next: Line[] = []
       const srcEls = srcRefs.current.filter(Boolean) as HTMLDivElement[]
       const agentEls = agentRefs.current.filter(Boolean) as HTMLDivElement[]
+      // Agents sit on the left (the side the user talks to), sources on the right.
+      // Source lines run card -> brain's right edge; agent lines run brain's
+      // left edge -> card, ending in an arrow into the agent.
+      const srcAnchor = (i: number) => outA[Math.min(i, outA.length - 1)]
+      const agentAnchor = (i: number) => inA[Math.min(i, inA.length - 1)]
       srcEls.forEach((el, i) => {
         const r = el.getBoundingClientRect()
         next.push(line(
-          vertical ? r.left - br.left + r.width / 2 : r.right - br.left,
-          vertical ? r.bottom - br.top : r.top - br.top + r.height / 2,
-          ...inA[Math.min(i, inA.length - 1)],
-          i * IN_STEP,
+          vertical ? r.left - br.left + r.width / 2 : r.left - br.left,
+          vertical ? r.top - br.top : r.top - br.top + r.height / 2,
+          ...srcAnchor(i),
+          OUT_START + i * IN_STEP,
         ))
       })
       agentEls.forEach((el, i) => {
         const r = el.getBoundingClientRect()
         next.push(line(
-          ...outA[Math.min(i, outA.length - 1)],
-          vertical ? r.left - br.left + r.width / 2 : r.left - br.left,
-          vertical ? r.top - br.top : r.top - br.top + r.height / 2,
-          OUT_START + i * IN_STEP,
+          ...agentAnchor(i),
+          vertical ? r.left - br.left + r.width / 2 : r.right - br.left,
+          vertical ? r.bottom - br.top : r.top - br.top + r.height / 2,
+          i * IN_STEP,
         ))
       })
-      // full journeys: source tentacle -> through the brain -> agent tentacle
+      // Whole journeys through the brain's strokes. BRAIN_ROUTES run from a
+      // left anchor (agent side) to a right anchor (source side).
+      //   req-a-s: the question, agent -> brain -> source
+      //   res-s-a: the context, source -> brain -> agent
       const nS = srcEls.length
       const trips: Record<string, string> = {}
+      const pts = (ps: readonly (readonly [number, number])[]) =>
+        ps.map(toBox).map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
       for (let si = 0; si < nS; si++) {
         for (let ai = 0; ai < agentEls.length; ai++) {
-          const route = BRAIN_ROUTES[`${Math.min(si, inA.length - 1)}-${Math.min(ai, outA.length - 1)}`] ?? []
-          const mid = route.map(toBox).map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
-          trips[`${si}-${ai}`] = `${next[si].d} ${mid} ${next[nS + ai].d.replace(/^M/, 'L')}`
+          const route = BRAIN_ROUTES[`${Math.min(ai, inA.length - 1)}-${Math.min(si, outA.length - 1)}`] ?? []
+          const ag = next[nS + ai], src = next[si]
+          trips[`req-${ai}-${si}`] = `${ag.rev} ${pts(route)} ${src.rev.replace(/^M/, 'L')}`
+          trips[`res-${si}-${ai}`] = `${src.d} ${pts([...route].reverse())} ${ag.d.replace(/^M/, 'L')}`
         }
       }
       setSize({ w: br.width, h: br.height })
@@ -215,35 +248,35 @@ export function ContextFlow() {
           ))}
         </svg>
 
-        {/* what ConFuse unifies, by category */}
-        <div data-zoom-fade className="relative grid grid-cols-2 gap-2 md:grid-cols-1 md:gap-3 md:justify-self-start md:w-full md:max-w-[280px]" role="group" aria-label="Sources">
-          {SOURCE_CATEGORIES.map((c, i) => (
-            <div
-              key={c.id}
-              ref={(el) => { srcRefs.current[i] = el }}
-              className={`reveal ${card} cursor-default px-3 py-2.5`}
-              data-visible={visible}
-              data-on={active[i]}
-              style={{ ['--d' as string]: `${i * 80}ms` }}
-            >
-              <div className="flex items-center gap-2">
-                <c.icon className="h-4 w-4 text-subtle" aria-hidden="true" />
-                <span className="text-sm font-medium text-foreground">{c.name}</span>
-              </div>
-              <ul className="mt-2 flex flex-wrap gap-1">
-                {c.items.map((it) => (
-                  <li key={it.label} className="inline-flex items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-xs text-muted-foreground">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {it.icon && <img src={it.icon} alt="" className={`h-3.5 w-3.5 object-contain ${iconTone(it.icon)} ${it.iconDark ? 'dark:hidden' : ''}`} />}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {it.iconDark && <img src={it.iconDark} alt="" className="hidden h-3.5 w-3.5 object-contain dark:block" />}
-                    {it.glyph && <it.glyph className="h-3 w-3 shrink-0 text-foreground/60" />}
-                    {it.label}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        {/* agents: the visitor adds the ones they use */}
+        <div data-zoom-fade className="relative grid grid-cols-3 gap-2 md:grid-cols-1 md:gap-6 md:justify-self-start md:w-full md:max-w-[240px]" role="group" aria-label="Add the agents you use">
+          <p className="col-span-3 text-xs text-subtle md:absolute md:-top-7 md:left-0 md:col-span-1">Add the agents you use</p>
+          {AGENTS.map((label, i) => {
+            const on = selected.includes(i)
+            return (
+              <button
+                type="button"
+                key={label}
+                ref={(el) => { agentRefs.current[i] = el as unknown as HTMLDivElement }}
+                onClick={() => toggle(i)}
+                aria-pressed={on}
+                className={`reveal ${card} cf-agent px-3 py-3`}
+                data-visible={visible}
+                data-dim={!on}
+                data-on={on}
+                style={{ ['--d' as string]: `${400 + i * 100}ms` }}
+              >
+                <span className="flex items-center gap-2">
+                  <AgentLogo name={label} className="cf-agent-logo h-4 w-4 shrink-0 text-foreground" />
+                  <span className="block min-w-0 flex-1 text-[13px] font-medium leading-tight sm:truncate sm:text-sm">{label}</span>
+                  <span className="cf-agent-mark hidden h-5 w-5 shrink-0 items-center justify-center rounded-full border sm:flex" aria-hidden="true">
+                    {on ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
+                  </span>
+                </span>
+                <span className="mt-0.5 hidden text-xs text-subtle sm:block">{on ? 'Connected over MCP' : 'Disconnected'}</span>
+              </button>
+            )
+          })}
         </div>
 
         {/* ConFuse */}
@@ -278,38 +311,38 @@ export function ContextFlow() {
           </div>
         </div>
 
-        {/* agents: the visitor adds the ones they use */}
-        <div data-zoom-fade className="relative grid grid-cols-3 gap-2 md:grid-cols-1 md:gap-6 md:justify-self-end md:w-full md:max-w-[240px]" role="group" aria-label="Add the agents you use">
-          <p className="col-span-3 text-xs text-subtle md:absolute md:-top-7 md:left-0 md:col-span-1">Add the agents you use</p>
-          {AGENTS.map((label, i) => {
-            const on = selected.includes(i)
-            return (
-              <button
-                type="button"
-                key={label}
-                ref={(el) => { agentRefs.current[i] = el as unknown as HTMLDivElement }}
-                onClick={() => toggle(i)}
-                aria-pressed={on}
-                className={`reveal ${card} cf-agent px-3 py-3`}
-                data-visible={visible}
-                data-dim={!on}
-                data-on={on}
-                style={{ ['--d' as string]: `${400 + i * 100}ms` }}
-              >
-                <span className="flex items-center gap-2">
-                  <AgentLogo name={label} className="cf-agent-logo h-4 w-4 shrink-0 text-foreground" />
-                  <span className="block min-w-0 flex-1 text-[13px] font-medium leading-tight sm:truncate sm:text-sm">{label}</span>
-                  <span className="cf-agent-mark hidden h-5 w-5 shrink-0 items-center justify-center rounded-full border sm:flex" aria-hidden="true">
-                    {on ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
-                  </span>
-                </span>
-                <span className="mt-0.5 hidden text-xs text-subtle sm:block">{on ? 'Connected over MCP' : 'Disconnected'}</span>
-              </button>
-            )
-          })}
+        {/* what ConFuse unifies, by category */}
+        <div data-zoom-fade className="relative grid grid-cols-2 gap-2 md:grid-cols-1 md:gap-3 md:justify-self-end md:w-full md:max-w-[280px]" role="group" aria-label="Sources">
+          {SOURCE_CATEGORIES.map((c, i) => (
+            <div
+              key={c.id}
+              ref={(el) => { srcRefs.current[i] = el }}
+              className={`reveal ${card} cursor-default px-3 py-2.5`}
+              data-visible={visible}
+              data-on={active[i]}
+              style={{ ['--d' as string]: `${i * 80}ms` }}
+            >
+              <div className="flex items-center gap-2">
+                <c.icon className="h-4 w-4 text-subtle" aria-hidden="true" />
+                <span className="text-sm font-medium text-foreground">{c.name}</span>
+              </div>
+              <ul className="mt-2 flex flex-wrap gap-1">
+                {c.items.map((it) => (
+                  <li key={it.label} className="inline-flex items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-xs text-muted-foreground">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {it.icon && <img src={it.icon} alt="" className={`h-3.5 w-3.5 object-contain ${iconTone(it.icon)} ${it.iconDark ? 'dark:hidden' : ''}`} />}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {it.iconDark && <img src={it.iconDark} alt="" className="hidden h-3.5 w-3.5 object-contain dark:block" />}
+                    {it.glyph && <it.glyph className="h-3 w-3 shrink-0 text-foreground/60" />}
+                    {it.label}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
 
-        {/* balls ride whole trips, above the brain: source -> through the mark -> agent */}
+        {/* balls ride whole trips above the brain: agent -> sources (question), sources -> agent (context) */}
         <svg
           data-zoom-fade
           className="pointer-events-none absolute inset-0 z-10 h-full w-full overflow-visible"
@@ -321,20 +354,20 @@ export function ContextFlow() {
           {pulses.map((p) => (
             <path
               key={p.id}
-              d={trips[`${p.src}-${p.to}`]}
+              d={p.d}
               pathLength={1}
               fill="none"
               strokeWidth={6}
               strokeLinecap="round"
               className="cf-trip"
-              style={{ ['--dur' as string]: `${TRIP_MS}ms` }}
+              style={{ ['--dur' as string]: `${p.dur}ms` }}
             />
           ))}
         </svg>
       </div>
 
       {/* mini chat in the agent in focus: space kept from the start so nothing jumps when it opens */}
-      <div data-zoom-fade className="mt-8 flex justify-end">
+      <div data-zoom-fade className="mt-8 flex justify-start">
         <div
           className="cf-chat w-full rounded-[12px] border border-border bg-card shadow-card md:max-w-[440px]"
           data-on={selected.length > 0}
