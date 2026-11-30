@@ -14,7 +14,7 @@ import { ANSWER } from './agent-context'
  *   embeddings        chunks regroup by meaning, groups pulse together
  *   hybrid-retrieval  a query lands, a similarity ring spreads, then a walk along the edges; the fused result goes back
  *   cross-source-links chunks take their source's colour and links arc between different sources
- *   context-capsules  the relevant chunks gather and get wrapped into one pack that is sent out
+ *   context-capsules  the relevant chunks light up and get wrapped into one calm pack
  *   temporal-links    time sweeps across; changed chunks light up and link back, outdated ones go grey and dashed
  * Drawn on a canvas in the logo's own coordinates; the positions come from a
  * fixed seed so every visit sees the same brain. Idle (no hover): nothing runs.
@@ -230,10 +230,6 @@ export function BrainField({ mode, anchor }: { mode: string | null; anchor: P | 
       if (m === 'context-capsules') {
         capSet.forEach((n, i) => { if (t > 500 + i * 45) n.hot = Math.max(n.hot, 0.9) })
         pack = ease(clamp((t - 1200) / 700))
-        if (t > 2100 && acc > 1100) {
-          acc = 0
-          sparks.push({ a: capCentre, b: A, t: 0, dur: 820, bow: 30, big: true })
-        }
       }
       if (m === 'temporal-links') {
         nodes.forEach((n) => {
