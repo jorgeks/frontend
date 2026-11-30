@@ -227,8 +227,8 @@ export function ContextFlow() {
         {/* The chat in the agent in focus: the user's side, and the proof the agent used ConFuse.
             Beside the diagram on wide screens (fixed height, so nothing jumps), under it otherwise. */}
         {selected.length > 0 && (
-        <div data-zoom-fade className="stage-in order-2 flex flex-col overflow-hidden rounded-[12px] border border-border bg-card shadow-card xl:order-1 xl:h-[480px]">
-          <div className="flex items-center gap-1 border-b border-border px-2.5 py-2 text-[12px] text-muted-foreground">
+        <div data-zoom-fade data-app={AGENTS[focus].split(' ')[0].toLowerCase()} className="cf-chat stage-in order-2 flex flex-col overflow-hidden rounded-[12px] border border-border bg-card shadow-card xl:order-1 xl:h-[480px]">
+          <div className="cf-chat-head flex items-center gap-1 border-b border-border px-2.5 py-2 text-[12px] text-muted-foreground">
             {selected.map((i) => (
               <button
                 key={i}
@@ -257,33 +257,25 @@ export function ContextFlow() {
               </div>
             ) : (
               <>
-                <div className="stage-in ml-auto w-fit max-w-[92%] rounded-[10px] bg-foreground/[0.06] px-3 py-2">{QUESTION}</div>
-                {/* the tool call: one cell per source (icon only), ticked as each answers */}
-                <div className="stage-in overflow-hidden rounded-[12px] border border-border">
-                  <div className="flex items-center gap-2 px-3 pb-2 pt-2.5 font-mono text-[11px]">
-                    <LogoMark className={`h-[13px] w-auto text-foreground transition-opacity ${phase === 'answered' ? '' : 'animate-pulse opacity-60'}`} />
-                    <span className="text-foreground">ConFuse · get_context</span>
-                    <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-foreground/[0.06] px-2 py-0.5 text-subtle">
-                      {phase === 'answered' && <Check className="h-2.5 w-2.5" aria-hidden="true" />}
-                      {got}/{ANSWER.length} sources
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-4 divide-x divide-border border-t border-border">
+                <div className="cf-bubble stage-in ml-auto w-fit max-w-[92%] rounded-[10px] px-3 py-2">{QUESTION}</div>
+                {/* the tool call in one line: a small icon per source, ticked as each answers */}
+                <div className="stage-in flex items-center gap-2 rounded-[12px] border border-border px-3 py-2 font-mono text-[11px]">
+                  <LogoMark className={`h-[13px] w-auto text-foreground ${phase === 'answered' ? '' : 'animate-pulse opacity-60'}`} />
+                  <span className="text-foreground">ConFuse · get_context</span>
+                  <span className="ml-auto flex items-center gap-2.5">
                     {SOURCE_CATEGORIES.map((c, i) => (
-                      <span key={c.id} title={c.name} className="flex items-center justify-center py-2.5">
-                        <span className={`relative inline-flex transition-colors duration-300 ${i < got ? 'text-foreground' : 'text-subtle/60'}`}>
-                          <c.icon className="h-4 w-4" aria-hidden="true" />
-                          <span
-                            className={`absolute -bottom-1 -right-[7px] inline-flex h-[11px] w-[11px] items-center justify-center rounded-full bg-foreground text-background ring-2 ring-background transition-[opacity,transform] duration-300 ${i < got ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`}
-                            aria-hidden="true"
-                          >
-                            <Check className="h-[7px] w-[7px]" strokeWidth={3.5} />
-                          </span>
+                      <span key={c.id} title={c.name} className={`relative inline-flex transition-colors duration-300 ${i < got ? 'text-foreground' : 'text-subtle/50'}`}>
+                        <c.icon className="h-3 w-3" aria-hidden="true" />
+                        <span
+                          className={`absolute -bottom-[3px] -right-[5px] inline-flex h-[8px] w-[8px] items-center justify-center rounded-full bg-foreground text-background ring-[1.5px] ring-card transition-[opacity,transform] duration-300 ${i < got ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`}
+                          aria-hidden="true"
+                        >
+                          <Check className="h-[6px] w-[6px]" strokeWidth={4} />
                         </span>
-                        <span className="sr-only">{c.name}{i < got ? ' (answered)' : ''}</span>
                       </span>
                     ))}
-                  </div>
+                    <span className="sr-only">{got} of {ANSWER.length} sources answered</span>
+                  </span>
                 </div>
                 {/* the reply, built as each source answers, every line cited */}
                 <div className="flex gap-2.5">
@@ -309,7 +301,7 @@ export function ContextFlow() {
           </div>
 
           <div className="px-3.5 pb-3.5">
-            <div className="flex items-center gap-2 rounded-[10px] border border-border py-1 pl-3 pr-1 text-[12.5px]">
+            <div className="cf-input flex items-center gap-2 rounded-[10px] border border-border py-1 pl-3 pr-1 text-[12.5px]">
               <span className={`min-w-0 flex-1 truncate ${phase === 'idle' ? 'text-foreground' : 'text-subtle'}`}>
                 {phase === 'idle' ? QUESTION : `Ask ${AGENTS[focus]}…`}
               </span>
@@ -322,7 +314,7 @@ export function ContextFlow() {
                   type="button"
                   onClick={send}
                   disabled={phase !== 'idle' || !selected.length}
-                  className="cf-send inline-flex h-7 items-center gap-1.5 rounded-full bg-foreground px-3 text-[12px] font-medium text-background transition-opacity disabled:opacity-30"
+                  className="cf-send inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium transition-opacity disabled:opacity-30"
                 >
                   Send <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>

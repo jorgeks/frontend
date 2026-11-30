@@ -738,6 +738,21 @@
 @media (prefers-reduced-motion: reduce) { .cf-trip { display: none; } }
 .cf-card[data-on="true"] { border-color: hsl(var(--foreground) / .35); }
 
+
+/* Live demo chat: each agent's panel wears that app's own default chat colours.
+   Cursor: cursor.com's desktop mock. Claude: Claude Desktop's colour variables.
+   Windsurf (now Devin Desktop): devin.ai/desktop, light only; dark stays neutral. */
+:root:not(.dark) .cf-chat[data-app="cursor"] { --background: 60 15.8% 96.3%; --card: 60 15.8% 96.3%; --foreground: 53 11.8% 13.3%; --muted-foreground: 50 2.5% 46.7%; --subtle: 50 2.5% 46.7%; --border: 60 4.9% 88.0%; --chat-head: #f2f1ed; --chat-bubble: #ebeae5; --chat-input: #f7f7f4; --chat-send: #e1e0db; --chat-send-fg: #4b4a44; }
+.dark .cf-chat[data-app="cursor"] { --background: 47 29.0% 6.1%; --card: 47 29.0% 6.1%; --foreground: 0 2.7% 92.7%; --muted-foreground: 45 1.9% 58.0%; --subtle: 45 1.9% 58.0%; --border: 45 10.5% 14.9%; --chat-head: #1b1913; --chat-bubble: #201e18; --chat-input: #1b1913; --chat-send: #2b2923; --chat-send-fg: #c6c5c4; }
+:root:not(.dark) .cf-chat[data-app="claude"] { --background: 48 33.3% 97.1%; --card: 48 33.3% 97.1%; --foreground: 60 2.6% 7.6%; --muted-foreground: 51 3.1% 43.7%; --subtle: 51 3.1% 43.7%; --border: 45 5.0% 84.3%; --chat-head: #f5f4ed; --chat-bubble: #f0eee6; --chat-input: #ffffff; --chat-send: #d97757; --chat-send-fg: #ffffff; }
+.dark .cf-chat[data-app="claude"] { --background: 60 2.7% 14.5%; --card: 60 2.7% 14.5%; --foreground: 48 33.3% 97.1%; --muted-foreground: 48 4.8% 59.2%; --subtle: 48 4.8% 59.2%; --border: 45 3.1% 25.1%; --chat-head: #1f1e1d; --chat-bubble: #141413; --chat-input: #30302e; --chat-send: #d97757; --chat-send-fg: #ffffff; }
+:root:not(.dark) .cf-chat[data-app="windsurf"] { --background: 0 0.0% 98.8%; --card: 0 0.0% 98.8%; --foreground: 0 0.0% 9.8%; --muted-foreground: 0 0.0% 49.0%; --subtle: 0 0.0% 49.0%; --border: 0 0.0% 91.0%; --chat-head: #f8f8f8; --chat-bubble: #efefef; --chat-input: #ffffff; --chat-send: #191919; --chat-send-fg: #fcfcfc; }
+.cf-chat { color: hsl(var(--foreground)); transition: background-color .3s cubic-bezier(.4, 0, .2, 1); }
+.cf-chat .cf-chat-head { background: var(--chat-head, transparent); }
+.cf-chat .cf-bubble { background: var(--chat-bubble, hsl(var(--foreground) / .06)); }
+.cf-chat .cf-input { background: var(--chat-input, transparent); }
+.cf-chat .cf-send { background: var(--chat-send, hsl(var(--foreground))); color: var(--chat-send-fg, hsl(var(--background))); }
+
 /* Agents to add: dashed slot until added, then a solid card with a check */
 .cf-agent[data-on="false"] { border-style: dashed; border-color: hsl(var(--foreground) / .2); opacity: .7; }
 .cf-agent[data-on="false"]:hover { opacity: 1; border-color: hsl(var(--foreground) / .35); }
