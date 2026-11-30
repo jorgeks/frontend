@@ -60,7 +60,7 @@ export function HeroSection() {
             className="rise mt-7 font-display max-sm:pr-8 text-[2.4rem] font-normal leading-[1.04] tracking-[-0.03em] text-foreground sm:text-[3.4rem] lg:text-[4.5rem] xl:text-[5.6rem] xl:tracking-[-0.035em]"
             style={{ ['--d' as string]: '80ms' }}
           >
-            ConFuse: Context Layer{' '}<br className="hidden sm:inline" />for{' '}
+            <span className="font-bold tracking-[-0.03em]">ConFuse:</span> Context Layer{' '}<br className="hidden sm:inline" />for{' '}
             <span className="hero-accent relative inline-block whitespace-nowrap pr-[0.05em] font-serif italic tracking-[-0.01em]">
               coding agents
               {/* an ink thread underlines the words and runs into the brain, drawn once on load */}
