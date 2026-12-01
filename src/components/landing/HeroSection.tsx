@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ChevronRight, Play } from "lucide-react";
 import { useAuth } from '@/contexts/auth';
@@ -28,16 +29,6 @@ export function HeroSection() {
     window.location.href = isAuthenticated ? '/dashboard' : '/auth/login';
   };
 
-  // The badge leads to the live demo window, centred below the navbar and fully in view.
-  const toDemo = (e: React.MouseEvent) => {
-    const el = document.getElementById('live-demo')
-    if (!el) return
-    e.preventDefault()
-    const r = el.getBoundingClientRect()
-    const top = Math.max(64, (window.innerHeight - r.height) / 2)
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    window.scrollTo({ top: Math.max(0, Math.floor(window.scrollY + r.top - top)), behavior: reduce ? 'auto' : 'smooth' })
-  }
 
   return (
     <section className="relative overflow-x-clip border-b border-border">
@@ -48,16 +39,18 @@ export function HeroSection() {
 
       <div className="container-lg relative pt-10 md:pt-20 lg:pt-24">
         <div className="relative flex flex-col items-center text-center">
-          <a
-            href="#live-demo"
-            onClick={toDemo}
-            className="rise group inline-flex max-w-full items-center gap-3 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
+          <Link
+            href="/pricing"
+            className="rise group inline-flex max-w-full items-center gap-3 rounded-full border border-border bg-card py-1 pl-3.5 pr-1 text-sm text-muted-foreground transition-colors duration-150 hover:border-foreground/20"
           >
             <span className="shrink-0 whitespace-nowrap font-mono text-[12px] text-subtle">Now live</span>
-            <span className="hidden h-3.5 w-px shrink-0 bg-border min-[420px]:block" aria-hidden="true" />
-            <span className="hidden min-w-0 truncate text-foreground min-[420px]:inline">The Context Layer for coding agents is here</span>
-            <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
-          </a>
+            <span className="hidden h-3.5 w-px shrink-0 bg-border sm:block" aria-hidden="true" />
+            <span className="hidden min-w-0 truncate text-foreground sm:inline">The Context Layer for coding agents is here</span>
+            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[hsl(var(--brand))] px-3 py-1 text-[13px] font-medium text-white">
+              Get launch offer
+              <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+            </span>
+          </Link>
 
           <h1
             className="rise mt-7 font-display max-sm:pr-8 text-[2.4rem] font-normal leading-[1.04] tracking-[-0.03em] text-foreground sm:text-[3.4rem] lg:text-[4.5rem] xl:text-[5.6rem] xl:tracking-[-0.035em]"
