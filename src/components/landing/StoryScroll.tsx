@@ -126,7 +126,7 @@ export function StoryScroll() {
               <h2 className="mt-5 text-3xl font-normal leading-[1.12] tracking-[-0.02em] md:text-[2.75rem]">Get 2 months of Pro, free.<br />This week only.</h2>
               <p className="mt-6 font-mono text-[15px] tabular-nums text-foreground/80" aria-label="Time left in the offer">{left === null ? '\u00a0' : `${format(left)} left`}</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/auth/login" className="inline-flex h-11 items-center gap-2 rounded-full bg-[hsl(322_55%_30%)] px-5 text-[15px] font-medium text-white dark:bg-[hsl(322_50%_38%)]">Get Started Free <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+                <Link href="/auth/login" className="inline-flex h-11 items-center gap-2 rounded-full bg-[hsl(322_55%_30%)] px-5 text-[15px] font-medium text-white dark:bg-[hsl(322_50%_38%)]">Get Launch Offer <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
                 <Link href="/pricing" className="inline-flex h-11 items-center rounded-full border border-border bg-card px-5 text-[15px]">View Pricing</Link>
               </div>
             </div>

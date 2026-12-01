@@ -10,7 +10,7 @@ import { ZoomInto } from "./ZoomInto";
 import { InsideConFuse } from "./InsideConFuse";
 import { INTEGRATIONS, iconTone } from "./integrations";
 import { HeroThread } from "./HeroThread";
-import { LaunchBadge } from "./LaunchBadge";
+import { LaunchBadge, useOfferLeft } from "./LaunchBadge";
 import { LogoMark } from "@/components/brand/Logo";
 
 /** Copies of the logo set per half of the marquee track (one set is ~820px), so each half is wider than the screen. */
@@ -23,6 +23,9 @@ const MARQUEE_COPIES = 3
  */
 export function HeroSection() {
   const { isAuthenticated } = useAuth();
+  // during launch week the main CTA claims the offer; afterwards it goes back to the usual line
+  const offerLeft = useOfferLeft();
+  const offerOver = offerLeft !== null && offerLeft <= 0;
   const [isDemoOpen, setIsDemoOpen] = useState(false);
 
   const handleGetStarted = () => {
@@ -73,7 +76,7 @@ export function HeroSection() {
             style={{ ['--d' as string]: '340ms' }}
           >
             <Button size="lg" variant="secondary" className="group" onClick={handleGetStarted}>
-              Get Started Free
+              {offerOver ? 'Get Started Free' : 'Get Launch Offer'}
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
             </Button>
             <Button size="lg" variant="outline" onClick={() => setIsDemoOpen(true)}>
