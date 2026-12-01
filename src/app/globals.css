@@ -4,7 +4,7 @@
 
 /* Wide viewports (big screens, or the browser zoomed out): the page column keeps growing with the
    window instead of stopping at 1280px, and .fit-k blocks (copy, nav, footer) scale with it. */
-:root { --page: max(1280px, min(100vw - 32px, 3600px)); --fit: 1; }
+:root { --page: max(1280px, min(100vw, 3600px)); --fit: 1; }
 @media (min-width: 1600px) { :root { --fit: 1.1; } }
 @media (min-width: 1900px) { :root { --fit: 1.25; } }
 @media (min-width: 2240px) { :root { --fit: 1.4; } }
@@ -321,7 +321,7 @@
     position: absolute;
     inset: 0 auto 0 50%;
     transform: translateX(-50%);
-    width: min(100% - 16px, calc(var(--page) - 32px));
+    width: min(100% - 16px, calc(var(--page) - 16px));
     border-left: 1px solid var(--rail);
     border-right: 1px solid var(--rail);
     pointer-events: none;
