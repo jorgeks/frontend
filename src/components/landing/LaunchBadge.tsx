@@ -3,10 +3,10 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
-import { LogoMark } from '@/components/brand/Logo'
 
-/** Notification look under review: 'glass' (plain macOS) or 'tint' (glass over the brand's colours). */
-export const NOTIF_STYLE: 'glass' | 'tint' = 'tint'
+/** Launch week pill under review: a, b, c or d (see each branch below); `?pill=x` previews another one. */
+export const PILL_DEFAULT: Pill = 'b'
+type Pill = 'a' | 'b' | 'c' | 'd'
 
 /**
  * Launch week offer: 2 months of Pro free, for one week.
@@ -36,6 +36,11 @@ export function useOfferLeft() {
 
 export function LaunchBadge() {
   const left = useOfferLeft()
+  const [PILL, setPill] = useState<Pill>(PILL_DEFAULT)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('pill')
+    if (q === 'a' || q === 'b' || q === 'c' || q === 'd') setPill(q)
+  }, [])
 
   const base =
     'rise group inline-flex max-w-full items-center gap-3 rounded-full border border-border bg-card text-sm text-muted-foreground transition-colors duration-150 hover:border-foreground/20'
@@ -51,27 +56,51 @@ export function LaunchBadge() {
     )
   }
 
-  // launch week: a macOS notification banner from the ConFuse app
+  const time = <span className="tabular-nums">{left === null ? ' ' : format(left)}</span>
+  const label = 'Launch week: get 2 months of Pro, free. This week only.'
+  const arrow = <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
+  const sep = <span className="hidden h-3.5 w-px shrink-0 bg-border sm:block" aria-hidden="true" />
+
+  // A: the offer carries the weight, "Launch week" is a quiet label, the time left plain text
+  if (PILL === 'a') return (
+    <Link href="/pricing" className="notif rise group inline-flex max-w-full items-center gap-3 rounded-full py-2 pl-4 pr-3.5 text-sm" aria-label={label}>
+      <span className="hidden shrink-0 text-muted-foreground sm:inline">Launch week</span>
+      {sep}
+      <span className="min-w-0 truncate text-muted-foreground">Get <b className="font-semibold text-foreground">2 months of Pro, free</b>. This week only.</span>
+      {sep}
+      <span className="shrink-0 whitespace-nowrap font-mono text-[12.5px] text-muted-foreground">{time}</span>
+      <span className="text-muted-foreground">{arrow}</span>
+    </Link>
+  )
+  // B: same, with the time left in a dark capsule that reads as the button
+  if (PILL === 'b') return (
+    <Link href="/pricing" className="notif rise group inline-flex max-w-full items-center gap-3 rounded-full py-1 pl-4 pr-1 text-sm" aria-label={label}>
+      <span className="hidden shrink-0 text-muted-foreground sm:inline">Launch week</span>
+      {sep}
+      <span className="min-w-0 truncate text-muted-foreground">Get <b className="font-semibold text-foreground">2 months of Pro, free</b>. This week only.</span>
+      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-foreground px-3 py-1 font-mono text-[12.5px] text-background">{time}{arrow}</span>
+    </Link>
+  )
+  // C: the offer in the brand's plum, everything else quiet
+  if (PILL === 'c') return (
+    <Link href="/pricing" className="notif rise group inline-flex max-w-full items-center gap-3 rounded-full py-2 pl-4 pr-3.5 text-sm" aria-label={label}>
+      <span className="hidden shrink-0 text-muted-foreground sm:inline">Launch week</span>
+      {sep}
+      <span className="min-w-0 truncate text-muted-foreground">Get <b className="font-semibold text-[hsl(322_55%_30%)] dark:text-[hsl(322_100%_81%)]">2 months of Pro, free</b>. This week only.</span>
+      {sep}
+      <span className="shrink-0 whitespace-nowrap font-mono text-[12.5px] text-muted-foreground">{time}</span>
+      <span className="text-muted-foreground">{arrow}</span>
+    </Link>
+  )
+  // D: an inverted pill (dark on the light page, light on the dark one)
   return (
-    <Link href="/pricing" className="notif rise group flex w-full max-w-[460px] items-center gap-3 rounded-[18px] p-2.5 pr-3 text-left" data-style={NOTIF_STYLE}>
-      <span className="notif-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px]" aria-hidden="true">
-        <LogoMark className="h-auto w-[26px] text-white" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-baseline justify-between gap-2 text-[11.5px] text-muted-foreground">
-          <span className="font-medium uppercase tracking-[0.04em]">ConFuse</span>
-          <span>now</span>
-        </span>
-        <span className="block text-[13.5px] font-semibold leading-snug text-foreground">Launch week</span>
-        <span className="block truncate text-[13px] leading-snug text-muted-foreground">Get 2 months of Pro, free. This week only.</span>
-      </span>
-      <span
-        className="notif-timer inline-flex shrink-0 items-center gap-1 self-center whitespace-nowrap rounded-full bg-[hsl(322_55%_30%)] px-2.5 py-1 font-mono text-[12px] font-medium tabular-nums text-white dark:bg-[hsl(322_50%_38%)]"
-        aria-label="Time left in the offer"
-      >
-        <span className="min-w-[10.5ch] text-center">{left === null ? ' ' : format(left)}</span>
-        <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
-      </span>
+    <Link href="/pricing" className="rise group inline-flex max-w-full items-center gap-3 rounded-full bg-foreground py-2 pl-4 pr-3.5 text-sm text-background/65 shadow-[0_8px_24px_-10px_rgba(0,0,0,.35)] transition-transform duration-200 hover:-translate-y-px" aria-label={label}>
+      <span className="hidden shrink-0 sm:inline">Launch week</span>
+      <span className="hidden h-3.5 w-px shrink-0 bg-background/20 sm:block" aria-hidden="true" />
+      <span className="min-w-0 truncate">Get <b className="font-semibold text-background">2 months of Pro, free</b>. This week only.</span>
+      <span className="hidden h-3.5 w-px shrink-0 bg-background/20 sm:block" aria-hidden="true" />
+      <span className="shrink-0 whitespace-nowrap font-mono text-[12.5px]">{time}</span>
+      {arrow}
     </Link>
   )
 }
