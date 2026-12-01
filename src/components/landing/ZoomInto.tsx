@@ -164,12 +164,15 @@ export function ZoomInto({ children, end }: { children: React.ReactNode; end?: R
     frame()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize)
+    // the end frame refits itself to short windows after mount (InsideConFuse data-fit), which moves the mark: re-aim
+    window.addEventListener('kl-fit', onResize)
     const ro = new ResizeObserver(onResize)
     ro.observe(st)
     ro.observe(ov)
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
+      window.removeEventListener('kl-fit', onResize)
       ro.disconnect()
       cancelAnimationFrame(raf)
       t.style.height = ''
