@@ -6,6 +6,7 @@ import { SOURCE_CATEGORIES } from './integrations'
 import { useOfferLeft } from './LaunchBadge'
 import { CHAPTERS } from './LiveDemo'
 import { OfferCard } from './OfferCard'
+import { TrustViz } from './TrustViz'
 
 /**
  * One pinned scene after the hero: the problem's knowledge sits in four
@@ -87,6 +88,9 @@ export function StoryScroll() {
   }, [p])
 
   const left = useOfferLeft()
+  // preview: ?trust=1..4, design options for the 84% / 33% trust gap
+  const [tv, setTv] = useState<string | null>(null)
+  useEffect(() => { setTv(new URLSearchParams(window.location.search).get('trust')) }, [])
   const offerOn = left === null || left > 0
   const phase = p < 0.36 ? 'problem' : offerOn && p >= 0.84 ? 'offer' : 'solution'
   const probOn = Math.floor(span(p, 0.03, 0.28) * 4.999)
@@ -101,7 +105,8 @@ export function StoryScroll() {
             <div className="story-swap" data-on={phase === 'problem'}>
               <p className="eyebrow mb-5 text-subtle">The problem</p>
               <h2 className="text-3xl font-normal leading-[1.12] tracking-[-0.02em] md:text-[2.75rem]">Your knowledge is everywhere.<br />And that means it&apos;s nowhere.</h2>
-              <ul className="mt-8 space-y-3">
+              {tv && <div className="mt-7"><TrustViz v={tv} /></div>}
+              <ul className={tv ? 'mt-7 space-y-3' : 'mt-8 space-y-3'}>
                 {PROBLEMS.map((t, i) => (
                   <li key={t} className="story-row flex items-baseline gap-4 text-lg" data-on={i < probOn}>
                     <span className="font-mono text-sm text-subtle">0{i + 1}</span>{t}
