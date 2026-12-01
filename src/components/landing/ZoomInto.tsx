@@ -9,8 +9,8 @@ import { useEffect, useRef, useState } from 'react'
  * end frame's [data-zoom-dest], as if going inside ConFuse. There the end frame (`end`) builds
  * around the mark and holds before the page moves on.
  *
- * Progress follows the scroll with a short glide (so wheel notches don't jump), so it scrubs
- * both ways. The scale ramps in on an accelerating curve, the way a camera
+ * Scrolling into the scene starts it and it plays to the built frame on its own (scrolling back
+ * up plays it back to the hero), so it never rests halfway. The scale ramps in on an accelerating curve, the way a camera
  * push reads. Off below 1024px, on short screens and under
  * prefers-reduced-motion: the stage and the end frame then render as plain blocks.
  */
@@ -65,7 +65,10 @@ export function ZoomInto({ children, end }: { children: React.ReactNode; end?: R
     let travel = 1
     let raf = 0
     let cur = -1
-    const GLIDE = 0.2
+    // The push and the build never stop halfway: once the scroll moves into the scene it plays to the built
+    // frame on its own (or back to the hero when scrolling up), at a fixed pace, whatever the scroll does next.
+    let goal = 0, lastRaw = 0, lastT = 0
+    const RATE = 0.36 // progress per second: the whole push + build takes about 1.4 s
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     // what fades while the camera pushes in: written per element, so the whole stage's styles aren't recalculated each frame
     let fades: HTMLElement[] = []
@@ -121,13 +124,19 @@ export function ZoomInto({ children, end }: { children: React.ReactNode; end?: R
     const frame = () => {
       raf = 0
       const r = t.getBoundingClientRect()
-      const target = Math.min(1, Math.max(0, (top - r.top) / travel))
-      // A mouse wheel scrolls in notches (~100px jumps): followed 1:1 the camera
-      // jumps with them and reads as lag. Glide towards the scroll instead, and
-      // keep gliding until it catches up (snaps when close or reduced motion).
-      const gap = target - cur
-      cur = cur < 0 || Math.abs(gap) < 0.0008 || reduced ? target : cur + gap * GLIDE
+      const raw = Math.min(1, Math.max(0, (top - r.top) / travel))
+      if (raw > lastRaw && raw > 0.02) goal = BUILD_END
+      else if (raw < lastRaw && raw < BUILD_END - 0.02) goal = 0
+      else if (raw <= 0) goal = 0
+      lastRaw = raw
+      // past the built frame nothing moves, so there the scene simply follows the scroll
+      const target = raw >= BUILD_END ? raw : goal
+      const now = performance.now(), dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0
+      lastT = now
+      if (cur < 0 || reduced || (cur >= BUILD_END && target >= BUILD_END)) cur = target
+      else cur = Math.abs(target - cur) <= RATE * dt ? target : cur + Math.sign(target - cur) * RATE * dt
       if (cur !== target) raf = requestAnimationFrame(frame)
+      else lastT = 0
       const p = cur
       // camera push: slow start, then settling on the mark at its end-frame size
       const z = Math.min(1, p / ZOOM_END)
