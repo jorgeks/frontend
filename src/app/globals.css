@@ -845,15 +845,19 @@
     radial-gradient(70% 80% at 60% 100%, hsl(330 65% 28%) 0%, transparent 65%),
     linear-gradient(160deg, hsl(300 25% 10%), hsl(322 35% 14%));
 }
-/* short laptop screens: the pinned Knowledge Layer desktop (menu bar, window, Dock) must fit under the navbar */
-@media (max-height: 860px) {
-  .zoom-end .kl-top { margin-bottom: 12px; }
-  .zoom-end .kl-desk { padding-top: 38px; }
-  .zoom-end .kl-body { padding: 14px 18px; }
-  .zoom-end .kl-col { gap: 10px; }
-  .zoom-end .zin-card { padding: 10px 14px; }
-  .zoom-end .zin-card p { line-height: 1.45; }
-}
+/* short screens: the pinned Knowledge Layer desktop (menu bar, window, Dock) steps its spacing down to fit under the navbar (data-fit set by InsideConFuse) */
+.zoom-end [data-fit="3"] .kl-desk { zoom: var(--kl-zoom, 1); }
+.zoom-end [data-fit="1"] .kl-top, .zoom-end [data-fit="2"] .kl-top, .zoom-end [data-fit="3"] .kl-top { margin-bottom: 12px; }
+.zoom-end [data-fit="1"] .kl-desk, .zoom-end [data-fit="2"] .kl-desk, .zoom-end [data-fit="3"] .kl-desk { padding-top: 38px; }
+.zoom-end [data-fit="1"] .kl-body, .zoom-end [data-fit="2"] .kl-body, .zoom-end [data-fit="3"] .kl-body { padding: 14px 18px; }
+.zoom-end [data-fit="1"] .kl-col, .zoom-end [data-fit="2"] .kl-col, .zoom-end [data-fit="3"] .kl-col { gap: 10px; }
+.zoom-end [data-fit="1"] .zin-card, .zoom-end [data-fit="2"] .zin-card, .zoom-end [data-fit="3"] .zin-card { padding: 10px 14px; }
+.zoom-end [data-fit="1"] .zin-card p, .zoom-end [data-fit="2"] .zin-card p, .zoom-end [data-fit="3"] .zin-card p { line-height: 1.45; }
+.zoom-end [data-fit="2"], .zoom-end [data-fit="3"] { padding-top: 4px; padding-bottom: 4px; }
+.zoom-end [data-fit="2"] .kl-top h2, .zoom-end [data-fit="3"] .kl-top h2 { font-size: 1.75rem; }
+.zoom-end [data-fit="2"] .kl-top .eyebrow, .zoom-end [data-fit="3"] .kl-top .eyebrow { margin-bottom: 4px; }
+.zoom-end [data-fit="2"] .zin-card p, .zoom-end [data-fit="3"] .zin-card p { font-size: 12.5px; line-height: 1.4; }
+.zoom-end [data-fit="2"] .zin-card h3, .zoom-end [data-fit="3"] .zin-card h3 { margin-bottom: 4px; }
 .menubar { background: hsl(0 0% 100% / .32); backdrop-filter: blur(14px) saturate(1.6); -webkit-backdrop-filter: blur(14px) saturate(1.6); color: hsl(0 0% 8% / .85); }
 .dark .menubar { background: hsl(0 0% 0% / .28); color: hsl(0 0% 100% / .85); }
 .demo-menubar { background: hsl(0 0% 100% / .2); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }

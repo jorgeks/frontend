@@ -45,6 +45,39 @@ export function InsideConFuse({ compact = false }: { compact?: boolean } = {}) {
   const [size, setSize] = useState({ w: 0, h: 0 })
   const [hover, setHover] = useState(-1)
 
+  // Pinned inside the zoom the frame has one viewport of height: when the desktop (menu bar,
+  // window, Dock) would not fit, step the spacing down (data-fit 1, then 2) instead of clipping the Dock.
+  useIso(() => {
+    const root = ref.current
+    if (!root || !root.closest('.zoom-end')) return
+    const fit = () => {
+      const desk = root.querySelector<HTMLElement>('.kl-desk')
+      const over = () => root.scrollHeight > root.clientHeight + 1 || (!!desk && desk.scrollHeight > desk.clientHeight + 1)
+      let lvl = 0
+      root.dataset.fit = '0'
+      root.style.removeProperty('--kl-zoom')
+      while (lvl < 2 && over()) root.dataset.fit = String(++lvl)
+      // still too tall (very short windows): scale the desktop down as a whole, like a smaller screen
+      if (desk && over()) {
+        root.dataset.fit = '3'
+        let z = 1
+        for (let k = 0; k < 3 && over(); k++) {
+          z *= Math.max(0.5, desk.clientHeight / desk.scrollHeight) * 0.99
+          root.style.setProperty('--kl-zoom', z.toFixed(3))
+        }
+      }
+      window.dispatchEvent(new Event('kl-fit'))
+    }
+    fit()
+    // fonts, images and the line layout settle after mount: refit when the window's content changes size
+    let raf = 0
+    const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit) })
+    const win = root.querySelector('.zin-win > .kl-body > div')
+    if (win) ro.observe(win)
+    window.addEventListener('resize', fit)
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); window.removeEventListener('resize', fit) }
+  }, [])
+
   const left = group.features.slice(0, 3)
   const right = group.features.slice(3)
 
@@ -55,27 +88,30 @@ export function InsideConFuse({ compact = false }: { compact?: boolean } = {}) {
       if (compact || window.innerWidth < 1024) { setLines([]); return }
       const br = b.getBoundingClientRect()
       const mr = m.getBoundingClientRect()
+      // screen px -> the box's own px (they differ when the desktop is scaled down to fit, data-fit 3)
+      const u = br.width ? b.offsetWidth / br.width : 1
       const [vbX, vbY, vbW] = LOGO_VIEWBOX.split(' ').map(Number)
       const k = mr.width / vbW
-      const toBox = ([x, y]: readonly [number, number]) => [mr.left - br.left + (x - vbX) * k, mr.top - br.top + (y - vbY) * k]
+      const toBox = ([x, y]: readonly [number, number]) => [(mr.left - br.left + (x - vbX) * k) * u, (mr.top - br.top + (y - vbY) * k) * u]
       const next = cards.current.map((el, i) => {
         if (!el) return ''
         const r = el.getBoundingClientRect()
         const onLeft = i < 3
         const [x2, y2] = toBox(onLeft ? BRAIN_ANCHORS.L[i] : BRAIN_ANCHORS.R[i - 3])
-        const x1 = onLeft ? r.right - br.left : r.left - br.left
-        const y1 = r.top - br.top + r.height / 2
+        const x1 = (onLeft ? r.right - br.left : r.left - br.left) * u
+        const y1 = (r.top - br.top + r.height / 2) * u
         const mx = (x1 + x2) / 2
         return `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`
       })
-      setSize({ w: br.width, h: br.height })
+      setSize({ w: b.offsetWidth, h: b.offsetHeight })
       setLines(next)
     }
     measure()
     const ro = new ResizeObserver(measure)
     if (box.current) ro.observe(box.current)
     window.addEventListener('resize', measure)
-    return () => { ro.disconnect(); window.removeEventListener('resize', measure) }
+    window.addEventListener('kl-fit', measure)
+    return () => { ro.disconnect(); window.removeEventListener('resize', measure); window.removeEventListener('kl-fit', measure) }
   }, [])
 
   const card = (f: (typeof group.features)[number], i: number) => (
