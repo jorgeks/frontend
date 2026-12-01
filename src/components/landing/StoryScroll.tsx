@@ -196,6 +196,9 @@ export function StoryScroll() {
     const brk = ease(span(p, 0.03, 0.28))              // "nowhere": each icon breaks into loose, scattered dots
     const gather = span(p, 0.3, 0.6)                // then fly into the mark
     const len = SAND_END - SAND_TOP
+    // each source icon in the brand plum, one intensity per source (repo, docs, chat, logs); it fades to ink in the mark
+    const dark = document.documentElement.classList.contains('dark')
+    const PLUM = dark ? ['322 70% 84%', '322 55% 74%', '322 45% 64%', '322 38% 56%'] : ['322 55% 26%', '322 45% 36%', '322 38% 46%', '322 32% 56%']
     const draw = (secs: number) => {
       g.clearRect(0, 0, W, H)
       for (const d of dots.current) {
@@ -213,8 +216,15 @@ export function StoryScroll() {
         const x = x0 + (d.hx - x0) * hg, y = y0 + (hy - y0) * hg
         const a = (d.extra ? 0.9 * t : 0.35 + 0.55 * t) * (d.hOff ? 1 - hg : 1) * edge
         if (a <= 0.01) continue
+        const r = 1.6 + t * 0.9
+        if (t < 1 && hg === 0) {
+          g.fillStyle = `hsl(${PLUM[d.c]} / ${Math.min(1, a * 1.8) * (1 - t)})`
+          g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill()
+          if (t > 0) { g.fillStyle = `hsl(${ink} / ${a * t})`; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill() }
+          continue
+        }
         g.fillStyle = `hsl(${ink} / ${a})`
-        g.beginPath(); g.arc(x, y, 1.6 + t * 0.9, 0, Math.PI * 2); g.fill()
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill()
       }
     }
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
