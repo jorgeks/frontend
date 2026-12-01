@@ -793,6 +793,11 @@
 .zoom-end[data-landed="true"] .zin-mark { opacity: 1; }
 .zoom-end .zin-head { opacity: clamp(0, calc(var(--zin, 0) * 4), 1); }
 .zoom-end .zin-card { --k: clamp(0, calc((var(--zin, 0) - var(--i) * .1) * 4), 1); opacity: var(--k); translate: 0 calc((1 - var(--k)) * 14px); transition: border-color .3s cubic-bezier(.4, 0, .2, 1), transform .38s cubic-bezier(.23, 1, .32, 1); }
+/* the Knowledge Layer window and its wallpaper: hidden while the camera flies in (the demo is still under it), then built with the cards */
+.zoom-end { --zw: clamp(0, calc(var(--zin, 0) * 3), 1); }
+.zoom-end .zin-wall { opacity: var(--zw); }
+.zoom-end .zin-win { background-color: hsl(var(--card) / var(--zw)); border-color: hsl(var(--border) / var(--zw)); box-shadow: none; }
+.zoom-end .zin-win > .window-bar { opacity: var(--zw); }
 .zoom-end .zin-line { --k: clamp(0, calc((var(--zin, 0) - var(--i) * .1 - .06) * 3.4), 1); }
 .zoom-end .zin-draw { stroke-dasharray: 100; stroke-dashoffset: calc(100 - 100 * var(--k)); }
 .zoom-end .zin-taper { opacity: var(--k); }

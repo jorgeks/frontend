@@ -110,8 +110,9 @@ export function InsideConFuse({ compact = false }: { compact?: boolean } = {}) {
       </div>
 
       {/* the layer as a macOS window on its own wallpaper */}
-      <div className="kl-wall relative overflow-hidden rounded-[22px] px-3 pt-8 sm:px-6 sm:pt-10 lg:px-9 lg:pt-11" data-wall={KL_WALL}>
-      <div className="frame overflow-hidden rounded-b-none bg-card">
+      <div className="relative overflow-hidden rounded-[22px] px-3 pt-8 sm:px-6 sm:pt-10 lg:px-9 lg:pt-11">
+      <div className="kl-wall zin-wall pointer-events-none absolute inset-0" data-wall={KL_WALL} aria-hidden="true" />
+      <div className="frame zin-win relative overflow-hidden rounded-b-none bg-card">
         <div className="window-bar relative bg-card/70">
           <span className="traffic" aria-hidden="true"><i /><i /><i /></span>
           <span className="pointer-events-none absolute inset-x-0 text-center text-[13px] text-muted-foreground">{group.label}</span>

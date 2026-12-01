@@ -431,7 +431,7 @@ export function LiveDemo() {
   return (
     <div ref={root} className="grid gap-6 lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)] lg:gap-10">
       {/* chapters: the old Connect / Unify / Ask copy */}
-      <ol className="grid grid-cols-3 gap-1.5 lg:flex lg:flex-col lg:gap-1" role="tablist" aria-label="Live demo chapters">
+      <ol className="grid grid-cols-3 gap-1.5 lg:flex lg:flex-col lg:gap-1" role="tablist" aria-label="Interactive demo chapters">
         {CHAPTERS.map((c, i) => {
           const first = BEATS.findIndex((b) => b.ch === i)
           const on = current.ch === i
