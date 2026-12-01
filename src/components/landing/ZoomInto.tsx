@@ -158,6 +158,13 @@ export function ZoomInto({ children, end }: { children: React.ReactNode; end?: R
       if (zooming !== last.zooming) { last.zooming = zooming; st.dataset.zooming = zooming }
     }
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(frame) }
+    // a click while the scene is half built finishes it: scroll on to where the end frame is complete
+    const onClick = () => {
+      if (cur <= 0.02 || cur >= BUILD_END - 0.005) return
+      const r = t.getBoundingClientRect()
+      window.scrollTo({ top: window.scrollY + r.top - (top - BUILD_END * travel) + 2, behavior: reduced ? 'auto' : 'smooth' })
+    }
+    pn.addEventListener('click', onClick)
     const onResize = () => { measure(); cur = -1; frame() }
 
     measure()
@@ -173,6 +180,7 @@ export function ZoomInto({ children, end }: { children: React.ReactNode; end?: R
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
       window.removeEventListener('kl-fit', onResize)
+      pn.removeEventListener('click', onClick)
       ro.disconnect()
       cancelAnimationFrame(raf)
       t.style.height = ''
