@@ -4,9 +4,10 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 
-/** Launch week pill under review: a, b, c or d (see each branch below); `?pill=x` previews another one. */
-export const PILL_DEFAULT: Pill = 'b'
-type Pill = 'a' | 'b' | 'c' | 'd'
+/** Colour of the "Early access" label, under review: plum, green, dot (green with a live dot) or tag (green tag); `?pill=x` previews another. */
+type Pill = 'plum' | 'green' | 'dot' | 'tag'
+const PILLS: Pill[] = ['plum', 'green', 'dot', 'tag']
+export const PILL_DEFAULT: Pill = 'green'
 
 /**
  * Launch week offer: 2 months of Pro free, for one week.
@@ -39,7 +40,7 @@ export function LaunchBadge() {
   const [PILL, setPill] = useState<Pill>(PILL_DEFAULT)
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get('pill')
-    if (q === 'a' || q === 'b' || q === 'c' || q === 'd') setPill(q)
+    if (PILLS.includes(q as Pill)) setPill(q as Pill)
   }, [])
 
   const base =
@@ -57,50 +58,28 @@ export function LaunchBadge() {
   }
 
   const time = <span className="tabular-nums">{left === null ? ' ' : format(left)}</span>
-  const label = 'Launch week: get 2 months of Pro, free. This week only.'
+  const label = 'Early access: get 2 months of Pro, free. Limited spots.'
   const arrow = <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
-  const sep = <span className="hidden h-3.5 w-px shrink-0 bg-border sm:block" aria-hidden="true" />
+  const green = 'text-[hsl(142_72%_32%)] dark:text-[hsl(142_70%_58%)]'
+  const tag = {
+    plum: <span className="shrink-0 font-medium text-[hsl(322_55%_30%)] dark:text-[hsl(322_100%_81%)]">Early access</span>,
+    green: <span className={`shrink-0 font-medium ${green}`}>Early access</span>,
+    dot: (
+      <span className={`inline-flex shrink-0 items-center gap-2 font-medium ${green}`}>
+        <span className="live-dot relative h-2 w-2 rounded-full bg-[hsl(142_72%_45%)]" aria-hidden="true" />
+        Early access
+      </span>
+    ),
+    tag: <span className="shrink-0 rounded-full bg-[hsl(142_72%_45%/.14)] px-2.5 py-0.5 text-[12.5px] font-medium text-[hsl(142_72%_28%)] dark:bg-[hsl(142_70%_50%/.16)] dark:text-[hsl(142_70%_62%)]">Early access</span>,
+  }[PILL]
 
-  // A: the offer carries the weight, "Launch week" is a quiet label, the time left plain text
-  if (PILL === 'a') return (
-    <Link href="/pricing" className="notif rise group inline-flex max-w-full items-center gap-3 rounded-full py-2 pl-4 pr-3.5 text-sm" aria-label={label}>
-      <span className="hidden shrink-0 text-muted-foreground sm:inline">Launch week</span>
-      {sep}
-      <span className="min-w-0 truncate text-muted-foreground">Get <b className="font-semibold text-foreground">2 months of Pro, free</b>. This week only.</span>
-      {sep}
-      <span className="shrink-0 whitespace-nowrap font-mono text-[12.5px] text-muted-foreground">{time}</span>
-      <span className="text-muted-foreground">{arrow}</span>
-    </Link>
-  )
-  // B: same, with the time left in a dark capsule that reads as the button
-  if (PILL === 'b') return (
-    <Link href="/pricing" className="notif rise group inline-flex max-w-full items-center gap-3 rounded-full py-1 pl-4 pr-1 text-sm" aria-label={label}>
-      <span className="hidden shrink-0 text-muted-foreground sm:inline">Launch week</span>
-      {sep}
-      <span className="min-w-0 truncate text-muted-foreground">Get <b className="font-semibold text-foreground">2 months of Pro, free</b>. This week only.</span>
-      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-foreground px-3 py-1 font-mono text-[12.5px] text-background">{time}{arrow}</span>
-    </Link>
-  )
-  // C: the offer in the brand's plum, everything else quiet
-  if (PILL === 'c') return (
-    <Link href="/pricing" className="notif rise group inline-flex max-w-full items-center gap-3 rounded-full py-2 pl-4 pr-3.5 text-sm" aria-label={label}>
-      <span className="hidden shrink-0 text-muted-foreground sm:inline">Launch week</span>
-      {sep}
-      <span className="min-w-0 truncate text-muted-foreground">Get <b className="font-semibold text-[hsl(322_55%_30%)] dark:text-[hsl(322_100%_81%)]">2 months of Pro, free</b>. This week only.</span>
-      {sep}
-      <span className="shrink-0 whitespace-nowrap font-mono text-[12.5px] text-muted-foreground">{time}</span>
-      <span className="text-muted-foreground">{arrow}</span>
-    </Link>
-  )
-  // D: an inverted pill (dark on the light page, light on the dark one)
+  // the offer carries the weight, the label says what it is, the time left reads as the button
   return (
-    <Link href="/pricing" className="rise group inline-flex max-w-full items-center gap-3 rounded-full bg-foreground py-2 pl-4 pr-3.5 text-sm text-background/65 shadow-[0_8px_24px_-10px_rgba(0,0,0,.35)] transition-transform duration-200 hover:-translate-y-px" aria-label={label}>
-      <span className="hidden shrink-0 sm:inline">Launch week</span>
-      <span className="hidden h-3.5 w-px shrink-0 bg-background/20 sm:block" aria-hidden="true" />
-      <span className="min-w-0 truncate">Get <b className="font-semibold text-background">2 months of Pro, free</b>. This week only.</span>
-      <span className="hidden h-3.5 w-px shrink-0 bg-background/20 sm:block" aria-hidden="true" />
-      <span className="shrink-0 whitespace-nowrap font-mono text-[12.5px]">{time}</span>
-      {arrow}
+    <Link href="/pricing" className={`notif rise group inline-flex max-w-full items-center gap-3 rounded-full py-1 pr-1 text-sm ${PILL === 'tag' ? 'pl-1.5' : 'pl-4'}`} aria-label={label}>
+      <span className="hidden sm:contents">{tag}</span>
+      {PILL !== 'tag' && <span className="hidden h-3.5 w-px shrink-0 bg-border sm:block" aria-hidden="true" />}
+      <span className="min-w-0 truncate text-muted-foreground">Get <b className="font-semibold text-foreground">2 months of Pro, free</b>. Limited spots.</span>
+      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-foreground px-3 py-1 font-mono text-[12.5px] text-background" aria-label="Time left in the offer">{time}{arrow}</span>
     </Link>
   )
 }

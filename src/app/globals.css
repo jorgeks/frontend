@@ -863,6 +863,10 @@
 .notif:hover { transform: translateY(-1px); box-shadow: 0 12px 28px -10px rgba(0,0,0,.22), 0 1px 2px rgba(0,0,0,.05); }
 .dark .notif { background: hsl(0 0% 15% / .72); border-color: hsl(0 0% 100% / .1); box-shadow: 0 8px 24px -10px rgba(0,0,0,.6); }
 
+/* the "Early access" live dot: one soft ring every 2s, like a status light; still under reduced motion */
+.live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 9999px; background: inherit; animation: live-ring 2s cubic-bezier(.2,.7,.2,1) infinite; }
+@keyframes live-ring { from { transform: scale(1); opacity: .55; } to { transform: scale(2.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .live-dot::after { animation: none; } }
 .menubar { background: hsl(0 0% 100% / .32); backdrop-filter: blur(14px) saturate(1.6); -webkit-backdrop-filter: blur(14px) saturate(1.6); color: hsl(0 0% 8% / .85); }
 .dark .menubar { background: hsl(0 0% 0% / .28); color: hsl(0 0% 100% / .85); }
 .demo-menubar { background: hsl(0 0% 100% / .2); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
