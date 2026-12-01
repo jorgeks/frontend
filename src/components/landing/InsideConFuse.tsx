@@ -7,6 +7,7 @@ import { BRAIN_ANCHORS } from './brain-routes'
 import { featureGroups } from './LandingFeatures'
 import { BrainField } from './BrainField'
 import { LearnMore } from './LearnMore'
+import { MenuBar } from './MenuBar'
 import { Clock, Layers, Link2, Network, Package, Search, type LucideIcon } from 'lucide-react'
 
 const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
@@ -110,8 +111,9 @@ export function InsideConFuse({ compact = false }: { compact?: boolean } = {}) {
       </div>
 
       {/* the layer as a macOS window on its own wallpaper */}
-      <div className="relative overflow-hidden rounded-[22px] px-3 pt-8 sm:px-6 sm:pt-10 lg:px-9 lg:pt-11">
+      <div className="relative overflow-hidden rounded-[22px] px-3 pt-11 sm:px-6 sm:pt-12 lg:px-9 lg:pt-14">
       <div className="kl-wall zin-wall pointer-events-none absolute inset-0" data-wall={KL_WALL} aria-hidden="true" />
+      <MenuBar className="zin-wall absolute inset-x-0 top-0" />
       <div className="frame zin-win relative overflow-hidden rounded-b-none bg-card">
         <div className="window-bar relative bg-card/70">
           <span className="traffic" aria-hidden="true"><i /><i /><i /></span>

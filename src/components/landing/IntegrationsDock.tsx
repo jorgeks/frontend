@@ -24,13 +24,17 @@ export function IntegrationsDock() {
   }
   return (
     <div className="relative left-1/2 flex w-screen -translate-x-1/2 flex-col items-center px-4 sm:px-6">
-      <p className="mb-12 text-center text-sm text-muted-foreground">Integrations</p>
+      <div className="dock relative flex h-[72px] w-full items-end rounded-[22px] pb-2.5" role="group" aria-labelledby="dock-label">
+      {/* the Dock says what it holds: a label on its left end, set off by the Dock's own divider */}
+      <div className="flex h-full shrink-0 items-center gap-4 self-stretch pl-5 pt-2.5 sm:pl-6">
+        <span id="dock-label" className="text-[13px] font-medium text-foreground">Integrations</span>
+        <span className="dock-sep h-10 w-px" aria-hidden="true" />
+      </div>
       <div
         ref={shelf}
         onMouseMove={(e) => setMx(e.clientX - shelf.current!.getBoundingClientRect().left)}
         onMouseLeave={() => setMx(null)}
-        className="dock relative flex h-[72px] w-full items-end justify-around gap-2 rounded-[22px] px-4 pb-2.5"
-        aria-label="Integrations"
+        className="relative flex h-full min-w-0 flex-1 items-end justify-around gap-2 px-4"
       >
         {APPS.map((a, i) => {
           const s = size(i)
@@ -48,6 +52,7 @@ export function IntegrationsDock() {
             </div>
           )
         })}
+      </div>
       </div>
     </div>
   )

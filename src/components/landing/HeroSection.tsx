@@ -93,7 +93,7 @@ export function HeroSection() {
         </div>
 
         {/* integrations as a macOS Dock */}
-        <div className="mt-14 pb-14 md:mt-20 md:pb-16"><IntegrationsDock /></div>
+        <div className="mt-10 pb-14 md:mt-14 md:pb-16"><IntegrationsDock /></div>
       </div>
 
       <DemoModal
