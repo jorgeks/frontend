@@ -16,15 +16,15 @@ import { TrustLine } from './TrustLine'
  * this leads straight into the launch offer. The scroll drives every position.
  */
 const PROBLEMS = ['Context is scattered', 'Duplicated work loops', 'Context-lacking decisions', 'Answers go stale']
-// four piles, one per source category; they start close together and pull apart as you scroll
+// four piles, one per source category: whole icons first, then broken into shards ("nowhere")
 const PILES = [[150, 150], [410, 150], [150, 410], [410, 410]]
-const SPREAD = 0.26
 const W = 560, H = 560
+const hash = (x: number) => { const v = Math.sin(x * 12.9898) * 43758.5453; return v - Math.floor(v) }
 const clamp = (x: number) => Math.max(0, Math.min(1, x))
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const span = (p: number, a: number, b: number) => clamp((p - a) / (b - a))
 
-type Dot = { sx: number; sy: number; tx: number; ty: number; c: number; d: number; extra: boolean; hx: number; hy: number; hOff: boolean; st: boolean }
+type Dot = { jx: number; jy: number; sx: number; sy: number; tx: number; ty: number; c: number; d: number; extra: boolean; hx: number; hy: number; hOff: boolean; st: boolean }
 
 function buildDots(): Dot[] {
   const [vx, vy, vw, vh] = LOGO_VIEWBOX.split(' ').map(Number)
@@ -52,7 +52,16 @@ function buildDots(): Dot[] {
     const [ix, iy] = pts[k % pts.length]
     // at the offer the mark becomes an hourglass: the brain's dots in raster order fill its points in raster order
     const [hx, hy] = glass[Math.min(i, glass.length - 1)]
-    return { sx: PILES[c][0] + ix, sy: PILES[c][1] + iy, tx, ty, c, d: ((tx + ty) / (W + H)) * 0.35, extra, hx, hy, hOff: i >= glass.length, st: Math.abs(hx - W / 2) < 8 && hy > SAND_TOP && hy < SAND_END }
+    // where this dot ends up when its icon breaks: the icon cracks into five shards that drift apart and
+    // tilt, and a few loose dots fall off below. Fixed (hashed), so it breaks the same way every time.
+    const off = hash(c * 9.1 + 1.3) * Math.PI * 2
+    const sector = Math.floor((((Math.atan2(iy, ix) + off) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2 / 5))
+    const mid = (sector + 0.5) * (Math.PI * 2 / 5) - off
+    const push = 12 + hash(c * 4 + sector) * 14, tilt = (hash(c * 7 + sector * 3) - 0.5) * 0.3
+    let jx = Math.cos(mid) * push + (ix * Math.cos(tilt) - iy * Math.sin(tilt) - ix)
+    let jy = Math.sin(mid) * push + (ix * Math.sin(tilt) + iy * Math.cos(tilt) - iy) + 6
+    if (hash(i * 2.7 + 0.5) < 0.12) { jx += (hash(i * 3.3) - 0.5) * 50; jy += 30 + hash(i * 1.9) * 50 } // loose grains
+    return { jx, jy, sx: PILES[c][0] + ix, sy: PILES[c][1] + iy, tx, ty, c, d: ((tx + ty) / (W + H)) * 0.35, extra, hx, hy, hOff: i >= glass.length, st: Math.abs(hx - W / 2) < 8 && hy > SAND_TOP && hy < SAND_END }
   })
 }
 
@@ -184,14 +193,14 @@ export function StoryScroll() {
     const g = c.getContext('2d')!
     g.setTransform(dpr, 0, 0, dpr, 0, 0)
     const ink = getComputedStyle(document.documentElement).getPropertyValue('--foreground').trim()
-    const spread = ease(span(p, 0.03, 0.28))           // the piles pull apart
+    const brk = ease(span(p, 0.03, 0.28))              // "nowhere": each icon breaks into loose, scattered dots
     const gather = span(p, 0.3, 0.6)                // then fly into the mark
     const len = SAND_END - SAND_TOP
     const draw = (secs: number) => {
       g.clearRect(0, 0, W, H)
       for (const d of dots.current) {
         const t = ease(clamp((gather - d.d) / 0.65))
-        const ox = (d.sx - W / 2) * (1 + spread * SPREAD), oy = (d.sy - H / 2) * (1 + spread * SPREAD)
+        const ox = d.sx - W / 2 + d.jx * brk, oy = d.sy - H / 2 + d.jy * brk
         const x0 = W / 2 + ox + (d.tx - W / 2 - ox) * t
         const y0 = H / 2 + oy + (d.ty - H / 2 - oy) * t
         let hy = d.hy, edge = 1
