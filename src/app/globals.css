@@ -876,7 +876,8 @@
 /* Integrations Dock (macOS): frosted shelf, white app tiles, magnification on hover */
 .dock { background: hsl(var(--card) / .55); backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8); border: 1px solid hsl(var(--foreground) / .08); box-shadow: 0 0 0 .5px hsl(var(--foreground) / .04), 0 18px 40px -16px rgba(0,0,0,.22); }
 .dock-sep { background: hsl(var(--foreground) / .14); }
-.dock-item, .dock-tile { transition: width .12s cubic-bezier(.23,1,.32,1), height .12s cubic-bezier(.23,1,.32,1); }
+.dock-item { width: var(--s, var(--s0)); }
+.dock-tile { width: var(--s, var(--s0)); height: var(--s, var(--s0)); }
 .dock-tile { background: linear-gradient(180deg, #fff, #f3f3f5); box-shadow: inset 0 0 0 .5px rgba(0,0,0,.08), 0 2px 6px -2px rgba(0,0,0,.18); }
 .dark .dock-tile { background: linear-gradient(180deg, hsl(0 0% 22%), hsl(0 0% 15%)); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.1), 0 2px 6px -2px rgba(0,0,0,.5); }
 .dock-tip { opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; background: hsl(var(--card) / .9); border: 1px solid hsl(var(--border)); color: hsl(var(--foreground)); }
