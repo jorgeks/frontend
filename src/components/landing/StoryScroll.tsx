@@ -16,7 +16,7 @@ import { TrustLine } from './TrustLine'
  * Deliberately short: the hero, demo and zoom already explain the product, so
  * this leads straight into the launch offer. The scroll drives every position.
  */
-const PROBLEMS = ['Knowledge is scattered', 'AI that guesses', 'Onboarding takes weeks', 'Answers go stale']
+const PROBLEMS = ['Context is scattered', 'Duplicated work loops', 'Context-lacking decisions', 'Answers go stale']
 // four piles, one per source category; they start close together and pull apart as you scroll
 const PILES = [[150, 150], [410, 150], [150, 410], [410, 410]]
 const SPREAD = 0.26
