@@ -192,7 +192,7 @@ export function InsideConFuse({ compact = false }: { compact?: boolean } = {}) {
       </div>
       {/* the caption hangs from the desktop's bottom edge like the iPhone's notch, upside down */}
       <div className="zin-wall flex justify-center">
-        <span className="kl-notch relative rounded-b-[14px] px-5 pb-1.5 pt-1 text-[13px] text-muted-foreground">Integrations</span>
+        <span className="kl-notch relative rounded-b-[14px] px-10 pb-1.5 pt-1 text-[13px]">Integrations</span>
       </div>
       {compact && (
         <p className="zin-head mt-6 text-center">

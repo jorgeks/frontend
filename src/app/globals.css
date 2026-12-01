@@ -880,8 +880,8 @@
 .demo-cover .cover-label { color: hsl(0 0% 12%); background: hsl(0 0% 100% / .62); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: inset 0 0 0 .5px hsl(0 0% 0% / .1); border-radius: 9999px; padding: 4px 12px; }
 .dark .demo-cover .cover-play, .dark .demo-cover .cover-label { color: #fff; background: hsl(0 0% 30% / .5); box-shadow: inset 0 0 0 .5px hsl(0 0% 100% / .15), 0 8px 24px -8px rgba(0,0,0,.5); }
 /* "Integrations" notch: a grey tab joined to the desktop's bottom edge, with the notch's concave flares at its top corners */
-.kl-notch { --notch: hsl(0 0% 91%); background: var(--notch); }
-.dark .kl-notch { --notch: hsl(0 0% 19%); }
+.kl-notch { --notch: hsl(26 100% 89%); background: var(--notch); color: hsl(18 40% 34%); }
+.dark .kl-notch { --notch: hsl(18 38% 22%); color: hsl(26 80% 84%); }
 .kl-notch::before, .kl-notch::after { content: ''; position: absolute; top: 0; width: 12px; height: 12px; }
 .kl-notch::before { left: -12px; background: radial-gradient(circle at 0 100%, transparent 11.5px, var(--notch) 12px); }
 .kl-notch::after { right: -12px; background: radial-gradient(circle at 100% 100%, transparent 11.5px, var(--notch) 12px); }
