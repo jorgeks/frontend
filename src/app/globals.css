@@ -974,11 +974,10 @@
 /* the sunrise fades out before the scene's bottom edge, so no hard line shows as it scrolls away */
 .story-dune { -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 100%); mask-image: linear-gradient(180deg, #000 60%, transparent 100%); }
 
-/* Problem headline: light "every" stacked over bold "no", set against "where." */
-.nw-stack { display: inline-flex; flex-direction: column; align-items: flex-end; vertical-align: 1.05em; margin: 0 .06em 0 0; font-size: .5em; line-height: 1.04; letter-spacing: -.01em; }
-.nw-stack > span { display: block; transition: transform .7s cubic-bezier(.65,0,.35,1) .35s, opacity .6s ease .35s, color .6s ease .35s; }
-.nw-s-top { font-weight: 300; letter-spacing: .01em; color: hsl(var(--foreground)); transform: translateY(.52em); }
-.nw-s-bot { font-weight: 600; color: hsl(var(--foreground)); transform: translateY(.6em); opacity: 0; }
-.nw[data-on="true"] .nw-s-top { transform: none; color: hsl(var(--muted-foreground) / .6); }
-.nw[data-on="true"] .nw-s-bot { transform: none; opacity: 1; }
+/* Problem headline: "every" is replaced by "no" and "where." closes the gap */
+.nw-word { position: relative; display: inline-block; vertical-align: bottom; white-space: nowrap; transition: width .6s cubic-bezier(.65,0,.35,1); }
+.nw-word > span { display: inline-block; transition: transform .6s cubic-bezier(.65,0,.35,1), opacity .45s ease; }
+.nw-no { position: absolute; left: 0; bottom: 0; opacity: 0; transform: translateY(.45em); }
+.nw[data-swap="true"] .nw-every { opacity: 0; transform: translateY(-.45em); }
+.nw[data-swap="true"] .nw-no { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .nw * { transition: none !important; } }

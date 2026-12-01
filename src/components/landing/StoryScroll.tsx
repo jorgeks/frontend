@@ -116,7 +116,7 @@ export function StoryScroll() {
           <div className="fit-k relative min-h-[420px]">
             <div className="story-swap" data-on={phase === 'problem'}>
               <p className="eyebrow mb-5 text-subtle">The problem</p>
-              <h2 className="text-3xl font-normal leading-[1.12] tracking-[-0.02em] md:text-[2.75rem]"><NowhereHeadline on={phase === 'problem'} /></h2>
+              <h2 className="text-3xl font-normal leading-[1.12] tracking-[-0.02em] md:text-[2.75rem]"><NowhereHeadline swapped={!statOn} /></h2>
               <div className="mt-7 grid">
               <div className="story-swap [grid-area:1/1]" data-on={statOn}><TrustLine /></div>
               <ul className="story-swap space-y-3 [grid-area:1/1]" data-on={!statOn}>

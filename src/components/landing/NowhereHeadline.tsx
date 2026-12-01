@@ -1,32 +1,41 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
 /**
- * "Your context is everywhere" turned into "nowhere" on one line: a small stacked pair,
- * light grey "every" over bold "no", set right against "where.". When the headline enters the
- * viewport "every" lifts into place and "no" rises in under it.
+ * "Your context is everywhere." → "Your context is nowhere." on one line. While the trust stat is
+ * on screen the line reads "everywhere"; when the stat gives way to the numbered list, "every" lifts
+ * out, "no" rises into its place and "where." slides left to close the gap. Reverses on scroll back.
  */
-export function NowhereHeadline({ on }: { on: boolean }) {
-  const [seen, setSeen] = useState(false)
-  const ref = useRef<HTMLSpanElement>(null)
+export function NowhereHeadline({ swapped }: { swapped: boolean }) {
+  const box = useRef<HTMLSpanElement>(null)
+  const [w, setW] = useState<{ every: number; no: number } | null>(null)
 
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect() } }, { threshold: 1 })
-    io.observe(el)
-    return () => io.disconnect()
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = box.current
+      if (!el) return
+      const every = (el.querySelector('.nw-every') as HTMLElement).offsetWidth
+      const no = (el.querySelector('.nw-no') as HTMLElement).offsetWidth
+      setW({ every, no })
+    }
+    measure()
+    document.fonts?.ready.then(measure)
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
   }, [])
 
   return (
-    <span ref={ref} className="nw whitespace-nowrap" data-on={seen && on}>
+    <span className="nw whitespace-nowrap" data-swap={swapped}>
       <span aria-hidden="true">
         Your context is{' '}
-        <span className="nw-stack"><span className="nw-s-top">every</span><span className="nw-s-bot">no</span></span>
+        <span ref={box} className="nw-word" style={w ? { width: swapped ? w.no : w.every } : undefined}>
+          <span className="nw-every">every</span>
+          <span className="nw-no">no</span>
+        </span>
         where.
       </span>
-      <span className="sr-only">Your context is everywhere. Your context is nowhere.</span>
+      <span className="sr-only">Your context is {swapped ? 'nowhere' : 'everywhere'}.</span>
     </span>
   )
 }
