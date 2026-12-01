@@ -15,7 +15,22 @@ import { CHAPTERS } from './LiveDemo'
  * Deliberately short: the hero, demo and zoom already explain the product, so
  * this leads straight into the launch offer. The scroll drives every position.
  */
-const PROBLEMS = ['Knowledge is scattered', 'AI that guesses', 'Onboarding takes weeks', 'Answers go stale']
+const PROBLEMS_OLD = ['Knowledge is scattered', 'AI that guesses', 'Onboarding takes weeks', 'Answers go stale']
+// deck v9: the site's four problems merged with the deck's (loops, decisions)
+const PROBLEMS_NEW = ['Knowledge is scattered', 'Duplicated work loops', 'Context-lacking decisions', 'Answers go stale']
+
+/** The deck's trust gap: two figures and the line that ties them together. */
+function TrustGap({ className = '' }: { className?: string }) {
+  return (
+    <div className={className}>
+      <div className="flex items-end gap-8">
+        <p className="leading-none"><span className="block text-[2.5rem] tabular-nums tracking-[-0.03em] md:text-[3.25rem]">84%</span><span className="mt-2 block text-[15px] text-muted-foreground">use AI coding tools</span></p>
+        <p className="leading-none"><span className="block text-[2.5rem] tabular-nums tracking-[-0.03em] text-[hsl(var(--brand-soft))] md:text-[3.25rem]">33%</span><span className="mt-2 block text-[15px] text-muted-foreground">trust the output</span></p>
+      </div>
+      <p className="mt-4 font-mono text-[12px] text-subtle">A trust gap better models won&apos;t fix.</p>
+    </div>
+  )
+}
 const W = 560, H = 560
 const clamp = (x: number) => Math.max(0, Math.min(1, x))
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
@@ -53,6 +68,10 @@ export function StoryScroll() {
   const cv = useRef<HTMLCanvasElement>(null)
   const dots = useRef<Dot[]>([])
   const [p, setP] = useState(0)
+  // preview: ?trust=a puts the trust gap above the title, ?trust=b between title and list
+  const [trust, setTrust] = useState<string | null>(null)
+  useEffect(() => { setTrust(new URLSearchParams(window.location.search).get('trust')) }, [])
+  const PROBLEMS = trust ? PROBLEMS_NEW : PROBLEMS_OLD
 
   useEffect(() => {
     dots.current = buildDots()
@@ -100,7 +119,9 @@ export function StoryScroll() {
           <div className="relative min-h-[420px]">
             <div className="story-swap" data-on={phase === 'problem'}>
               <p className="eyebrow mb-5 text-subtle">The problem</p>
+              {trust === 'a' && <TrustGap className="mb-8" />}
               <h2 className="text-3xl font-normal leading-[1.12] tracking-[-0.02em] md:text-[2.75rem]">Your knowledge is everywhere.<br />And that means it&apos;s nowhere.</h2>
+              {trust === 'b' && <TrustGap className="mt-8" />}
               <ul className="mt-8 space-y-3">
                 {PROBLEMS.map((t, i) => (
                   <li key={t} className="story-row flex items-baseline gap-4 text-lg" data-on={i < probOn}>
