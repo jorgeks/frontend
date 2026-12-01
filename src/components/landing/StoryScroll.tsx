@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { LOGO_PATH, LOGO_TRANSFORM, LOGO_VIEWBOX } from '@/components/brand/logo-path'
 import { SOURCE_CATEGORIES } from './integrations'
+import { format, useOfferLeft } from './LaunchBadge'
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 import { CHAPTERS } from './LiveDemo'
 
 /**
@@ -70,8 +73,8 @@ export function StoryScroll() {
     g.setTransform(dpr, 0, 0, dpr, 0, 0)
     g.clearRect(0, 0, W, H)
     const ink = getComputedStyle(document.documentElement).getPropertyValue('--foreground').trim()
-    const spread = ease(span(p, 0.04, 0.32))           // the piles pull apart
-    const gather = span(p, 0.34, 0.68)                // then fly into the mark
+    const spread = ease(span(p, 0.03, 0.28))           // the piles pull apart
+    const gather = span(p, 0.3, 0.6)                // then fly into the mark
     const fade = 1
     for (const d of dots.current) {
       const t = ease(clamp((gather - d.d) / 0.65))
@@ -83,13 +86,15 @@ export function StoryScroll() {
     }
   }, [p])
 
-  const phase = p < 0.4 ? 'problem' : 'solution'
-  const probOn = Math.floor(span(p, 0.04, 0.32) * 4.999)
-  const step = p < 0.7 ? -1 : p < 0.8 ? 0 : p < 0.9 ? 1 : 2
-  const gathered = span(p, 0.34, 0.68)
+  const left = useOfferLeft()
+  const offerOn = left === null || left > 0
+  const phase = p < 0.36 ? 'problem' : offerOn && p >= 0.84 ? 'offer' : 'solution'
+  const probOn = Math.floor(span(p, 0.03, 0.28) * 4.999)
+  const step = p < 0.62 ? -1 : p < 0.68 ? 0 : p < 0.74 ? 1 : 2
+  const gathered = span(p, 0.3, 0.6)
 
   return (
-    <section ref={wrap} id="features" className="relative border-t border-border" style={{ height: '300vh' }}>
+    <section ref={wrap} id="features" className="relative border-t border-border" style={{ height: '340vh' }}>
       <div className="sticky top-0 flex h-screen items-center overflow-hidden">
         <div className="container-lg grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
           <div className="relative min-h-[420px]">
@@ -115,13 +120,24 @@ export function StoryScroll() {
                 ))}
               </ol>
             </div>
+            {/* the scene ends on the launch offer, next to the mark */}
+            <div className="story-swap absolute inset-0" data-on={phase === 'offer'}>
+              <p className="font-mono text-[12px] text-[hsl(var(--brand))]">Launch week</p>
+              <h2 className="mt-5 text-3xl font-normal leading-[1.12] tracking-[-0.02em] md:text-[2.75rem]">Get 2 months of Pro, free.<br />This week only.</h2>
+              <p className="mt-6 font-mono text-[15px] tabular-nums text-foreground/80" aria-label="Time left in the offer">{left === null ? '\u00a0' : `${format(left)} left`}</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href="/auth/login" className="inline-flex h-11 items-center gap-2 rounded-full bg-[hsl(322_55%_30%)] px-5 text-[15px] font-medium text-white dark:bg-[hsl(322_50%_38%)]">Get Started Free <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+                <Link href="/pricing" className="inline-flex h-11 items-center rounded-full border border-border bg-card px-5 text-[15px]">View Pricing</Link>
+              </div>
+            </div>
           </div>
           <div className="relative mx-auto aspect-square w-full max-w-[560px]">
             <canvas ref={cv} className="absolute inset-0 h-full w-full" aria-hidden="true" />
+            {/* each pile is a source category (the logos themselves are in the Dock above) */}
             {SOURCE_CATEGORIES.map((c, i) => (
-              <span key={c.id} className="absolute inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-0.5 text-xs text-muted-foreground transition-opacity duration-300"
-                style={{ left: `${[21, 79, 21, 79][i]}%`, top: `${[6, 6, 94, 94][i]}%`, transform: 'translate(-50%,-50%)', opacity: 1 - gathered * 1.6 }}>
-                <c.icon className="h-3 w-3" aria-hidden="true" />{c.name}
+              <span key={c.id} className="absolute flex flex-col items-center gap-1.5 text-xs text-muted-foreground transition-opacity duration-300"
+                style={{ left: `${[21, 79, 21, 79][i]}%`, top: `${[5, 5, 95, 95][i]}%`, transform: 'translate(-50%,-50%)', opacity: 1 - gathered * 1.6 }}>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-0.5"><c.icon className="h-3 w-3" aria-hidden="true" />{c.name}</span>
               </span>
             ))}
 

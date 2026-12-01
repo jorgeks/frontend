@@ -25,13 +25,9 @@ export function OfferBand({ compact = false }: { compact?: boolean }) {
   )
 }
 
-/** The page's closing call to action: the launch offer while it runs, the usual closing section after. */
+/** After the launch offer ends, the usual closing section. */
 export function ClosingOffer({ fallback }: { fallback: React.ReactNode }) {
   const left = useOfferLeft()
-  if (left !== null && left <= 0) return <>{fallback}</>
-  return (
-    <section className="relative py-16 md:py-24">
-      <div className="container-lg"><OfferBand /></div>
-    </section>
-  )
+  // while the offer runs it closes the story scene itself; after it ends, the usual closing section returns
+  return left !== null && left <= 0 ? <>{fallback}</> : null
 }

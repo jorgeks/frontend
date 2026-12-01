@@ -10,6 +10,7 @@ import { ZoomInto } from "./ZoomInto";
 import { InsideConFuse } from "./InsideConFuse";
 import { INTEGRATIONS, iconTone } from "./integrations";
 import { HeroThread } from "./HeroThread";
+import { IntegrationsDock } from "./IntegrationsDock";
 import { LaunchBadge } from "./LaunchBadge";
 import { LogoMark } from "@/components/brand/Logo";
 
@@ -91,28 +92,8 @@ export function HeroSection() {
           </ZoomInto>
         </div>
 
-        {/* integrations marquee */}
-        <div className="mt-12 pb-12 md:mt-16 md:pb-14">
-          <p className="mb-6 text-center text-sm text-muted-foreground">
-            Integrations
-          </p>
-          {/* full-bleed strip; each half repeats the set so it is wider than any screen, and -50% loops seamlessly */}
-          <div className="marquee relative left-1/2 w-screen -translate-x-1/2 overflow-hidden" aria-label="Integrations">
-            <ul className="marquee-track flex w-max gap-12 pr-12">
-              {Array.from({ length: MARQUEE_COPIES * 2 }, () => INTEGRATIONS).flat().map((logo, i) => (
-                <li
-                  key={`${logo.name}-${i}`}
-                  aria-hidden={i >= INTEGRATIONS.length ? true : undefined}
-                  className="flex items-center gap-3 text-[15px] font-medium text-muted-foreground opacity-70 grayscale transition duration-200 hover:opacity-100 hover:grayscale-0"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={logo.src} alt="" className={`h-6 w-6 object-contain ${iconTone(logo.src)}`} />
-                  {logo.name}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        {/* integrations as a macOS Dock */}
+        <div className="mt-14 pb-14 md:mt-20 md:pb-16"><IntegrationsDock /></div>
       </div>
 
       <DemoModal

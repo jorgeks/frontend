@@ -7,6 +7,7 @@ import { BRAIN_ANCHORS } from './brain-routes'
 import { featureGroups } from './LandingFeatures'
 import { BrainField } from './BrainField'
 import { LearnMore } from './LearnMore'
+import { Clock, Layers, Link2, Network, Package, Search, type LucideIcon } from 'lucide-react'
 
 const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
@@ -20,6 +21,18 @@ const TAPER: [number, number][] = [[0.45, 1.8], [0.22, 2.5], [0.09, 3.3]]
  * lights its line. Phones stack the cards under the mark, without lines.
  */
 const group = featureGroups.find((g) => g.id === 'intelligence')!
+
+/** A macOS app-style icon per card: glyph and tile colour. */
+const APP_ICON: Record<string, [LucideIcon, string]> = {
+  'knowledge-graph': [Network, '#5E5CE6'],
+  'embeddings': [Layers, '#0A84FF'],
+  'hybrid-retrieval': [Search, '#30B0C7'],
+  'cross-source-links': [Link2, '#FF9F0A'],
+  'context-capsules': [Package, '#BF5AF2'],
+  'temporal-links': [Clock, '#FF375F'],
+}
+/** Wallpaper behind the Knowledge Layer window (kept different from the demo's). */
+export const KL_WALL = 'dune'
 
 export function InsideConFuse({ compact = false }: { compact?: boolean } = {}) {
   const box = useRef<HTMLDivElement>(null)
@@ -74,7 +87,14 @@ export function InsideConFuse({ compact = false }: { compact?: boolean } = {}) {
       style={{ cursor: 'default', ['--i' as string]: i % 3 + (i < 3 ? 0 : 0.5) }}
       data-on={hover === i}
     >
-      <h3 className="mb-1.5 font-sans text-[15px] font-normal tracking-[-0.01em]">{f.title}</h3>
+      <h3 className="mb-1.5 flex items-center gap-2 font-sans text-[15px] font-normal tracking-[-0.01em]">
+        {(() => { const [I, c] = APP_ICON[f.id]; return (
+          <span className="app-icon inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[6px]" style={{ background: c }} aria-hidden="true">
+            <I className="h-[13px] w-[13px] text-white" strokeWidth={2.2} />
+          </span>
+        ) })()}
+        {f.title}
+      </h3>
       <p className="text-[13.5px] leading-relaxed text-muted-foreground">{f.description}</p>
     </div>
   )
@@ -89,6 +109,14 @@ export function InsideConFuse({ compact = false }: { compact?: boolean } = {}) {
         <p className="max-w-md text-lg leading-relaxed text-muted-foreground">{group.subtitle}</p>
       </div>
 
+      {/* the layer as a macOS window on its own wallpaper */}
+      <div className="kl-wall relative overflow-hidden rounded-[22px] px-3 pt-8 sm:px-6 sm:pt-10 lg:px-9 lg:pt-11" data-wall={KL_WALL}>
+      <div className="frame overflow-hidden rounded-b-none bg-card">
+        <div className="window-bar relative bg-card/70">
+          <span className="traffic" aria-hidden="true"><i /><i /><i /></span>
+          <span className="pointer-events-none absolute inset-x-0 text-center text-[13px] text-muted-foreground">{group.label}</span>
+        </div>
+        <div className="p-4 sm:p-6 lg:p-7">
       <div ref={box} className="relative grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12">
         <svg className="pointer-events-none absolute inset-0 hidden lg:block" width={size.w} height={size.h} viewBox={`0 0 ${size.w || 1} ${size.h || 1}`} aria-hidden="true">
           {lines.map((d, i) => d && (
@@ -116,6 +144,9 @@ export function InsideConFuse({ compact = false }: { compact?: boolean } = {}) {
           {right.map((f, i) => card(f, i + 3))}
         </div>
         </>)}
+      </div>
+        </div>
+      </div>
       </div>
       {compact && (
         <p className="zin-head mt-6 text-center">
