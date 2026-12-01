@@ -98,7 +98,7 @@ function UnifiedFooter({ variant }: { variant: Variant }) {
   )
 }
 
-/** Site footer: one light panel lit like a sunrise (the Dune palette of the problem scene). */
+/** Site footer: one light panel on a soft blue-lavender wallpaper (macOS Sequoia-like). */
 export function Footer() {
   return <UnifiedFooter variant="a" />
 }

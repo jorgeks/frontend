@@ -962,10 +962,10 @@
   .ft-copy { align-self: end; padding-bottom: 5px; }
 }
 /* the page closes on a sunrise: the Dune palette of the problem scene and the Knowledge Layer desktop */
-.ft[data-variant="a"] { --ft-ink: hsl(20 30% 14%); --ft-title: hsl(20 30% 14%); --ft-text: hsl(20 15% 32%); --ft-hover: hsl(20 40% 12%); --ft-word: linear-gradient(180deg, hsl(18 45% 40% / .35), hsl(18 45% 40% / .05)); --ft-pad: calc(40px * var(--fit)); padding: 0 32px 32px; }
-.ft[data-variant="a"] .ft-panel { border-radius: calc(28px * var(--fit)); box-shadow: inset 0 0 0 .5px rgba(0,0,0,.08); background: radial-gradient(60% 90% at 100% 0%, hsl(40 90% 86% / .9) 0%, transparent 70%), radial-gradient(70% 90% at 0% 110%, hsl(24 80% 78% / .75) 0%, transparent 70%), radial-gradient(50% 70% at 85% 110%, hsl(12 70% 78% / .55) 0%, transparent 70%), linear-gradient(180deg, hsl(36 60% 96%), hsl(26 60% 92%)); }
-.dark .ft[data-variant="a"] { --ft-ink: #fff; --ft-title: #fff; --ft-text: hsl(25 15% 78%); --ft-hover: #fff; --ft-word: linear-gradient(180deg, hsl(25 40% 80% / .35), hsl(25 40% 80% / .05)); }
-.dark .ft[data-variant="a"] .ft-panel { background: radial-gradient(60% 90% at 100% 0%, hsl(35 60% 22% / .8) 0%, transparent 70%), radial-gradient(70% 90% at 0% 110%, hsl(20 60% 26% / .7) 0%, transparent 70%), linear-gradient(180deg, hsl(25 15% 10%), hsl(20 20% 12%)); }
+.ft[data-variant="a"] { --ft-ink: hsl(222 35% 16%); --ft-title: hsl(222 35% 16%); --ft-text: hsl(222 15% 34%); --ft-hover: hsl(222 40% 12%); --ft-word: linear-gradient(180deg, hsl(222 45% 40% / .3), hsl(222 45% 40% / .04)); --ft-pad: calc(40px * var(--fit)); padding: 0 32px 32px; }
+.ft[data-variant="a"] .ft-panel { border-radius: calc(28px * var(--fit)); box-shadow: inset 0 0 0 .5px rgba(0,0,0,.08); background: radial-gradient(70% 90% at 0% 110%, hsl(218 70% 78% / .8) 0%, transparent 70%), radial-gradient(60% 80% at 100% 0%, hsl(262 50% 90% / .9) 0%, transparent 70%), radial-gradient(50% 70% at 80% 110%, hsl(200 60% 80% / .6) 0%, transparent 70%), linear-gradient(180deg, hsl(225 40% 97%), hsl(222 45% 92%)); }
+.dark .ft[data-variant="a"] { --ft-ink: #fff; --ft-title: #fff; --ft-text: hsl(222 15% 76%); --ft-hover: #fff; --ft-word: linear-gradient(180deg, hsl(222 50% 82% / .3), hsl(222 50% 82% / .04)); }
+.dark .ft[data-variant="a"] .ft-panel { background: radial-gradient(70% 90% at 0% 110%, hsl(220 60% 26% / .8) 0%, transparent 70%), radial-gradient(60% 80% at 100% 0%, hsl(262 35% 24% / .7) 0%, transparent 70%), linear-gradient(180deg, hsl(228 22% 10%), hsl(224 30% 13%)); }
 .ft[data-variant="a"] .ft-body { padding: 40px 40px 34px; }
 .ft[data-variant="a"] .ft-word { margin-bottom: -.1em; }
 /* b: one dark plum sheet, quiet labels, the wordmark lit softly from above */
