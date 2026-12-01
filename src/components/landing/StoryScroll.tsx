@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { LOGO_PATH, LOGO_TRANSFORM, LOGO_VIEWBOX } from '@/components/brand/logo-path'
-import { SOURCE_CATEGORIES } from './integrations'
 import { useOfferLeft } from './LaunchBadge'
 import { SolutionPoints } from './SolutionPoints'
 import { OfferCard } from './OfferCard'
@@ -10,7 +9,7 @@ import { NowhereHeadline } from './NowhereHeadline'
 import { TrustLine } from './TrustLine'
 
 /**
- * One pinned scene after the hero: the problem's knowledge sits in four
+ * One pinned scene after the hero: the problem's context sits in four
  * separate piles (the four source categories); as you scroll they pull apart,
  * then every dot flies into the ConFuse mark and the three steps light up.
  * Deliberately short: the hero, demo and zoom already explain the product, so
@@ -25,7 +24,7 @@ const clamp = (x: number) => Math.max(0, Math.min(1, x))
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const span = (p: number, a: number, b: number) => clamp((p - a) / (b - a))
 
-type Dot = { sx: number; sy: number; tx: number; ty: number; c: number; d: number }
+type Dot = { sx: number; sy: number; tx: number; ty: number; c: number; d: number; extra: boolean }
 
 function buildDots(): Dot[] {
   const [vx, vy, vw, vh] = LOGO_VIEWBOX.split(' ').map(Number)
@@ -42,13 +41,47 @@ function buildDots(): Dot[] {
   const px = g.getImageData(0, 0, W, H).data
   const targets: [number, number][] = []
   for (let y = 0; y < H; y += 7) for (let x = 0; x < W; x += 7) if (px[(y * W + x) * 4 + 3] > 128) targets.push([x, y])
-  const piles = PILES
+  // each pile starts out drawing its source's icon in dots (repo, docs, chat, logs: same order as PILES)
+  const perPile = [0, 1, 2, 3].map((c) => targets.filter((_, i) => i % 4 === c).length)
+  const icons = ICONS.map((d, c) => iconPoints(d, perPile[c]))
+  const seen = [0, 0, 0, 0]
   return targets.map(([tx, ty], i) => {
-    const c = i % 4
-    // golden-angle spiral inside the pile: no randomness
-    const k = Math.floor(i / 4), a = k * 2.39996, r = 6 * Math.sqrt(k)
-    return { sx: piles[c][0] + Math.cos(a) * r, sy: piles[c][1] + Math.sin(a) * r, tx, ty, c, d: ((tx + ty) / (W + H)) * 0.35 }
+    const c = i % 4, k = seen[c]++, pts = icons[c]
+    const extra = k >= pts.length                     // more dots than the icon needs: they appear in flight
+    const [ix, iy] = pts[k % pts.length]
+    return { sx: PILES[c][0] + ix, sy: PILES[c][1] + iy, tx, ty, c, d: ((tx + ty) / (W + H)) * 0.35, extra }
   })
+}
+
+// lucide icons (24-unit paths) of the four source categories, circles written as arcs
+const ICONS = [
+  'M15 6a9 9 0 0 0-9 9V3 M15 6a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M3 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+  'M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z M14 2v5a1 1 0 0 0 1 1h5 M10 9H8 M16 13H8 M16 17H8',
+  'M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z',
+  'M12 19h8 m-16-2 6-6-6-6',
+]
+const ICON_PX = 200
+
+/** Dots on a halftone grid inside the icon's stroke, centred on 0,0; as many as fit up to `max`. */
+function iconPoints(d: string, max: number): [number, number][] {
+  const c = document.createElement('canvas')
+  c.width = c.height = ICON_PX + 40
+  const g = c.getContext('2d')!
+  g.translate(20, 20); g.scale(ICON_PX / 24, ICON_PX / 24)
+  g.lineWidth = 2.8; g.lineCap = 'round'; g.lineJoin = 'round'
+  g.stroke(new Path2D(d))
+  const px = g.getImageData(0, 0, c.width, c.height).data
+  const at = (step: number) => {
+    const out: [number, number][] = []
+    for (let y = 0; y < c.height; y += step) for (let x = 0; x < c.width; x += step)
+      if (px[(Math.round(y) * c.width + Math.round(x)) * 4 + 3] > 128) out.push([x - c.width / 2, y - c.height / 2])
+    return out
+  }
+  // one grid for all four icons so they read as the same halftone; spare dots join in flight
+  let step = 6.5
+  let pts = at(step)
+  while (pts.length > max) { step += 0.25; pts = at(step) }
+  return pts
 }
 
 export function StoryScroll() {
@@ -85,7 +118,7 @@ export function StoryScroll() {
       const ox = (d.sx - W / 2) * (1 + spread * SPREAD), oy = (d.sy - H / 2) * (1 + spread * SPREAD)
       const x = W / 2 + ox + (d.tx - W / 2 - ox) * t
       const y = H / 2 + oy + (d.ty - H / 2 - oy) * t
-      g.fillStyle = `hsl(${ink} / ${(0.35 + 0.55 * t) * fade})`
+      g.fillStyle = `hsl(${ink} / ${(d.extra ? 0.9 * t : 0.35 + 0.55 * t) * fade})`
       g.beginPath(); g.arc(x, y, 1.6 + t * 0.9, 0, Math.PI * 2); g.fill()
     }
   }, [p])
@@ -97,17 +130,7 @@ export function StoryScroll() {
   const statOn = p < 0.12                       // first the trust stat, then the numbered list in its place
   const probOn = Math.floor(span(p, 0.13, 0.3) * 4.999)
   const step = p < 0.62 ? -1 : p < 0.68 ? 0 : p < 0.74 ? 1 : 2
-  const gathered = span(p, 0.3, 0.6)
   // each label stays centred on its pile and just outside it, following the pile as it moves and grows
-  const grow = 1 + ease(span(p, 0.03, 0.28)) * SPREAD
-  const pileR = 6 * Math.sqrt(Math.max(1, dots.current.length / 4))
-  const labelAt = (i: number) => {
-    const [px, py] = PILES[i]
-    const cx = W / 2 + (px - W / 2) * grow, cy = H / 2 + (py - H / 2) * grow
-    const y = cy + (py < H / 2 ? -1 : 1) * (pileR * grow + 16)
-    return { left: `${(cx / W) * 100}%`, top: `${(y / H) * 100}%` }
-  }
-
   return (
     <section ref={wrap} id="features" className="relative border-t border-border" style={{ height: '340vh' }}>
       <div className="sticky top-0 flex h-screen items-center overflow-hidden">
@@ -140,13 +163,6 @@ export function StoryScroll() {
           </div>
           <div className="relative mx-auto aspect-square w-full max-w-[min(calc(560px*var(--fit)),calc(100svh-150px))]">
             <canvas ref={cv} className="absolute inset-0 h-full w-full" aria-hidden="true" />
-            {/* each pile is a source category (the logos themselves are in the Dock above) */}
-            {SOURCE_CATEGORIES.map((c, i) => (
-              <span key={c.id} className="fit-k absolute flex flex-col items-center gap-1.5 text-xs text-muted-foreground transition-opacity duration-300"
-                style={{ ...labelAt(i), transform: 'translate(-50%,-50%)', opacity: 1 - gathered * 1.6 }}>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-0.5"><c.icon className="h-3 w-3" aria-hidden="true" />{c.name}</span>
-              </span>
-            ))}
 
           </div>
         </div>
