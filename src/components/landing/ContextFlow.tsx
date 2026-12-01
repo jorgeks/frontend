@@ -6,7 +6,7 @@ import { LOGO_VIEWBOX } from '@/components/brand/logo-path'
 import { BRAIN_ANCHORS, BRAIN_ROUTES } from './brain-routes'
 import { SOURCE_CATEGORIES, iconTone } from './integrations'
 import { useInView } from './Reveal'
-import { ArrowDown, ArrowUp, Check, FilePen, Plus, RotateCcw } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, FilePen, Play, Plus, RotateCcw } from 'lucide-react'
 import { AgentLogo } from './AgentLogos'
 import { AGENTS, ANSWER, CONCLUSION, EDIT, FOLLOW_UP, INTRO, PLAN, QUESTION, useAgent } from './agent-context'
 
@@ -80,6 +80,8 @@ export function ContextFlow() {
   const [pulses, setPulses] = useState<{ id: string; d: string; dur: number }[]>([])
   // the mini chat: idle (prompt ready) -> sent (balls flying, get_context) -> answered
   const [phase, setPhase] = useState<'idle' | 'sent' | 'called' | 'answered'>('idle')
+  // a play screen over the demo until the visitor starts it: says it's interactive, and Play runs the first question
+  const [cover, setCover] = useState<'on' | 'leaving' | 'off'>('on')
   /** bumps each time the hint should pulse */
   const [nudge, setNudge] = useState(0)
   const phaseRef = useRef(phase)
@@ -310,6 +312,22 @@ export function ContextFlow() {
         <span className="traffic" aria-hidden="true"><i /><i /><i /></span>
         <span className="pointer-events-none absolute inset-x-0 text-center text-[13px] text-muted-foreground">Interactive demo</span>
       </div>
+
+      {cover !== 'off' && (
+        <button
+          type="button"
+          data-zoom-fade
+          data-state={cover}
+          onClick={() => { setCover('leaving'); window.setTimeout(() => { setCover('off'); send() }, 320) }}
+          className="demo-cover group absolute inset-x-0 bottom-0 top-11 z-30 flex flex-col items-center justify-center gap-4"
+          aria-label="Play the interactive demo"
+        >
+          <span className="demo-play flex h-16 w-16 items-center justify-center rounded-full">
+            <Play className="ml-1 h-6 w-6" fill="currentColor" aria-hidden="true" />
+          </span>
+          <span className="text-[15px] font-medium text-foreground">Interactive Demo</span>
+        </button>
+      )}
 
       <div className="grid gap-8 p-5 sm:p-6 xl:grid-cols-[minmax(0,370px)_minmax(0,1fr)] xl:items-center xl:gap-10">
         {/* The chat in the agent in focus: the user's side, and the proof the agent used ConFuse.
