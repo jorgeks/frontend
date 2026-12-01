@@ -923,3 +923,6 @@
 .kl-wall[data-wall="ink"] { background: radial-gradient(60% 80% at 80% 10%, hsl(322 55% 30%) 0%, transparent 60%), radial-gradient(70% 90% at 10% 90%, hsl(280 45% 22%) 0%, transparent 65%), linear-gradient(160deg, hsl(300 30% 12%), hsl(322 40% 16%)); }
 /* Countdown digits like Apple's Clock and Calendar widgets: SF Pro on Apple devices, Inter Tight with tabular figures elsewhere */
 .clock-digits { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-sans), system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+/* preview: soft dune light behind the problem scene (same palette as the Knowledge Layer wallpaper) */
+.story-dune { background: radial-gradient(45% 55% at 0% 100%, hsl(24 80% 74% / .28), transparent 70%), radial-gradient(40% 50% at 100% 0%, hsl(40 90% 80% / .3), transparent 70%); }
+.dark .story-dune { background: radial-gradient(45% 55% at 0% 100%, hsl(20 60% 30% / .3), transparent 70%), radial-gradient(40% 50% at 100% 0%, hsl(35 60% 25% / .3), transparent 70%); }

@@ -73,18 +73,32 @@ function Dots() {
   )
 }
 
-function Sentence() {
+function Sentence({ tone }: { tone: string | null }) {
+  if (!tone) {
+    return (
+      <div className="max-w-[500px]">
+        <p className="text-xl leading-snug text-muted-foreground">
+          <b className="font-medium text-foreground">84%</b> use AI coding tools.{' '}
+          <b className="font-medium text-foreground underline decoration-[hsl(var(--brand))] decoration-2 underline-offset-4">33%</b> trust the output.
+        </p>
+        <Caption className="mt-2" />
+      </div>
+    )
+  }
+  // colour versions: the gap itself in brand magenta, the caption in the body face
   return (
-    <div className="max-w-[500px]">
+    <div className="max-w-[520px]">
       <p className="text-xl leading-snug text-muted-foreground">
         <b className="font-medium text-foreground">84%</b> use AI coding tools.{' '}
-        <b className="font-medium text-foreground underline decoration-[hsl(var(--brand))] decoration-2 underline-offset-4">33%</b> trust the output.
+        {tone === '2'
+          ? <span className="rounded-md bg-[hsl(var(--brand-deep))] px-1.5 py-0.5 text-[hsl(var(--brand-soft))] dark:bg-[hsl(var(--brand)/.18)] dark:text-[hsl(322_100%_81%)]"><b className="font-semibold">33%</b> trust the output.</span>
+          : <><b className="font-semibold text-[hsl(var(--brand-soft))] dark:text-[hsl(322_100%_81%)]">33%</b> trust the output.</>}
       </p>
-      <Caption className="mt-2" />
+      <p className="mt-2 text-[15px] text-subtle">{LINE}</p>
     </div>
   )
 }
 
-export function TrustViz({ v }: { v: string }) {
-  return v === '1' ? <Bars /> : v === '2' ? <Rings /> : v === '3' ? <Dots /> : <Sentence />
+export function TrustViz({ v, tone = null }: { v: string; tone?: string | null }) {
+  return v === '1' ? <Bars /> : v === '2' ? <Rings /> : v === '3' ? <Dots /> : <Sentence tone={tone} />
 }
