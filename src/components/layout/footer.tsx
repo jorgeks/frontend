@@ -53,7 +53,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
 export function Footer() {
   return (
     <footer
-      className="border-t border-border bg-background pb-10 pt-16 text-foreground"
+      className="overflow-hidden border-t border-border bg-background pt-16 text-foreground"
       data-testid="footer"
     >
 
@@ -102,6 +102,11 @@ export function Footer() {
           </p>
 
         </div>
+      </div>
+
+      {/* the wordmark as a closing signature, cut by the page's bottom edge */}
+      <div aria-hidden="true" className="footer-wordmark pointer-events-none mt-10 select-none text-center font-bold leading-[0.8] tracking-[-0.06em]">
+        ConFuse
       </div>
     </footer>
   )

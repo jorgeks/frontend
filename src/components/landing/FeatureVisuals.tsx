@@ -1,5 +1,9 @@
 import { ArrowDownToLine, Binary, Scissors, Waypoints } from 'lucide-react'
 import { SOURCE_CATEGORIES } from './integrations'
+import { Check } from 'lucide-react'
+import { LogoMark } from '@/components/brand/Logo'
+import { AgentLogo } from './AgentLogos'
+import { AGENTS, ANSWER, INTRO, PLAN, QUESTION } from './agent-context'
 
 /**
  * Stage visuals for the feature explorer. Each one takes the selected
@@ -159,43 +163,74 @@ export function SourcesStage({ active }: StageProps) {
 
 /* ── 03 Agent Interface ─────────────────────────────────────────────────── */
 
-const KEY_FOCUS: Record<string, string[]> = {
-  'agent-tool-call': ['chunks', 'entities', 'relationships'],
-  'mcp-server': ['chunks', 'entities', 'relationships'],
-  'grounded-answers': ['chunks'],
-  'multi-domain': ['chunks'],
-  'graph-traversal': ['relationships'],
-  'structured-context': ['chunks', 'entities', 'relationships'],
+/**
+ * The demo's chat, finished: the same task, the get_context call and the
+ * cited reply. Each feature lights the part of it that its copy talks about.
+ */
+const CHAT_FOCUS: Record<string, 'call' | 'cites' | 'agents' | 'all'> = {
+  'agent-tool-call': 'call',
+  'mcp-server': 'agents',
+  'grounded-answers': 'cites',
+  'multi-domain': 'cites',
+  'graph-traversal': 'call',
+  'structured-context': 'all',
 }
 
 export function ToolStage({ active }: StageProps) {
-  const on = KEY_FOCUS[active] ?? []
-  const key = (s: string) => (
-    <span className="stage-key" data-on={on.includes(s)}>&quot;{s}&quot;</span>
-  )
+  const on = CHAT_FOCUS[active] ?? 'all'
+  const lit = (part: 'call' | 'cites' | 'agents') => on === 'all' || on === part
   return (
     <div className="space-y-4">
-      <div className="overflow-hidden rounded-[10px] border border-border bg-card font-mono text-[12.5px] leading-[1.75] shadow-card">
-        <div className="flex items-center justify-between border-b border-border px-4 py-2 text-xs text-subtle">
-          <span>MCP · get_context</span>
-          <span>structured</span>
+      <div data-app="cursor" className="cf-chat overflow-hidden rounded-[12px] border border-border bg-card text-[12.5px] leading-snug shadow-card">
+        <div className="cf-chat-head flex items-center gap-1 border-b border-border px-2.5 py-2 text-[12px] text-muted-foreground">
+          {AGENTS.map((a, i) => (
+            <span
+              key={a}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 transition-[opacity,background-color] duration-300 ${i === 0 ? 'bg-foreground/[0.06] text-foreground' : ''} ${i === 0 || lit('agents') ? 'opacity-100' : 'opacity-0'}`}
+            >
+              <AgentLogo name={a} className="h-3.5 w-3.5" />{a}
+            </span>
+          ))}
         </div>
-        <pre className="overflow-hidden px-4 py-4 text-muted-foreground">
-{`{
-  `}{key('chunks')}{`: [ … ],
-  `}{key('entities')}{`: [ … ],
-  `}{key('relationships')}{`: [ … ]
-}`}
-        </pre>
+        <div className="flex flex-col gap-2.5 px-3.5 py-3">
+          <div className="cf-bubble ml-auto w-fit max-w-[92%] rounded-[10px] px-3 py-2">{QUESTION}</div>
+          <div className="chat-part flex items-center gap-2 rounded-[12px] border border-border px-3 py-2 font-mono text-[11px]" data-on={lit('call')}>
+            <LogoMark className="h-[13px] w-auto text-foreground" />
+            <span className="text-foreground">ConFuse · get_context</span>
+            <span className="ml-auto flex items-center gap-2.5 text-foreground">
+              {SOURCE_CATEGORIES.map((c) => (
+                <span key={c.id} title={c.name} className="relative inline-flex">
+                  <c.icon className="h-3 w-3" aria-hidden="true" />
+                  <span className="absolute -bottom-[3px] -right-[5px] inline-flex h-[8px] w-[8px] items-center justify-center rounded-full bg-foreground text-background ring-[1.5px] ring-card" aria-hidden="true">
+                    <Check className="h-[6px] w-[6px]" strokeWidth={4} />
+                  </span>
+                </span>
+              ))}
+            </span>
+          </div>
+          <div className="flex gap-2.5">
+            <AgentLogo name="Cursor" className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <p className="text-muted-foreground">{INTRO}</p>
+              {ANSWER.map((l, i) => {
+                const C = SOURCE_CATEGORIES[i].icon
+                return (
+                  <p key={i}>
+                    {l.text}
+                    <span className="chat-part ml-1 inline-flex translate-y-[-1px] items-center gap-1 whitespace-nowrap rounded-md border border-border px-1.5 align-middle font-mono text-[10px] text-muted-foreground" data-on={lit('cites')}>
+                      <C className="h-2.5 w-2.5" aria-hidden="true" />{l.cite}
+                    </span>
+                  </p>
+                )
+              })}
+              <p className="pt-0.5">{PLAN}</p>
+            </div>
+          </div>
+        </div>
       </div>
       {active === 'multi-domain' && (
         <p className="stage-in flex flex-wrap gap-2">
           {['code', 'documentation', 'conversations', 'logs'].map((d) => <span key={d} className={chip}>{d}</span>)}
-        </p>
-      )}
-      {active === 'mcp-server' && (
-        <p className="stage-in flex flex-wrap gap-2">
-          {['Cursor', 'Windsurf', 'Claude Desktop'].map((d) => <span key={d} className={chip}>{d}</span>)}
         </p>
       )}
     </div>

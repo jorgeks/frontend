@@ -91,8 +91,11 @@ export function ProblemSolutionSection() {
           />
 
           {/* live demo: the product walkthrough, Connect → Unify → Ask */}
+          {/* the walkthrough sits on a soft tinted stage, the way Notion frames its product shots */}
           <Reveal className="scroll-mt-24">
-            <div id="live-demo"><LiveDemo /></div>
+            <div className="solution-stage rounded-[24px] p-3 sm:p-6 md:rounded-[32px] md:p-10 lg:p-12">
+              <div id="live-demo"><LiveDemo /></div>
+            </div>
           </Reveal>
         </div>
       </section>
