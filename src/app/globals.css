@@ -2,6 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Wide viewports (big screens, or the browser zoomed out): the page column keeps growing with the
+   window instead of stopping at 1280px, and .fit-k blocks (copy, nav, footer) scale with it. */
+:root { --page: max(1280px, min(90vw, 3600px)); --fit: 1; }
+@media (min-width: 1600px) { :root { --fit: 1.1; } }
+@media (min-width: 1900px) { :root { --fit: 1.25; } }
+@media (min-width: 2240px) { :root { --fit: 1.4; } }
+@media (min-width: 2500px) { :root { --fit: 1.6; } }
+@media (min-width: 3000px) { :root { --fit: 1.9; } }
+@media (min-width: 3600px) { :root { --fit: 2.3; } }
+@media (min-width: 4800px) { :root { --fit: 2.8; } }
+.fit-k, .fit-kids > * { zoom: var(--fit); }
+/* the navbar keeps its 56px (sticky scenes pin under it), so its items grow only as far as it allows */
+.fit-nav > * { zoom: min(var(--fit), 1.4); }
+/* the demo and the Knowledge Layer measure themselves, so only their leaves scale */
+.zin-card > *, .kl-top > *, #live-demo .cf-chat, #live-demo [role="group"], #live-demo div:has(> .cf-core) { zoom: var(--fit); }
+@media (min-width: 1600px) { #live-demo > .grid { grid-template-columns: minmax(0, calc(370px * var(--fit))) minmax(0, 1fr); } }
+
 @layer base {
   * {
     box-sizing: border-box;
@@ -304,7 +321,7 @@
     position: absolute;
     inset: 0 auto 0 50%;
     transform: translateX(-50%);
-    width: min(100% - 16px, 1248px);
+    width: min(100% - 16px, calc(var(--page) - 32px));
     border-left: 1px solid var(--rail);
     border-right: 1px solid var(--rail);
     pointer-events: none;
@@ -369,7 +386,7 @@
     background-color: hsl(var(--brand-mid));
   }
   /* Layout: Muse containers 1280 / 1024 / 768 with a 32px gutter */
-  .container-lg { @apply mx-auto w-full max-w-[1280px] px-4 sm:px-8; }
+  .container-lg { @apply mx-auto w-full px-4 sm:px-8; max-width: var(--page); }
   .container-md { @apply mx-auto w-full max-w-[1024px] px-4 sm:px-8; }
   .container-sm { @apply mx-auto w-full max-w-[768px] px-4 sm:px-8; }
   .section { @apply py-20; }
@@ -929,7 +946,7 @@
 
 /* Unified footer : brand, links, copyright and wordmark on one surface. Colours toned down. */
 .ft { position: relative; z-index: 1; overflow: hidden; color: var(--ft-text); }
-.ft-panel { position: relative; overflow: hidden; margin: 0 auto; max-width: 1216px; }
+.ft-panel { position: relative; overflow: hidden; margin: 0 auto; max-width: calc(var(--page) - 64px); }
 .ft-wordbox { container-type: inline-size; padding: 0 var(--ft-pad); }
 .ft-body { position: relative; display: grid; gap: 36px; }
 .ft-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
@@ -945,8 +962,8 @@
   .ft-copy { align-self: end; padding-bottom: 5px; }
 }
 /* the page closes on a sunrise: the Dune palette of the problem scene and the Knowledge Layer desktop */
-.ft[data-variant="a"] { --ft-ink: hsl(20 30% 14%); --ft-title: hsl(20 30% 14%); --ft-text: hsl(20 15% 32%); --ft-hover: hsl(20 40% 12%); --ft-word: linear-gradient(180deg, hsl(18 45% 40% / .35), hsl(18 45% 40% / .05)); --ft-pad: 40px; padding: 0 32px 32px; }
-.ft[data-variant="a"] .ft-panel { border-radius: 28px; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.08); background: radial-gradient(60% 90% at 100% 0%, hsl(40 90% 86% / .9) 0%, transparent 70%), radial-gradient(70% 90% at 0% 110%, hsl(24 80% 78% / .75) 0%, transparent 70%), radial-gradient(50% 70% at 85% 110%, hsl(12 70% 78% / .55) 0%, transparent 70%), linear-gradient(180deg, hsl(36 60% 96%), hsl(26 60% 92%)); }
+.ft[data-variant="a"] { --ft-ink: hsl(20 30% 14%); --ft-title: hsl(20 30% 14%); --ft-text: hsl(20 15% 32%); --ft-hover: hsl(20 40% 12%); --ft-word: linear-gradient(180deg, hsl(18 45% 40% / .35), hsl(18 45% 40% / .05)); --ft-pad: calc(40px * var(--fit)); padding: 0 32px 32px; }
+.ft[data-variant="a"] .ft-panel { border-radius: calc(28px * var(--fit)); box-shadow: inset 0 0 0 .5px rgba(0,0,0,.08); background: radial-gradient(60% 90% at 100% 0%, hsl(40 90% 86% / .9) 0%, transparent 70%), radial-gradient(70% 90% at 0% 110%, hsl(24 80% 78% / .75) 0%, transparent 70%), radial-gradient(50% 70% at 85% 110%, hsl(12 70% 78% / .55) 0%, transparent 70%), linear-gradient(180deg, hsl(36 60% 96%), hsl(26 60% 92%)); }
 .dark .ft[data-variant="a"] { --ft-ink: #fff; --ft-title: #fff; --ft-text: hsl(25 15% 78%); --ft-hover: #fff; --ft-word: linear-gradient(180deg, hsl(25 40% 80% / .35), hsl(25 40% 80% / .05)); }
 .dark .ft[data-variant="a"] .ft-panel { background: radial-gradient(60% 90% at 100% 0%, hsl(35 60% 22% / .8) 0%, transparent 70%), radial-gradient(70% 90% at 0% 110%, hsl(20 60% 26% / .7) 0%, transparent 70%), linear-gradient(180deg, hsl(25 15% 10%), hsl(20 20% 12%)); }
 .ft[data-variant="a"] .ft-body { padding: 40px 40px 34px; }

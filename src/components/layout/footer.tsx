@@ -55,7 +55,7 @@ type Variant = 'a'
 /** Brand, links and copyright as one block; the colours come from the variant's CSS variables. */
 function FooterBody() {
   return (
-    <div className="ft-body">
+    <div className="ft-body fit-k">
       <div className="ft-brand">
         <Link href="/" className="ft-home inline-flex items-center rounded-sm" data-testid="footer-brand">
           <Logo markClassName="h-7 text-[color:var(--ft-ink)]" wordClassName="text-2xl text-[color:var(--ft-ink)]" />

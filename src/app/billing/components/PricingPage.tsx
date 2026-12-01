@@ -75,7 +75,7 @@ export function PricingPage() {
         <section className="relative overflow-hidden pt-44 pb-24">
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-glow-top" />
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid" />
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div className="fit-k relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <Badge variant="brand" className="w-fit mx-auto mb-4">
               Simple & Transparent Pricing
             </Badge>
@@ -90,7 +90,7 @@ export function PricingPage() {
         </section>
 
         <section className="pb-20">
-          <div className="container-lg">
+          <div className="container-lg fit-kids">
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {plans.map((plan, index) => (
                 <Card 
@@ -148,7 +148,7 @@ export function PricingPage() {
         </section>
 
         <section className="py-16">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="fit-k max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold text-foreground mb-4">
                 Frequently Asked Questions

@@ -26,7 +26,7 @@ export default async function DocumentationIndex() {
         <section className="relative overflow-hidden pt-28 pb-24">
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-glow-top" />
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid" />
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="fit-k relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center space-y-8">
               <div className="inline-flex items-center px-4 py-1.5 border border-brand-mid bg-brand-deep/60 text-foreground rounded-[20px] mx-auto">
                 <BookOpen className="w-4 h-4 mr-2 text-brand-soft" />
@@ -43,7 +43,7 @@ export default async function DocumentationIndex() {
         </section>
 
         <section className="pb-20">
-          <div className="container-lg">
+          <div className="container-lg fit-kids">
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {docs.map((doc) => (
                 <Link key={doc.slug} href={`/docs/${doc.slug}`}>

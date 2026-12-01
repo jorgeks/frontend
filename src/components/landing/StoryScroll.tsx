@@ -16,8 +16,9 @@ import { TrustLine } from './TrustLine'
  * this leads straight into the launch offer. The scroll drives every position.
  */
 const PROBLEMS = ['Knowledge is scattered', 'AI that guesses', 'Onboarding takes weeks', 'Answers go stale']
-// macOS system colours, one per source pile (repos, docs, conversations, logs)
-const PILE_COLOURS = ['#0A84FF', '#FF9F0A', '#30D158', '#BF5AF2']
+// four piles, one per source category; they start close together and pull apart as you scroll
+const PILES = [[150, 150], [410, 150], [150, 410], [410, 410]]
+const SPREAD = 0.26
 const W = 560, H = 560
 const clamp = (x: number) => Math.max(0, Math.min(1, x))
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
@@ -40,8 +41,7 @@ function buildDots(): Dot[] {
   const px = g.getImageData(0, 0, W, H).data
   const targets: [number, number][] = []
   for (let y = 0; y < H; y += 7) for (let x = 0; x < W; x += 7) if (px[(y * W + x) * 4 + 3] > 128) targets.push([x, y])
-  // four piles, one per source category, in the corners
-  const piles = [[120, 120], [440, 120], [120, 440], [440, 440]]
+  const piles = PILES
   return targets.map(([tx, ty], i) => {
     const c = i % 4
     // golden-angle spiral inside the pile: no randomness
@@ -81,13 +81,10 @@ export function StoryScroll() {
     const fade = 1
     for (const d of dots.current) {
       const t = ease(clamp((gather - d.d) / 0.65))
-      const ox = (d.sx - W / 2) * (1 + spread * 0.18), oy = (d.sy - H / 2) * (1 + spread * 0.18)
+      const ox = (d.sx - W / 2) * (1 + spread * SPREAD), oy = (d.sy - H / 2) * (1 + spread * SPREAD)
       const x = W / 2 + ox + (d.tx - W / 2 - ox) * t
       const y = H / 2 + oy + (d.ty - H / 2 - oy) * t
-      g.fillStyle = t < 0.98
-        ? `color-mix(in oklab, ${PILE_COLOURS[d.c]} ${Math.round((1 - t) * 100)}%, hsl(${ink}))`
-        : `hsl(${ink} / ${(0.35 + 0.55 * t) * fade})`
-      g.globalAlpha = (0.55 + 0.4 * t) * fade
+      g.fillStyle = `hsl(${ink} / ${(0.35 + 0.55 * t) * fade})`
       g.beginPath(); g.arc(x, y, 1.6 + t * 0.9, 0, Math.PI * 2); g.fill()
     }
   }, [p])
@@ -99,13 +96,22 @@ export function StoryScroll() {
   const probOn = Math.floor(span(p, 0.03, 0.28) * 4.999)
   const step = p < 0.62 ? -1 : p < 0.68 ? 0 : p < 0.74 ? 1 : 2
   const gathered = span(p, 0.3, 0.6)
+  // each label stays centred on its pile and just outside it, following the pile as it moves and grows
+  const grow = 1 + ease(span(p, 0.03, 0.28)) * SPREAD
+  const pileR = 6 * Math.sqrt(Math.max(1, dots.current.length / 4))
+  const labelAt = (i: number) => {
+    const [px, py] = PILES[i]
+    const cx = W / 2 + (px - W / 2) * grow, cy = H / 2 + (py - H / 2) * grow
+    const y = cy + (py < H / 2 ? -1 : 1) * (pileR * grow + 16)
+    return { left: `${(cx / W) * 100}%`, top: `${(y / H) * 100}%` }
+  }
 
   return (
     <section ref={wrap} id="features" className="relative border-t border-border" style={{ height: '340vh' }}>
       <div className="sticky top-0 flex h-screen items-center overflow-hidden">
         <div className="story-dune pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="container-lg grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-          <div className="relative min-h-[420px]">
+          <div className="fit-k relative min-h-[420px]">
             <div className="story-swap" data-on={phase === 'problem'}>
               <p className="eyebrow mb-5 text-subtle">The problem</p>
               <h2 className="text-3xl font-normal leading-[1.12] tracking-[-0.02em] md:text-[2.75rem]">Your knowledge is everywhere.<br />And that means it&apos;s nowhere.</h2>
@@ -134,13 +140,13 @@ export function StoryScroll() {
               <OfferCard left={left} />
             </div>
           </div>
-          <div className="relative mx-auto aspect-square w-full max-w-[min(560px,calc(100svh-150px))]">
+          <div className="relative mx-auto aspect-square w-full max-w-[min(calc(560px*var(--fit)),calc(100svh-150px))]">
             <canvas ref={cv} className="absolute inset-0 h-full w-full" aria-hidden="true" />
             {/* each pile is a source category (the logos themselves are in the Dock above) */}
             {SOURCE_CATEGORIES.map((c, i) => (
-              <span key={c.id} className="absolute flex flex-col items-center gap-1.5 text-xs text-muted-foreground transition-opacity duration-300"
-                style={{ left: `${[21, 79, 21, 79][i]}%`, top: `${[5, 5, 95, 95][i]}%`, transform: 'translate(-50%,-50%)', opacity: 1 - gathered * 1.6 }}>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-0.5"><c.icon className="h-3 w-3" aria-hidden="true" style={{ color: PILE_COLOURS[i] }} />{c.name}</span>
+              <span key={c.id} className="fit-k absolute flex flex-col items-center gap-1.5 text-xs text-muted-foreground transition-opacity duration-300"
+                style={{ ...labelAt(i), transform: 'translate(-50%,-50%)', opacity: 1 - gathered * 1.6 }}>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-0.5"><c.icon className="h-3 w-3" aria-hidden="true" />{c.name}</span>
               </span>
             ))}
 

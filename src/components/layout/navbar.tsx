@@ -87,7 +87,7 @@ export function Navbar({ showUserMenu = true, showAuth = true }: { showUserMenu?
       )}
       data-testid="navbar"
     >
-      <div className="container-lg mx-auto flex h-14 w-full max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-8">
+      <div className="container-lg fit-nav mx-auto flex h-14 w-full items-center justify-between gap-4 px-4 sm:px-8">
         <Link
           href="/"
           className={cn('flex items-center gap-2.5 rounded-sm', focusRing)}

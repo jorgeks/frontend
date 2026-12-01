@@ -36,12 +36,12 @@ export function HeroSection() {
   return (
     <section className="relative overflow-x-clip border-b border-border">
       {/* the mark as a faint watermark behind the copy */}
-      <div aria-hidden="true" className="hero-watermark pointer-events-none absolute inset-x-0 top-0 h-[560px] overflow-hidden md:h-[900px]">
+      <div aria-hidden="true" className="hero-watermark fit-k pointer-events-none absolute inset-x-0 top-0 h-[560px] overflow-hidden md:h-[900px]">
         <LogoMark className="absolute left-1/2 top-[-30px] h-auto w-[760px] -translate-x-[46%] text-foreground opacity-[0.04] dark:opacity-[0.03] md:top-[-60px] md:w-[1250px]" />
       </div>
 
       <div className="container-lg relative pt-10 md:pt-20 lg:pt-24">
-        <div className="relative flex flex-col items-center text-center">
+        <div className="fit-k relative flex flex-col items-center text-center">
           <LaunchBadge />
 
           <h1
