@@ -122,7 +122,7 @@ export function StoryScroll() {
               <ul className="story-swap space-y-3 [grid-area:1/1]" data-on={!statOn}>
                 {PROBLEMS.map((t, i) => (
                   <li key={t} className="story-row flex items-baseline gap-4 text-lg" data-on={i < probOn}>
-                    <span className={`font-mono text-sm text-[hsl(var(--brand-soft))]`}>0{i + 1}</span>{t}
+                    <span className="font-mono text-sm text-foreground">0{i + 1}</span>{t}
                   </li>
                 ))}
               </ul>
