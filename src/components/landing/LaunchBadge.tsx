@@ -8,7 +8,7 @@ import { ChevronRight } from 'lucide-react'
  * Launch week offer: 2 months of Pro free, for one week.
  * End of the offer; after it the badge goes back to the "Now live" line.
  */
-export const OFFER_ENDS = new Date('2026-12-08T23:59:59+01:00')
+export const OFFER_ENDS = new Date('2026-12-07T23:59:59+08:00')
 
 const pad = (n: number) => String(n).padStart(2, '0')
 

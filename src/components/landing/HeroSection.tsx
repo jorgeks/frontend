@@ -60,7 +60,7 @@ export function HeroSection() {
             Stop babysitting your agents. Stop re-explaining.
           </h2>
           <p
-            className="rise mt-3 max-w-[600px] text-[15px] leading-relaxed text-muted-foreground sm:text-base md:text-[17px]"
+            className="rise mt-3 max-w-[600px] text-balance text-[15px] leading-relaxed text-muted-foreground sm:text-base md:text-[17px]"
             style={{ ['--d' as string]: '260ms' }}
           >
             Your repositories, docs, conversations and logs, connected in one
