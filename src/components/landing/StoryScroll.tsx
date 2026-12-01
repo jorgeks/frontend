@@ -80,7 +80,8 @@ export function StoryScroll() {
   useEffect(() => {
     dots.current = buildDots()
     const onScroll = () => {
-      const r = wrap.current!.getBoundingClientRect()
+      if (!wrap.current) return
+      const r = wrap.current.getBoundingClientRect()
       setP(clamp(-r.top / (r.height - window.innerHeight)))
     }
     onScroll()
