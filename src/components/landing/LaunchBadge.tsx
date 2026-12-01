@@ -49,7 +49,7 @@ export function LaunchBadge() {
   }
 
   const time = <span className="inline-block min-w-[10.5ch] text-center tabular-nums">{left === null ? '\u00a0' : format(left)}</span>
-  const label = 'Early access: get 2 months of Pro, free. Limited spots.'
+  const label = 'Early access: get 2 months of Pro, free. Limited time.'
   const arrow = <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
   const green = 'text-[hsl(142_72%_32%)] dark:text-[hsl(142_70%_58%)]'
 
@@ -62,7 +62,7 @@ export function LaunchBadge() {
         Early access
       </span>
       <span className="hidden h-3.5 w-px shrink-0 bg-border sm:block" aria-hidden="true" />
-      <span className="min-w-0 truncate text-muted-foreground">Get <b className="font-semibold text-foreground">2 months of Pro, free</b>. Limited spots.</span>
+      <span className="min-w-0 truncate text-muted-foreground">Get <b className="font-semibold text-foreground">2 months of Pro, free</b>. Limited time.</span>
       <span className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full h-[30px] px-3 font-mono text-[12.5px] bg-foreground/[.06] text-foreground dark:bg-foreground/10`} aria-label="Time left in the offer">{time}{arrow}</span>
     </Link>
   )

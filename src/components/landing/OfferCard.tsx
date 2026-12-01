@@ -54,7 +54,7 @@ export function OfferCard({ left }: { left: number | null }) {
   return (
     <div>
       <span className="notif inline-flex items-center rounded-full px-3.5 py-1.5"><EarlyAccess /></span>
-      <h2 className="mt-5 text-3xl font-normal leading-[1.12] tracking-[-0.02em] md:text-[2.75rem]">Get 2 months of Pro, free.<br /><span className="text-muted-foreground">Limited spots.</span></h2>
+      <h2 className="mt-5 text-3xl font-normal leading-[1.12] tracking-[-0.02em] md:text-[2.75rem]">Get 2 months of Pro, free.<br /><span className="text-muted-foreground">Limited time.</span></h2>
       <div className="notif mt-7 inline-flex rounded-[22px] p-2"><Countdown left={left} tile="bg-foreground/[.04] dark:bg-foreground/[.06]" /></div>
       <div className="mt-7"><Buttons secondaryClass="notif inline-flex h-11 items-center rounded-full px-5 text-[15px]" /></div>
     </div>
