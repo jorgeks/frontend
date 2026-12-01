@@ -79,7 +79,9 @@ export function ZoomInto({ children, end }: { children: React.ReactNode; end?: R
       st.style.transform = ''
       stageH = st.offsetHeight
       const vh = window.innerHeight
-      top = Math.max(64, (vh - stageH) / 2)
+      // centred under the navbar when it fits; when the stage is taller than the screen, pin it with its
+      // bottom in view instead, so the whole demo (chat input and Send included) can be seen before the push
+      top = stageH <= vh - 64 - 16 ? Math.max(64, (vh - stageH) / 2) : vh - 16 - stageH
       pn.style.top = `${top}px`
       // the end frame fills the viewport under the navbar while the stage is pinned
       ov.style.top = `${64 - top}px`
