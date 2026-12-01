@@ -10,7 +10,7 @@ import { INTEGRATIONS, SOURCE_CATEGORIES } from './integrations'
  */
 const CLOUD = SOURCE_CATEGORIES.find((c) => c.id === 'logs')!.items.map((i) => ({ src: i.icon!, dark: i.iconDark, name: i.label }))
 const APPS: { src: string; dark?: string; name: string }[] = [...INTEGRATIONS.map((l) => ({ src: l.src, name: l.name })), ...CLOUD]
-const BASE = 44, MAX = 72, REACH = 120, GAP = 8
+const BASE = 32, MAX = 56, REACH = 96, GAP = 6
 /** Follow speed per frame: the tiles ease towards their size instead of snapping, like the real Dock. */
 const EASE = 0.28
 
@@ -81,14 +81,14 @@ export function IntegrationsDock({ className = '' }: { className?: string }) {
   return (
     <div
       ref={shelf}
-      className={`dock relative inline-flex h-[44px] max-w-full items-end gap-1.5 overflow-visible rounded-[20px] px-2 pb-1.5 sm:h-[60px] sm:gap-2 ${className}`}
-      style={{ ['--s0' as string]: `${small ? 30 : BASE}px` }}
+      className={`dock relative inline-flex h-[34px] max-w-full items-end gap-1 overflow-visible rounded-[14px] px-1.5 pb-1 sm:h-[44px] sm:gap-1.5 sm:rounded-[16px] sm:pb-1.5 ${className}`}
+      style={{ ['--s0' as string]: `${small ? 26 : BASE}px` }}
       role="group"
       aria-label="Integrations"
     >
       {APPS.map((a, i) => (
         <div key={a.name} ref={(el) => { items.current[i] = el }} className="dock-item group relative flex shrink-0 flex-col items-center">
-          <span className="dock-tip pointer-events-none absolute -top-9 whitespace-nowrap rounded-md px-2 py-0.5 text-xs">{a.name}</span>
+          <span className="dock-tip pointer-events-none absolute -top-8 whitespace-nowrap rounded-md px-2 py-0.5 text-xs">{a.name}</span>
           <span className="dock-tile flex items-center justify-center rounded-[22%]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={a.src} alt={a.name} className={`h-[56%] w-[56%] object-contain ${/(github|notion)\.png$/.test(a.src) ? 'dark:invert-0 invert' : ''} ${a.dark ? 'dark:hidden' : ''}`} />
