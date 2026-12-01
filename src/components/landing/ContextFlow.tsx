@@ -82,12 +82,6 @@ export function ContextFlow() {
   const [phase, setPhase] = useState<'idle' | 'sent' | 'called' | 'answered'>('idle')
   // a play screen over the demo until the visitor starts it: says it's interactive, and Play runs the first question
   const [cover, setCover] = useState<'on' | 'leaving' | 'off'>('on')
-  // look of the play screen, under review: glass, capsule or hud (`?cover=x` previews another)
-  const [coverLook, setCoverLook] = useState<'glass' | 'capsule' | 'hud'>('glass')
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get('cover')
-    if (q === 'glass' || q === 'capsule' || q === 'hud') setCoverLook(q)
-  }, [])
   /** bumps each time the hint should pulse */
   const [nudge, setNudge] = useState(0)
   const phaseRef = useRef(phase)
@@ -324,24 +318,16 @@ export function ContextFlow() {
           type="button"
           data-zoom-fade
           data-state={cover}
-          data-look={coverLook}
           onClick={() => { setCover('leaving'); window.setTimeout(() => { setCover('off'); send() }, 320) }}
           className="demo-cover group absolute inset-x-0 bottom-0 top-11 z-30 flex items-center justify-center"
           aria-label="Play the interactive demo"
         >
-          {coverLook === 'capsule' ? (
-            <span className="cover-capsule inline-flex h-11 items-center gap-2.5 rounded-full pl-4 pr-5 text-[14px] font-medium">
-              <Play className="h-4 w-4" fill="currentColor" aria-hidden="true" />
-              Interactive Demo
-            </span>
-          ) : (
             <span className="cover-panel flex flex-col items-center gap-3">
               <span className="cover-play flex h-16 w-16 items-center justify-center rounded-full">
                 <Play className="ml-1 h-6 w-6" fill="currentColor" aria-hidden="true" />
               </span>
               <span className="cover-label text-[13px] font-medium">Interactive Demo</span>
             </span>
-          )}
         </button>
       )}
 

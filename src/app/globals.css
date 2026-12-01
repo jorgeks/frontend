@@ -870,22 +870,13 @@
 /* play screen over the interactive demo: the demo blurred behind it, macOS materials for the control */
 .demo-cover { background: hsl(var(--background) / .3); backdrop-filter: blur(8px) saturate(1.2); -webkit-backdrop-filter: blur(8px) saturate(1.2); transition: opacity .3s cubic-bezier(.4,0,.2,1); }
 .demo-cover[data-state="leaving"] { opacity: 0; }
-.demo-cover .cover-panel, .demo-cover .cover-capsule, .demo-cover .cover-play { transition: transform .2s cubic-bezier(.23,1,.32,1); }
-.demo-cover:active .cover-panel, .demo-cover:active .cover-capsule { transform: scale(.97); }
+.demo-cover .cover-panel, .demo-cover .cover-play { transition: transform .2s cubic-bezier(.23,1,.32,1); }
+.demo-cover:active .cover-panel { transform: scale(.97); }
 /* glass: a frosted white disc (vibrancy), dark glyph, the label on a small frosted capsule */
-.demo-cover[data-look="glass"] .cover-play { color: hsl(0 0% 12%); background: hsl(0 0% 100% / .62); backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8); box-shadow: inset 0 0 0 .5px hsl(0 0% 0% / .12), 0 8px 24px -8px rgba(0,0,0,.25); }
-.demo-cover[data-look="glass"]:hover .cover-play { transform: scale(1.05); }
-.demo-cover[data-look="glass"] .cover-label { color: hsl(0 0% 12%); background: hsl(0 0% 100% / .62); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: inset 0 0 0 .5px hsl(0 0% 0% / .1); border-radius: 9999px; padding: 4px 12px; }
-.dark .demo-cover[data-look="glass"] .cover-play, .dark .demo-cover[data-look="glass"] .cover-label { color: #fff; background: hsl(0 0% 30% / .5); box-shadow: inset 0 0 0 .5px hsl(0 0% 100% / .15), 0 8px 24px -8px rgba(0,0,0,.5); }
-/* capsule: one frosted button, like a macOS control */
-.cover-capsule { color: hsl(0 0% 12%); background: hsl(0 0% 100% / .7); backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8); box-shadow: inset 0 0 0 .5px hsl(0 0% 0% / .12), 0 8px 24px -8px rgba(0,0,0,.25); }
-.demo-cover:hover .cover-capsule { transform: scale(1.03); }
-.dark .cover-capsule { color: #fff; background: hsl(0 0% 30% / .5); box-shadow: inset 0 0 0 .5px hsl(0 0% 100% / .15), 0 8px 24px -8px rgba(0,0,0,.5); }
-/* hud: QuickTime's dark translucent panel holding the play button and the label */
-.demo-cover[data-look="hud"] .cover-panel { color: #fff; padding: 18px 26px 14px; border-radius: 16px; background: hsl(0 0% 8% / .55); backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); box-shadow: inset 0 0 0 .5px hsl(0 0% 100% / .12), 0 12px 32px -10px rgba(0,0,0,.4); }
-.demo-cover[data-look="hud"] .cover-play { width: 48px; height: 48px; background: none; }
-.demo-cover[data-look="hud"]:hover .cover-panel { transform: scale(1.03); }
-.demo-cover[data-look="hud"] .cover-label { color: hsl(0 0% 100% / .85); }
+.demo-cover .cover-play { color: hsl(0 0% 12%); background: hsl(0 0% 100% / .62); backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8); box-shadow: inset 0 0 0 .5px hsl(0 0% 0% / .12), 0 8px 24px -8px rgba(0,0,0,.25); }
+.demo-cover:hover .cover-play { transform: scale(1.05); }
+.demo-cover .cover-label { color: hsl(0 0% 12%); background: hsl(0 0% 100% / .62); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: inset 0 0 0 .5px hsl(0 0% 0% / .1); border-radius: 9999px; padding: 4px 12px; }
+.dark .demo-cover .cover-play, .dark .demo-cover .cover-label { color: #fff; background: hsl(0 0% 30% / .5); box-shadow: inset 0 0 0 .5px hsl(0 0% 100% / .15), 0 8px 24px -8px rgba(0,0,0,.5); }
 .menubar { background: hsl(0 0% 100% / .32); backdrop-filter: blur(14px) saturate(1.6); -webkit-backdrop-filter: blur(14px) saturate(1.6); color: hsl(0 0% 8% / .85); }
 .dark .menubar { background: hsl(0 0% 0% / .28); color: hsl(0 0% 100% / .85); }
 .demo-menubar { background: hsl(0 0% 100% / .2); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
