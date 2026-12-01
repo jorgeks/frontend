@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { LOGO_PATH, LOGO_TRANSFORM, LOGO_VIEWBOX } from '@/components/brand/logo-path'
 import { SOURCE_CATEGORIES } from './integrations'
 import { useOfferLeft } from './LaunchBadge'
-import { CHAPTERS } from './LiveDemo'
+import { SolutionPoints } from './SolutionPoints'
 import { OfferCard } from './OfferCard'
 import { TrustLine } from './TrustLine'
 
@@ -127,13 +127,7 @@ export function StoryScroll() {
             <div className="story-swap absolute inset-0" data-on={phase === 'solution'}>
               <p className="eyebrow mb-5 text-subtle">The solution</p>
               <h2 className="text-3xl font-normal leading-[1.12] tracking-[-0.02em] md:text-[2.75rem]">One place that actually<br />knows your stack.</h2>
-              <ol className="mt-8 flex flex-wrap items-baseline gap-x-6 gap-y-2 text-2xl">
-                {CHAPTERS.map((c, i) => (
-                  <li key={c.title} className="story-row flex items-baseline gap-2" data-on={i <= step}>
-                    <span className="font-mono text-sm text-subtle">0{i + 1}</span>{c.title}
-                  </li>
-                ))}
-              </ol>
+              <SolutionPoints step={step} />
             </div>
             {/* the scene ends on the launch offer, next to the mark */}
             <div className="story-swap absolute inset-0" data-on={phase === 'offer'}>
