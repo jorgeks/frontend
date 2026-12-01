@@ -316,7 +316,6 @@ export function ContextFlow() {
       {cover !== 'off' && (
         <button
           type="button"
-          data-zoom-fade
           data-state={cover}
           onClick={() => { setCover('leaving'); window.setTimeout(() => { setCover('off'); send() }, 320) }}
           className="demo-cover group absolute inset-x-0 bottom-0 top-11 z-30 flex items-center justify-center"

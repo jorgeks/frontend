@@ -870,6 +870,8 @@
 /* play screen over the interactive demo: the demo blurred behind it, macOS materials for the control */
 .demo-cover { background: hsl(var(--background) / .3); backdrop-filter: blur(8px) saturate(1.2); -webkit-backdrop-filter: blur(8px) saturate(1.2); transition: opacity .3s cubic-bezier(.4,0,.2,1); }
 .demo-cover[data-state="leaving"] { opacity: 0; }
+/* once the camera starts pushing in, the play screen clears quickly in one go (fading it with the scroll left the label over unblurred text) */
+.zoom-stage[data-zooming="true"] .demo-cover { opacity: 0; pointer-events: none; transition-duration: .18s; }
 .demo-cover .cover-panel, .demo-cover .cover-play { transition: transform .2s cubic-bezier(.23,1,.32,1); }
 .demo-cover:active .cover-panel { transform: scale(.97); }
 /* glass: a frosted white disc (vibrancy), dark glyph, the label on a small frosted capsule */
