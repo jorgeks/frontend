@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from 'react'
 import { BatteryFull, Search, Wifi } from 'lucide-react'
-import { LogoMark } from '@/components/brand/Logo'
 
 /**
  * A macOS menu bar for the desktops the product windows sit on: the app in
- * front (ConFuse, with its mark where the system logo would be), the usual
+ * front (ConFuse), the usual
  * menus, and the status items with the viewer's own clock on the right.
  */
 const MENUS = ['File', 'Edit', 'View', 'Window', 'Help']
@@ -28,8 +27,7 @@ export function MenuBar({ className = '' }: { className?: string }) {
   return (
     <div className={`menubar flex h-7 items-center justify-between px-3 text-[12.5px] sm:px-4 ${className}`} aria-hidden="true">
       <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
-        <LogoMark className="h-3.5 w-auto" />
-        <span className="font-semibold">ConFuse</span>
+        <span className="font-semibold text-[hsl(0_0%_8%/.72)] dark:text-[hsl(0_0%_100%/.78)]">ConFuse</span>
         {MENUS.map((m) => (
           <span key={m} className="hidden md:inline">{m}</span>
         ))}
