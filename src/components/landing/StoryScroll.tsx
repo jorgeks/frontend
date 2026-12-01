@@ -6,6 +6,7 @@ import { SOURCE_CATEGORIES } from './integrations'
 import { useOfferLeft } from './LaunchBadge'
 import { SolutionPoints } from './SolutionPoints'
 import { OfferCard } from './OfferCard'
+import { NowhereHeadline } from './NowhereHeadline'
 import { TrustLine } from './TrustLine'
 
 /**
@@ -114,7 +115,7 @@ export function StoryScroll() {
           <div className="fit-k relative min-h-[420px]">
             <div className="story-swap" data-on={phase === 'problem'}>
               <p className="eyebrow mb-5 text-subtle">The problem</p>
-              <h2 className="text-3xl font-normal leading-[1.12] tracking-[-0.02em] md:text-[2.75rem]">Your context is everywhere.<br />Your context is nowhere.</h2>
+              <h2 className="text-3xl font-normal leading-[1.12] tracking-[-0.02em] md:text-[2.75rem]"><NowhereHeadline on={phase === 'problem'} /></h2>
               <div className="mt-7"><TrustLine /></div>
               <ul className="mt-7 space-y-3">
                 {PROBLEMS.map((t, i) => (
