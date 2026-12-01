@@ -8,6 +8,7 @@ import { featureGroups } from './LandingFeatures'
 import { BrainField } from './BrainField'
 import { LearnMore } from './LearnMore'
 import { MenuBar } from './MenuBar'
+import { IntegrationsDock } from './IntegrationsDock'
 import { Clock, Layers, Link2, Network, Package, Search, type LucideIcon } from 'lucide-react'
 
 const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
@@ -102,7 +103,7 @@ export function InsideConFuse({ compact = false }: { compact?: boolean } = {}) {
 
   return (
     <div ref={ref} data-testid="feature-group-intelligence" className="flex h-full flex-col justify-center py-4">
-      <div className="zin-head mb-6 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end md:gap-16 xl:mb-8">
+      <div className="kl-top zin-head mb-6 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end md:gap-16 xl:mb-8">
         <div>
           <p className="eyebrow mb-3 text-subtle">{group.label}</p>
           <h2 className="text-3xl font-normal leading-[1.15] tracking-[-0.02em] md:text-4xl">{group.title}</h2>
@@ -111,15 +112,15 @@ export function InsideConFuse({ compact = false }: { compact?: boolean } = {}) {
       </div>
 
       {/* the layer as a macOS window on its own wallpaper */}
-      <div className="relative overflow-hidden rounded-[22px] px-3 pt-11 sm:px-6 sm:pt-12 lg:px-9 lg:pt-14">
+      <div className="kl-desk relative overflow-hidden rounded-[22px] px-3 pb-3 pt-11 sm:px-6 sm:pt-12 lg:px-9 lg:pt-14">
       <div className="kl-wall zin-wall pointer-events-none absolute inset-0" data-wall={KL_WALL} aria-hidden="true" />
       <MenuBar className="zin-wall absolute inset-x-0 top-0" />
-      <div className="frame zin-win relative overflow-hidden rounded-b-none bg-card">
+      <div className="frame zin-win relative overflow-hidden bg-card">
         <div className="window-bar relative bg-card/70">
           <span className="traffic" aria-hidden="true"><i /><i /><i /></span>
           <span className="pointer-events-none absolute inset-x-0 text-center text-[13px] text-muted-foreground">{group.label}</span>
         </div>
-        <div className="p-4 sm:p-6 lg:p-7">
+        <div className="kl-body p-4 sm:p-6 lg:p-7">
       <div ref={box} className="relative grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12">
         <svg className="pointer-events-none absolute inset-0 hidden lg:block" width={size.w} height={size.h} viewBox={`0 0 ${size.w || 1} ${size.h || 1}`} aria-hidden="true">
           {lines.map((d, i) => d && (
@@ -140,17 +141,20 @@ export function InsideConFuse({ compact = false }: { compact?: boolean } = {}) {
           />
         </div>
         {!compact && (<>
-        <div className="relative grid gap-3 sm:grid-cols-2 lg:col-start-1 lg:row-start-1 lg:grid-cols-1 lg:gap-4">
+        <div className="kl-col relative grid gap-3 sm:grid-cols-2 lg:col-start-1 lg:row-start-1 lg:grid-cols-1 lg:gap-4">
           {left.map((f, i) => card(f, i))}
         </div>
-        <div className="relative grid gap-3 sm:grid-cols-2 lg:col-start-3 lg:row-start-1 lg:grid-cols-1 lg:gap-4">
+        <div className="kl-col relative grid gap-3 sm:grid-cols-2 lg:col-start-3 lg:row-start-1 lg:grid-cols-1 lg:gap-4">
           {right.map((f, i) => card(f, i + 3))}
         </div>
         </>)}
       </div>
         </div>
       </div>
+      {/* the desktop's Dock: the integrations, as the apps of this Mac */}
+      <div className="zin-wall relative z-10 mt-3 flex justify-center"><IntegrationsDock /></div>
       </div>
+      <p className="zin-wall mt-3 text-center text-sm text-muted-foreground">Integrations</p>
       {compact && (
         <p className="zin-head mt-6 text-center">
           <LearnMore href="/docs/core-concepts" />

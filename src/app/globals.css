@@ -845,6 +845,15 @@
     radial-gradient(70% 80% at 60% 100%, hsl(330 65% 28%) 0%, transparent 65%),
     linear-gradient(160deg, hsl(300 25% 10%), hsl(322 35% 14%));
 }
+/* short laptop screens: the pinned Knowledge Layer desktop (menu bar, window, Dock) must fit under the navbar */
+@media (max-height: 860px) {
+  .zoom-end .kl-top { margin-bottom: 12px; }
+  .zoom-end .kl-desk { padding-top: 38px; }
+  .zoom-end .kl-body { padding: 14px 18px; }
+  .zoom-end .kl-col { gap: 10px; }
+  .zoom-end .zin-card { padding: 10px 14px; }
+  .zoom-end .zin-card p { line-height: 1.45; }
+}
 .menubar { background: hsl(0 0% 100% / .32); backdrop-filter: blur(14px) saturate(1.6); -webkit-backdrop-filter: blur(14px) saturate(1.6); color: hsl(0 0% 8% / .85); }
 .dark .menubar { background: hsl(0 0% 0% / .28); color: hsl(0 0% 100% / .85); }
 .demo-menubar { background: hsl(0 0% 100% / .2); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }

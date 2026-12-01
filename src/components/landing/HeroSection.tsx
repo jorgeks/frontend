@@ -10,7 +10,6 @@ import { ZoomInto } from "./ZoomInto";
 import { InsideConFuse } from "./InsideConFuse";
 import { INTEGRATIONS, iconTone } from "./integrations";
 import { HeroThread } from "./HeroThread";
-import { IntegrationsDock } from "./IntegrationsDock";
 import { LaunchBadge } from "./LaunchBadge";
 import { LogoMark } from "@/components/brand/Logo";
 
@@ -92,8 +91,7 @@ export function HeroSection() {
           </ZoomInto>
         </div>
 
-        {/* integrations as a macOS Dock */}
-        <div className="mt-10 pb-14 md:mt-14 md:pb-16"><IntegrationsDock /></div>
+        <div className="pb-14 md:pb-16" />
       </div>
 
       <DemoModal
