@@ -5,9 +5,8 @@ import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { HeroSection } from "@/components/landing/HeroSection";
-import { ProblemSolutionSection } from "@/components/landing/ProblemSolutionSection";
-import { ProductSummary } from "@/components/landing/ProductSummary";
-import { WhyConFuseSection } from "@/components/landing/WhyConFuseSection";
+import { StoryScroll } from "@/components/landing/StoryScroll";
+import { ClosingOffer } from "@/components/landing/OfferBand";
 import { CTASection } from "@/components/landing/CTASection";
 import { useAuth } from '@/contexts/auth'
 import { AgentProvider } from "@/components/landing/agent-context";
@@ -39,10 +38,8 @@ export default function Home() {
       <AgentProvider>
       <main>
         <HeroSection />
-        <ProblemSolutionSection />
-        <ProductSummary />
-        <WhyConFuseSection />
-        <CTASection />
+        <StoryScroll />
+        <ClosingOffer fallback={<CTASection />} />
       </main>
       </AgentProvider>
       <Footer />

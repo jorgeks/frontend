@@ -12,22 +12,26 @@ export const OFFER_ENDS = new Date('2026-12-07T23:59:59+08:00')
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-function format(ms: number) {
+export function format(ms: number) {
   const s = Math.floor(ms / 1000)
   const d = Math.floor(s / 86400)
   return `${d}d ${pad(Math.floor(s / 3600) % 24)}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`
 }
 
-export function LaunchBadge() {
-  // null until mounted, so the server and the first client render agree
+/** Milliseconds left in the offer; null until mounted, so the server and the first client render agree. */
+export function useOfferLeft() {
   const [left, setLeft] = useState<number | null>(null)
-
   useEffect(() => {
     const tick = () => setLeft(OFFER_ENDS.getTime() - Date.now())
     tick()
     const id = window.setInterval(tick, 1000)
     return () => window.clearInterval(id)
   }, [])
+  return left
+}
+
+export function LaunchBadge() {
+  const left = useOfferLeft()
 
   const base =
     'rise group inline-flex max-w-full items-center gap-3 rounded-full border border-border bg-card text-sm text-muted-foreground transition-colors duration-150 hover:border-foreground/20'

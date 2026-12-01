@@ -847,3 +847,12 @@
 
 /* hero watermark: the mark fades out before the live demo */
 .hero-watermark { -webkit-mask-image: linear-gradient(#000 55%, transparent 95%); mask-image: linear-gradient(#000 55%, transparent 95%); }
+
+/* Story scroll: the problem's piles gather into the mark */
+.story-swap { transition: opacity .5s cubic-bezier(.32,.72,0,1), transform .5s cubic-bezier(.32,.72,0,1); }
+.story-swap[data-on="false"] { opacity: 0; transform: translateY(12px); pointer-events: none; }
+.story-row { transition: opacity .4s cubic-bezier(.4,0,.2,1); }
+.story-row[data-on="false"] { opacity: .3; }
+/* Launch offer band: the hero badge's offer as the page's closing call to action */
+.offer-band { background: radial-gradient(90% 140% at 100% 0%, hsl(322 70% 94%) 0%, hsl(var(--card)) 60%); }
+.dark .offer-band { background: radial-gradient(90% 140% at 100% 0%, hsl(322 40% 16%) 0%, hsl(var(--card)) 60%); }

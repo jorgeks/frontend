@@ -42,6 +42,18 @@ ConFuse is built around the idea that an answer is only useful if you can see
 
 ## Why teams choose ConFuse
 
+### Grounded answers, with receipts
+
+Every answer points back to the exact source it came from — no guessing, no vibes, just citations you can click.
+
+### Always current
+
+Change lands in your stack, context updates with it. What you ask today reflects what's true today.
+
+### Private by design
+
+Your data stays yours: scoped access, row-level security, and explicit permissions for every agent and teammate.
+
 ### Built for agents and humans
 
 The same trusted context serves your dashboard and the AI agents wired into your workflow — one truth, two audiences.
