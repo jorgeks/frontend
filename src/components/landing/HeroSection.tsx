@@ -12,6 +12,9 @@ import { INTEGRATIONS, iconTone } from "./integrations";
 import { HeroThread } from "./HeroThread";
 import { LogoMark } from "@/components/brand/Logo";
 
+/** Copies of the logo set per half of the marquee track (one set is ~820px), so each half is wider than the screen. */
+const MARQUEE_COPIES = 3
+
 /**
  * Hero: centred headline, pitch and CTAs over a faint watermark of the mark, then the
  * interactive product scene (sources -> ConFuse -> agents) as the visual,
@@ -111,16 +114,17 @@ export function HeroSection() {
           <p className="mb-6 text-center text-sm text-muted-foreground">
             Integrations
           </p>
-          <div className="marquee overflow-hidden" aria-label="Integrations">
+          {/* full-bleed strip; each half repeats the set so it is wider than any screen, and -50% loops seamlessly */}
+          <div className="marquee relative left-1/2 w-screen -translate-x-1/2 overflow-hidden" aria-label="Integrations">
             <ul className="marquee-track flex w-max gap-12 pr-12">
-              {[...INTEGRATIONS, ...INTEGRATIONS].map((logo, i) => (
+              {Array.from({ length: MARQUEE_COPIES * 2 }, () => INTEGRATIONS).flat().map((logo, i) => (
                 <li
                   key={`${logo.name}-${i}`}
                   aria-hidden={i >= INTEGRATIONS.length ? true : undefined}
                   className="flex items-center gap-3 text-[15px] font-medium text-muted-foreground opacity-70 grayscale transition duration-200 hover:opacity-100 hover:grayscale-0"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={logo.src} alt="" className={`h-6 w-6 object-contain ${iconTone(logo.src)}`} loading="lazy" />
+                  <img src={logo.src} alt="" className={`h-6 w-6 object-contain ${iconTone(logo.src)}`} />
                   {logo.name}
                 </li>
               ))}
