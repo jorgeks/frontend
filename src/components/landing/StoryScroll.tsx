@@ -3,9 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { LOGO_PATH, LOGO_TRANSFORM, LOGO_VIEWBOX } from '@/components/brand/logo-path'
 import { SOURCE_CATEGORIES } from './integrations'
-import { format, useOfferLeft } from './LaunchBadge'
-import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import { useOfferLeft } from './LaunchBadge'
 import { CHAPTERS } from './LiveDemo'
 import { OfferCard } from './OfferCard'
 
@@ -16,22 +14,7 @@ import { OfferCard } from './OfferCard'
  * Deliberately short: the hero, demo and zoom already explain the product, so
  * this leads straight into the launch offer. The scroll drives every position.
  */
-const PROBLEMS_OLD = ['Knowledge is scattered', 'AI that guesses', 'Onboarding takes weeks', 'Answers go stale']
-// deck v9: the site's four problems merged with the deck's (loops, decisions)
-const PROBLEMS_NEW = ['Knowledge is scattered', 'Duplicated work loops', 'Context-lacking decisions', 'Answers go stale']
-
-/** The deck's trust gap: two figures and the line that ties them together. */
-function TrustGap({ className = '' }: { className?: string }) {
-  return (
-    <div className={className}>
-      <div className="flex items-end gap-8">
-        <p className="leading-none"><span className="block text-[2.5rem] tabular-nums tracking-[-0.03em] md:text-[3.25rem]">84%</span><span className="mt-2 block text-[15px] text-muted-foreground">use AI coding tools</span></p>
-        <p className="leading-none"><span className="block text-[2.5rem] tabular-nums tracking-[-0.03em] text-[hsl(var(--brand-soft))] md:text-[3.25rem]">33%</span><span className="mt-2 block text-[15px] text-muted-foreground">trust the output</span></p>
-      </div>
-      <p className="mt-4 font-mono text-[12px] text-subtle">A trust gap better models won&apos;t fix.</p>
-    </div>
-  )
-}
+const PROBLEMS = ['Knowledge is scattered', 'AI that guesses', 'Onboarding takes weeks', 'Answers go stale']
 const W = 560, H = 560
 const clamp = (x: number) => Math.max(0, Math.min(1, x))
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
@@ -69,13 +52,6 @@ export function StoryScroll() {
   const cv = useRef<HTMLCanvasElement>(null)
   const dots = useRef<Dot[]>([])
   const [p, setP] = useState(0)
-  // preview: ?trust=a puts the trust gap above the title, ?trust=b between title and list
-  const [trust, setTrust] = useState<string | null>(null)
-  useEffect(() => { setTrust(new URLSearchParams(window.location.search).get('trust')) }, [])
-  const PROBLEMS = trust ? PROBLEMS_NEW : PROBLEMS_OLD
-  // preview: ?offer=a (macOS window) or ?offer=b (glass timer widget)
-  const [offerV, setOfferV] = useState<string | null>(null)
-  useEffect(() => { setOfferV(new URLSearchParams(window.location.search).get('offer')) }, [])
 
   useEffect(() => {
     dots.current = buildDots()
@@ -124,9 +100,7 @@ export function StoryScroll() {
           <div className="relative min-h-[420px]">
             <div className="story-swap" data-on={phase === 'problem'}>
               <p className="eyebrow mb-5 text-subtle">The problem</p>
-              {trust === 'a' && <TrustGap className="mb-8" />}
               <h2 className="text-3xl font-normal leading-[1.12] tracking-[-0.02em] md:text-[2.75rem]">Your knowledge is everywhere.<br />And that means it&apos;s nowhere.</h2>
-              {trust === 'b' && <TrustGap className="mt-8" />}
               <ul className="mt-8 space-y-3">
                 {PROBLEMS.map((t, i) => (
                   <li key={t} className="story-row flex items-baseline gap-4 text-lg" data-on={i < probOn}>
@@ -148,15 +122,7 @@ export function StoryScroll() {
             </div>
             {/* the scene ends on the launch offer, next to the mark */}
             <div className="story-swap absolute inset-0" data-on={phase === 'offer'}>
-              {offerV ? <OfferCard variant={offerV} left={left} /> : <>
-              <p className="font-mono text-[12px] text-[hsl(var(--brand))]">Launch week</p>
-              <h2 className="mt-5 text-3xl font-normal leading-[1.12] tracking-[-0.02em] md:text-[2.75rem]">Get 2 months of Pro, free.<br />This week only.</h2>
-              <p className="mt-6 font-mono text-[15px] tabular-nums text-foreground/80" aria-label="Time left in the offer">{left === null ? '\u00a0' : `${format(left)} left`}</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/auth/login" className="inline-flex h-11 items-center gap-2 rounded-full bg-[hsl(322_55%_30%)] px-5 text-[15px] font-medium text-white dark:bg-[hsl(322_50%_38%)]">Get Launch Offer <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-                <Link href="/pricing" className="inline-flex h-11 items-center rounded-full border border-border bg-card px-5 text-[15px]">View Pricing</Link>
-              </div>
-              </>}
+              <OfferCard left={left} />
             </div>
           </div>
           <div className="relative mx-auto aspect-square w-full max-w-[560px]">

@@ -29,7 +29,7 @@ function Countdown({ left, tile }: { left: number | null; tile: string }) {
     <div className="flex gap-2" aria-label="Time left in the offer">
       {parts(left).map((v, i) => (
         <div key={UNITS[i]} className={`flex w-[62px] flex-col items-center rounded-[12px] py-2 ${tile}`}>
-          <span className="font-mono text-[22px] leading-none tabular-nums">{v}</span>
+          <span className="clock-digits text-[24px] font-semibold leading-none">{v}</span>
           <span className="mt-1.5 text-[11px] text-muted-foreground">{UNITS[i]}</span>
         </div>
       ))}
@@ -49,25 +49,8 @@ function Buttons({ secondaryClass = secondary }: { secondaryClass?: string }) {
   )
 }
 
-/** a: the offer inside a small macOS window. b: open layout with a glass timer widget. */
-export function OfferCard({ variant, left }: { variant: string; left: number | null }) {
-  if (variant === 'a') {
-    return (
-      <div className="frame overflow-hidden">
-        <div className="window-bar relative bg-card/70">
-          <span className="traffic" aria-hidden="true"><i /><i /><i /></span>
-          <span className="pointer-events-none absolute inset-x-0 text-center text-[13px] text-muted-foreground">Launch offer</span>
-        </div>
-        <div className="p-7">
-          <EarlyAccess />
-          <h2 className="mt-4 text-3xl font-normal leading-[1.12] tracking-[-0.02em] md:text-[2.25rem]">Get 2 months of Pro, free.</h2>
-          <p className="mt-2 text-lg text-muted-foreground">Limited spots.</p>
-          <div className="mt-6"><Countdown left={left} tile="bg-foreground/[.05] dark:bg-foreground/[.08]" /></div>
-          <div className="mt-7"><Buttons /></div>
-        </div>
-      </div>
-    )
-  }
+/** The launch offer: green Early access label, headline, a glass timer widget and the two actions. */
+export function OfferCard({ left }: { left: number | null }) {
   return (
     <div>
       <span className="notif inline-flex items-center rounded-full px-3.5 py-1.5"><EarlyAccess /></span>
