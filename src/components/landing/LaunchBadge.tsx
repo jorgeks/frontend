@@ -49,7 +49,7 @@ export function LaunchBadge() {
       <span className="hidden h-3.5 w-px shrink-0 bg-border sm:block" aria-hidden="true" />
       <span className="hidden min-w-0 truncate text-foreground sm:inline">Get 2 months of Pro, free. This week only.</span>
       <span
-        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[hsl(var(--brand))] px-3 py-1 font-mono text-[12.5px] font-medium tabular-nums text-white"
+        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[hsl(322_55%_30%)] px-3 py-1 font-mono dark:bg-[hsl(322_50%_38%)] text-[12.5px] font-medium tabular-nums text-white"
         aria-label="Time left in the offer"
       >
         <span className="min-w-[10.5ch] text-center">{left === null ? ' ' : format(left)}</span>
