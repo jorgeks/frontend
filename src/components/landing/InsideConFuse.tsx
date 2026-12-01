@@ -190,7 +190,10 @@ export function InsideConFuse({ compact = false }: { compact?: boolean } = {}) {
       {/* the desktop's Dock: the integrations, as the apps of this Mac */}
       <div className="zin-wall relative z-10 mt-3 flex justify-center"><IntegrationsDock /></div>
       </div>
-      <p className="zin-wall mt-3 text-center text-sm text-muted-foreground">Integrations</p>
+      {/* the caption hangs from the desktop's bottom edge like the iPhone's notch, upside down */}
+      <div className="zin-wall flex justify-center">
+        <span className="kl-notch relative rounded-b-[14px] px-5 pb-1.5 pt-1 text-[13px] text-muted-foreground">Integrations</span>
+      </div>
       {compact && (
         <p className="zin-head mt-6 text-center">
           <LearnMore href="/docs/core-concepts" />
