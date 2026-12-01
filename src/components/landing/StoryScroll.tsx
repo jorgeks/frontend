@@ -94,7 +94,8 @@ export function StoryScroll() {
   // preview: ?trust=1..4, design options for the 84% / 33% trust gap
   const offerOn = left === null || left > 0
   const phase = p < 0.36 ? 'problem' : offerOn && p >= 0.84 ? 'offer' : 'solution'
-  const probOn = Math.floor(span(p, 0.03, 0.28) * 4.999)
+  const statOn = p < 0.12                       // first the trust stat, then the numbered list in its place
+  const probOn = Math.floor(span(p, 0.13, 0.3) * 4.999)
   const step = p < 0.62 ? -1 : p < 0.68 ? 0 : p < 0.74 ? 1 : 2
   const gathered = span(p, 0.3, 0.6)
   // each label stays centred on its pile and just outside it, following the pile as it moves and grows
@@ -116,14 +117,16 @@ export function StoryScroll() {
             <div className="story-swap" data-on={phase === 'problem'}>
               <p className="eyebrow mb-5 text-subtle">The problem</p>
               <h2 className="text-3xl font-normal leading-[1.12] tracking-[-0.02em] md:text-[2.75rem]"><NowhereHeadline on={phase === 'problem'} /></h2>
-              <div className="mt-7"><TrustLine /></div>
-              <ul className="mt-7 space-y-3">
+              <div className="mt-7 grid">
+              <div className="story-swap [grid-area:1/1]" data-on={statOn}><TrustLine /></div>
+              <ul className="story-swap space-y-3 [grid-area:1/1]" data-on={!statOn}>
                 {PROBLEMS.map((t, i) => (
                   <li key={t} className="story-row flex items-baseline gap-4 text-lg" data-on={i < probOn}>
                     <span className={`font-mono text-sm text-[hsl(var(--brand-soft))]`}>0{i + 1}</span>{t}
                   </li>
                 ))}
               </ul>
+              </div>
             </div>
             <div className="story-swap absolute inset-0" data-on={phase === 'solution'}>
               <p className="eyebrow mb-5 text-subtle">The solution</p>
