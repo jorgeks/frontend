@@ -24,7 +24,7 @@ const clamp = (x: number) => Math.max(0, Math.min(1, x))
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const span = (p: number, a: number, b: number) => clamp((p - a) / (b - a))
 
-type Dot = { sx: number; sy: number; tx: number; ty: number; c: number; d: number; extra: boolean }
+type Dot = { sx: number; sy: number; tx: number; ty: number; c: number; d: number; extra: boolean; hx: number; hy: number; hOff: boolean; st: boolean }
 
 function buildDots(): Dot[] {
   const [vx, vy, vw, vh] = LOGO_VIEWBOX.split(' ').map(Number)
@@ -45,12 +45,52 @@ function buildDots(): Dot[] {
   const perPile = [0, 1, 2, 3].map((c) => targets.filter((_, i) => i % 4 === c).length)
   const icons = ICONS.map((d, c) => iconPoints(d, perPile[c]))
   const seen = [0, 0, 0, 0]
+  const glass = hourglassPoints(targets.length)
   return targets.map(([tx, ty], i) => {
     const c = i % 4, k = seen[c]++, pts = icons[c]
     const extra = k >= pts.length                     // more dots than the icon needs: they appear in flight
     const [ix, iy] = pts[k % pts.length]
-    return { sx: PILES[c][0] + ix, sy: PILES[c][1] + iy, tx, ty, c, d: ((tx + ty) / (W + H)) * 0.35, extra }
+    // at the offer the mark becomes an hourglass: the brain's dots in raster order fill its points in raster order
+    const [hx, hy] = glass[Math.min(i, glass.length - 1)]
+    return { sx: PILES[c][0] + ix, sy: PILES[c][1] + iy, tx, ty, c, d: ((tx + ty) / (W + H)) * 0.35, extra, hx, hy, hOff: i >= glass.length, st: Math.abs(hx - W / 2) < 8 && hy > SAND_TOP && hy < SAND_END }
   })
+}
+
+// the falling stream between the bulbs: its dots loop downwards while the offer is on screen
+const SAND_TOP = H / 2 + 4, SAND_END = 372, SAND_SPEED = 30 // px per second
+
+/** Hourglass for the launch offer (limited time): two bars, the glass walls and its sand, as a halftone. */
+function hourglassPoints(max: number): [number, number][] {
+  const c = document.createElement('canvas')
+  c.width = W; c.height = H
+  const g = c.getContext('2d')!
+  const L = 170, R = 390, T = 70, B = 490, mid = H / 2
+  const glass = new Path2D()
+  glass.moveTo(L + 12, T + 18)
+  glass.bezierCurveTo(L + 12, T + 130, mid - 30, mid - 40, mid - 12, mid)
+  glass.bezierCurveTo(mid - 30, mid + 40, L + 12, B - 130, L + 12, B - 18)
+  glass.lineTo(R - 12, B - 18)
+  glass.bezierCurveTo(R - 12, B - 130, mid + 30, mid + 40, mid + 12, mid)
+  glass.bezierCurveTo(mid + 30, mid - 40, R - 12, T + 130, R - 12, T + 18)
+  glass.closePath()
+  g.fillStyle = '#000'
+  g.fillRect(L - 22, T, R - L + 44, 16)                        // top and bottom bars
+  g.fillRect(L - 22, B - 16, R - L + 44, 16)
+  g.lineWidth = 12; g.lineJoin = 'round'; g.stroke(glass)   // the glass
+  g.save(); g.clip(glass)
+  g.fillRect(0, T + 120, W, mid - T - 120)                    // sand left in the top bulb
+  g.beginPath(); g.moveTo(L, B); g.lineTo(L, B - 60); g.quadraticCurveTo(mid, B - 170, R, B - 60); g.lineTo(R, B); g.fill() // the pile below
+  g.fillRect(mid - 4, mid, 8, B - mid)                         // the falling stream
+  g.restore()
+  const px = g.getImageData(0, 0, W, H).data
+  const at = (step: number) => {
+    const out: [number, number][] = []
+    for (let y = T; y < H; y += step) for (let x = 0; x < W; x += step) if (px[(Math.round(y) * W + Math.round(x)) * 4 + 3] > 128) out.push([x, y])
+    return out
+  }
+  let step = 7, pts = at(step)
+  while (pts.length > max) { step += 0.25; pts = at(step) }   // never more points than the mark has dots
+  return pts
 }
 
 // lucide icons (24-unit paths) of the four source categories, circles written as arcs
@@ -102,30 +142,51 @@ export function StoryScroll() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  const left = useOfferLeft()
+  const offerOn = left === null || left > 0
+
+  const hg = offerOn ? ease(span(p, 0.8, 0.9)) : 0   // at the offer the mark turns into an hourglass
+
   useEffect(() => {
     const c = cv.current; if (!c) return
     const dpr = window.devicePixelRatio || 1
     c.width = W * dpr; c.height = H * dpr
     const g = c.getContext('2d')!
     g.setTransform(dpr, 0, 0, dpr, 0, 0)
-    g.clearRect(0, 0, W, H)
     const ink = getComputedStyle(document.documentElement).getPropertyValue('--foreground').trim()
     const spread = ease(span(p, 0.03, 0.28))           // the piles pull apart
     const gather = span(p, 0.3, 0.6)                // then fly into the mark
-    const fade = 1
-    for (const d of dots.current) {
-      const t = ease(clamp((gather - d.d) / 0.65))
-      const ox = (d.sx - W / 2) * (1 + spread * SPREAD), oy = (d.sy - H / 2) * (1 + spread * SPREAD)
-      const x = W / 2 + ox + (d.tx - W / 2 - ox) * t
-      const y = H / 2 + oy + (d.ty - H / 2 - oy) * t
-      g.fillStyle = `hsl(${ink} / ${(d.extra ? 0.9 * t : 0.35 + 0.55 * t) * fade})`
-      g.beginPath(); g.arc(x, y, 1.6 + t * 0.9, 0, Math.PI * 2); g.fill()
+    const len = SAND_END - SAND_TOP
+    const draw = (secs: number) => {
+      g.clearRect(0, 0, W, H)
+      for (const d of dots.current) {
+        const t = ease(clamp((gather - d.d) / 0.65))
+        const ox = (d.sx - W / 2) * (1 + spread * SPREAD), oy = (d.sy - H / 2) * (1 + spread * SPREAD)
+        const x0 = W / 2 + ox + (d.tx - W / 2 - ox) * t
+        const y0 = H / 2 + oy + (d.ty - H / 2 - oy) * t
+        let hy = d.hy, edge = 1
+        if (d.st && secs > 0) {
+          const k = (d.hy - SAND_TOP + secs * SAND_SPEED) % len
+          const u = k / len
+          hy = SAND_TOP + len * u * u                      // grains accelerate as they fall, so they spread out
+          edge = Math.min(1, u * 8, (1 - u) * 8)            // appear at the neck, sink into the pile
+        }
+        const x = x0 + (d.hx - x0) * hg, y = y0 + (hy - y0) * hg
+        const a = (d.extra ? 0.9 * t : 0.35 + 0.55 * t) * (d.hOff ? 1 - hg : 1) * edge
+        if (a <= 0.01) continue
+        g.fillStyle = `hsl(${ink} / ${a})`
+        g.beginPath(); g.arc(x, y, 1.6 + t * 0.9, 0, Math.PI * 2); g.fill()
+      }
     }
-  }, [p])
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (hg < 0.999 || still) { draw(0); return }
+    let raf = 0
+    const tick = (now: number) => { draw(now / 1000); raf = requestAnimationFrame(tick) }  // page clock: scrolling doesn't restart the sand
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [p, hg])
 
-  const left = useOfferLeft()
   // preview: ?trust=1..4, design options for the 84% / 33% trust gap
-  const offerOn = left === null || left > 0
   const phase = p < 0.36 ? 'problem' : offerOn && p >= 0.84 ? 'offer' : 'solution'
   const statOn = p < 0.12                       // first the trust stat, then the numbered list in its place
   const probOn = Math.floor(span(p, 0.13, 0.3) * 4.999)
