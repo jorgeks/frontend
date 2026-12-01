@@ -124,18 +124,32 @@ function iconPoints(d: string, max: number): [number, number][] {
   return pts
 }
 
+// stable stages of the scene (values of p) and the scroll bands that select them
+const STAGE = { icons: 0, list: 0.3, brain: 0.7, hourglass: 0.95 }
+const RATE = 0.34 // p per second while a transition plays: about 0.9 to 1.2 s each
+function stageOf(raw: number, offer: boolean) {
+  if (raw < 0.12) return STAGE.icons      // icons + trust stat, "everywhere"
+  if (raw < 0.36) return STAGE.list       // piles apart + numbered list, "nowhere"
+  if (offer && raw >= 0.84) return STAGE.hourglass
+  return STAGE.brain                      // the mark + the solution
+}
+
 export function StoryScroll() {
   const wrap = useRef<HTMLDivElement>(null)
   const cv = useRef<HTMLCanvasElement>(null)
   const dots = useRef<Dot[]>([])
+  // `raw` follows the scrollbar; `p` is what's drawn. The scene snaps to stable stages, and p plays each transition to its
+  // end on its own, so stopping the scroll never leaves dots or text halfway between two states.
+  const [raw, setRaw] = useState(0)
   const [p, setP] = useState(0)
+  const pRef = useRef(0)
 
   useEffect(() => {
     dots.current = buildDots()
     const onScroll = () => {
       if (!wrap.current) return
       const r = wrap.current.getBoundingClientRect()
-      setP(clamp(-r.top / (r.height - window.innerHeight)))
+      setRaw(clamp(-r.top / (r.height - window.innerHeight)))
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -144,6 +158,22 @@ export function StoryScroll() {
 
   const left = useOfferLeft()
   const offerOn = left === null || left > 0
+
+  useEffect(() => {
+    const target = stageOf(raw, offerOn)
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (still) { pRef.current = target; setP(target); return }
+    let raf = 0, last = performance.now()
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const cur = pRef.current, dir = Math.sign(target - cur)
+      const next = Math.abs(target - cur) <= RATE * dt ? target : cur + dir * RATE * dt
+      pRef.current = next; setP(next)
+      if (next !== target) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [raw, offerOn])
 
   const hg = offerOn ? ease(span(p, 0.8, 0.9)) : 0   // at the offer the mark turns into an hourglass
 
@@ -189,7 +219,7 @@ export function StoryScroll() {
   // preview: ?trust=1..4, design options for the 84% / 33% trust gap
   const phase = p < 0.36 ? 'problem' : offerOn && p >= 0.84 ? 'offer' : 'solution'
   const statOn = p < 0.12                       // first the trust stat, then the numbered list in its place
-  const probOn = Math.floor(span(p, 0.13, 0.3) * 4.999)
+  const probOn = p >= 0.2 ? 4 : 0   // the list lights up row by row (CSS delays) once it's shown
   const step = p < 0.62 ? -1 : p < 0.68 ? 0 : p < 0.74 ? 1 : 2
   // each label stays centred on its pile and just outside it, following the pile as it moves and grows
   return (
@@ -205,7 +235,7 @@ export function StoryScroll() {
               <div className="story-swap [grid-area:1/1]" data-on={statOn}><TrustLine /></div>
               <ul className="story-swap space-y-3 [grid-area:1/1]" data-on={!statOn}>
                 {PROBLEMS.map((t, i) => (
-                  <li key={t} className="story-row flex items-baseline gap-4 text-lg" data-on={i < probOn}>
+                  <li key={t} className="story-row flex items-baseline gap-4 text-lg" data-on={i < probOn} style={{ transitionDelay: i < probOn ? `${200 + i * 160}ms` : '0ms' }}>
                     <span className="font-mono text-sm text-foreground">0{i + 1}</span>{t}
                   </li>
                 ))}
