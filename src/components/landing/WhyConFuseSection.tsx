@@ -34,6 +34,9 @@ const REASONS = [
  * the six reasons as indexed rows with hairlines on the right. No icons, no
  * boxes; hover only shifts colour (Vercel's 0.15s state change).
  */
+/** The three reasons the landing keeps; all six are in Docs (Overview). */
+const KEPT = ['Grounded answers, with receipts', 'Always current', 'Private by design']
+
 export function WhyConFuseSection() {
   return (
     <section className="relative border-t border-border py-20 md:py-24">
@@ -50,7 +53,7 @@ export function WhyConFuseSection() {
         </Reveal>
 
         <div role="list" className="border-b border-border">
-          {REASONS.map((reason, index) => (
+          {REASONS.filter((r) => KEPT.includes(r.title)).map((reason, index) => (
             <Reveal key={reason.title} delay={index * 60}>
               <div role="listitem" className="why-row grid gap-2 border-t border-border py-6 transition-colors duration-300 hover:bg-foreground/[0.025] sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:px-3 md:py-7">
                 <span className="why-idx font-mono text-[2.25rem] leading-none tracking-[-0.04em] text-foreground/85 sm:text-[2.75rem]">0{index + 1}</span>

@@ -1,7 +1,8 @@
 'use client'
 
 import { Reveal } from "./Reveal";
-import { LiveDemo } from "./LiveDemo";
+import { CHAPTERS } from "./LiveDemo";
+import { LearnMore } from "./LearnMore";
 import { ProblemGlyph, type GlyphKind } from "./ProblemGlyph";
 
 const PROBLEMS = [
@@ -58,9 +59,6 @@ export function ProblemSolutionSection() {
           <SectionHeading
             eyebrow="The problem"
             title={<>Your knowledge is everywhere.<br />And that means it&apos;s nowhere.</>}
-            lede={<>Teams don&apos;t lack information — they lack a way to hold it all
-                at once. The cost shows up as wrong answers, slow ramps, and
-                decisions made on stale context.</>}
           />
 
           {/* one frame split by hairlines; each problem drawn as a 7x7 cell field */}
@@ -72,8 +70,7 @@ export function ProblemSolutionSection() {
                 className="cell-hover border-border p-7 [&:not(:first-child)]:border-t sm:[&:nth-child(2)]:border-l sm:[&:nth-child(2)]:border-t-0 sm:[&:nth-child(4)]:border-l xl:border-t-0 xl:[&:not(:first-child)]:border-l xl:[&:not(:first-child)]:border-t-0"
               >
                 <ProblemGlyph kind={problem.glyph} />
-                <h3 className="mb-3 mt-6 font-sans text-[17px] font-normal tracking-[-0.01em]">{problem.title}</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">{problem.body}</p>
+                <h3 className="mt-6 font-sans text-[17px] font-normal tracking-[-0.01em]">{problem.title}</h3>
               </Reveal>
             ))}
           </Reveal>
@@ -91,10 +88,19 @@ export function ProblemSolutionSection() {
           />
 
           {/* live demo: the product walkthrough, Connect → Unify → Ask */}
-          {/* the walkthrough sits on a soft tinted stage, the way Notion frames its product shots */}
+          {/* the three steps on a soft tinted stage; the full dashboard walkthrough lives in Docs (Getting Started) and /video */}
           <Reveal className="scroll-mt-24">
             <div className="solution-stage rounded-[24px] p-3 sm:p-6 md:rounded-[32px] md:p-10 lg:p-12">
-              <div id="live-demo"><LiveDemo /></div>
+              <ol className="grid gap-3 md:grid-cols-3 md:gap-4">
+                {CHAPTERS.map((c, i) => (
+                  <li key={c.title} className="rounded-[16px] border border-border bg-card p-6 shadow-card md:p-7">
+                    <span className="font-mono text-[2.25rem] leading-none tracking-[-0.04em] text-foreground/85">0{i + 1}</span>
+                    <h3 className="mt-6 font-sans text-[19px] font-normal tracking-[-0.01em]">{c.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{c.body}</p>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-6 text-center md:mt-8"><LearnMore href="/docs/getting-started" /></p>
             </div>
           </Reveal>
         </div>

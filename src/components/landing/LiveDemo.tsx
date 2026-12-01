@@ -32,7 +32,7 @@ const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
  * end. Any click on a chapter, a beat or the controls takes over.
  */
 
-const CHAPTERS = [
+export const CHAPTERS = [
   {
     icon: Plug,
     title: 'Connect',

@@ -6,7 +6,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { ProblemSolutionSection } from "@/components/landing/ProblemSolutionSection";
-import { LandingFeatures } from "@/components/landing/LandingFeatures";
+import { ProductSummary } from "@/components/landing/ProductSummary";
 import { WhyConFuseSection } from "@/components/landing/WhyConFuseSection";
 import { CTASection } from "@/components/landing/CTASection";
 import { useAuth } from '@/contexts/auth'
@@ -40,7 +40,7 @@ export default function Home() {
       <main>
         <HeroSection />
         <ProblemSolutionSection />
-        <LandingFeatures />
+        <ProductSummary />
         <WhyConFuseSection />
         <CTASection />
       </main>

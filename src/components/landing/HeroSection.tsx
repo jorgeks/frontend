@@ -86,7 +86,7 @@ export function HeroSection() {
         {/* product scene: the interactive diagram is the hero visual */}
         <div className="mt-12 md:mt-20">
           {/* the zoom lands on the mark, and the Intelligence Layer builds around it */}
-          <ZoomInto end={<InsideConFuse />}>
+          <ZoomInto end={<InsideConFuse compact />}>
             <ContextFlow />
           </ZoomInto>
         </div>

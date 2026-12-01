@@ -6,6 +6,7 @@ import { LOGO_VIEWBOX } from '@/components/brand/logo-path'
 import { BRAIN_ANCHORS } from './brain-routes'
 import { featureGroups } from './LandingFeatures'
 import { BrainField } from './BrainField'
+import { LearnMore } from './LearnMore'
 
 const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
@@ -20,7 +21,7 @@ const TAPER: [number, number][] = [[0.45, 1.8], [0.22, 2.5], [0.09, 3.3]]
  */
 const group = featureGroups.find((g) => g.id === 'intelligence')!
 
-export function InsideConFuse() {
+export function InsideConFuse({ compact = false }: { compact?: boolean } = {}) {
   const box = useRef<HTMLDivElement>(null)
   const mark = useRef<HTMLDivElement>(null)
   const cards = useRef<(HTMLDivElement | null)[]>([])
@@ -36,7 +37,7 @@ export function InsideConFuse() {
     const measure = () => {
       const b = box.current, m = mark.current?.querySelector('svg')
       if (!b || !m) return
-      if (window.innerWidth < 1024) { setLines([]); return }
+      if (compact || window.innerWidth < 1024) { setLines([]); return }
       const br = b.getBoundingClientRect()
       const mr = m.getBoundingClientRect()
       const [vbX, vbY, vbW] = LOGO_VIEWBOX.split(' ').map(Number)
@@ -107,13 +108,20 @@ export function InsideConFuse() {
             anchor={hover < 0 ? null : hover < 3 ? { x: BRAIN_ANCHORS.L[hover][0], y: BRAIN_ANCHORS.L[hover][1] } : { x: BRAIN_ANCHORS.R[hover - 3][0], y: BRAIN_ANCHORS.R[hover - 3][1] }}
           />
         </div>
+        {!compact && (<>
         <div className="relative grid gap-3 sm:grid-cols-2 lg:col-start-1 lg:row-start-1 lg:grid-cols-1 lg:gap-4">
           {left.map((f, i) => card(f, i))}
         </div>
         <div className="relative grid gap-3 sm:grid-cols-2 lg:col-start-3 lg:row-start-1 lg:grid-cols-1 lg:gap-4">
           {right.map((f, i) => card(f, i + 3))}
         </div>
+        </>)}
       </div>
+      {compact && (
+        <p className="zin-head mt-6 text-center">
+          <LearnMore href="/docs/core-concepts" />
+        </p>
+      )}
     </div>
   )
 }
