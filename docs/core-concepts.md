@@ -90,3 +90,31 @@ stays current. Sources can be synced on demand.
 - [Connecting Sources](/docs/connecting-sources)
 - [Asking Questions and Reading Answers](/docs/questions-and-answers)
 - [Learning Guide](/docs/learning-guide) — the ideas behind these terms.
+
+## Knowledge Layer: Understand everything
+
+Structure and meaning, extracted and fused at query time.
+
+### Knowledge Graph
+
+Automatic relationship discovery and entity linking turn flat chunks into a navigable graph of your system.
+
+### Smart Embeddings
+
+Every chunk is embedded into a high-dimensional vector index for semantic search and similarity matching.
+
+### Hybrid Retrieval
+
+Vector search and deep graph traversal are fused per query, so answers balance meaning with structure.
+
+### Cross-Source Link Discovery
+
+Semantic relationships between chunks from different sources are detected and stored alongside same-source structure.
+
+### Context Capsules
+
+Each query returns an assembled, scoped context pack with sources cited — ready for humans or agents.
+
+### Temporal Dependency Links
+
+Dependency edges carry time: changes link to the decisions and versions around them, so context has history, not just structure.

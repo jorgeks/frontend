@@ -34,13 +34,16 @@ const REASONS = [
  * the six reasons as indexed rows with hairlines on the right. No icons, no
  * boxes; hover only shifts colour (Vercel's 0.15s state change).
  */
+/** The three reasons the landing keeps; all six are in Docs (Overview). */
+const KEPT = ['Grounded answers, with receipts', 'Always current', 'Private by design']
+
 export function WhyConFuseSection() {
   return (
     <section className="relative border-t border-border py-20 md:py-24">
       <div className="container-lg grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <Reveal className="lg:sticky lg:top-28 lg:self-start">
           <p className="eyebrow mb-5 text-subtle">Why ConFuse</p>
-          <h2 className="mb-5 text-3xl font-medium leading-[1.12] tracking-[-0.03em] md:text-[2.75rem]">
+          <h2 className="mb-5 text-3xl font-normal leading-[1.15] tracking-[-0.02em] md:text-[2.75rem]">
             Context you can trust.<br />Speed you can feel.
           </h2>
           <p className="max-w-md text-lg leading-relaxed text-muted-foreground">
@@ -50,12 +53,12 @@ export function WhyConFuseSection() {
         </Reveal>
 
         <div role="list" className="border-b border-border">
-          {REASONS.map((reason, index) => (
+          {REASONS.filter((r) => KEPT.includes(r.title)).map((reason, index) => (
             <Reveal key={reason.title} delay={index * 60}>
-              <div role="listitem" className="why-row grid gap-2 border-t border-border py-6 sm:grid-cols-[3rem_minmax(0,1fr)] md:py-7">
-                <span className="why-idx font-mono text-xs text-dim sm:pt-1">0{index + 1}</span>
+              <div role="listitem" className="why-row grid gap-2 border-t border-border py-6 transition-colors duration-300 hover:bg-foreground/[0.025] sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:px-3 md:py-7">
+                <span className="why-idx font-mono text-[2.25rem] leading-none tracking-[-0.04em] text-foreground/85 sm:text-[2.75rem]">0{index + 1}</span>
                 <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] md:gap-8">
-                  <h3 className="why-title font-sans text-[17px] font-semibold tracking-[-0.01em]">{reason.title}</h3>
+                  <h3 className="why-title font-sans text-[19px] font-normal tracking-[-0.01em] md:text-[20px]">{reason.title}</h3>
                   <p className="text-sm leading-relaxed text-muted-foreground">{reason.body}</p>
                 </div>
               </div>

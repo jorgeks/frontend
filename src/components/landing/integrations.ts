@@ -1,4 +1,6 @@
-import { GitBranch, FileText, MessageSquare, Terminal, type LucideIcon } from 'lucide-react'
+import type { ComponentType } from 'react'
+import { GitBranch, FileText, FileType, Globe, MessageSquare, MessagesSquare, Terminal, type LucideIcon } from 'lucide-react'
+import { MarkdownMark } from './MarkdownMark'
 
 /**
  * What ConFuse unifies, by category, exactly as the public site describes it:
@@ -6,8 +8,11 @@ import { GitBranch, FileText, MessageSquare, Terminal, type LucideIcon } from 'l
  * - Documents: PDF, DOCX, Markdown (/changelog 0.3.0) and web pages (/changelog 0.2.0, /docs/connecting-sources)
  * - Conversations: chat-platform conversations (feature copy); Slack is the one named (/llms.txt)
  * - Logs: cloud logs streamed via Kafka from AWS, GCP and Azure (/changelog 0.4.0)
+ *   Cloud logos: devicon 2.18 (MIT), the providers' official marks.
  */
-export type SourceItem = { label: string; icon?: string }
+/** iconDark: variant for the dark theme when the logo has dark ink (AWS). */
+/** glyph: line icon for generic formats that have no brand logo. */
+export type SourceItem = { label: string; icon?: string; iconDark?: string; glyph?: ComponentType<{ className?: string }> }
 export type SourceCategory = { id: 'repo' | 'docs' | 'chat' | 'logs'; name: string; icon: LucideIcon; items: SourceItem[] }
 
 export const SOURCE_CATEGORIES: SourceCategory[] = [
@@ -25,19 +30,28 @@ export const SOURCE_CATEGORIES: SourceCategory[] = [
     id: 'docs',
     name: 'Documentation',
     icon: FileText,
-    items: [{ label: 'PDF' }, { label: 'DOCX' }, { label: 'Markdown' }, { label: 'Web pages' }],
+    items: [
+      { label: '.pdf', glyph: FileText },
+      { label: '.docx', glyph: FileType },
+      { label: '.md', glyph: MarkdownMark },
+      { label: '.html', glyph: Globe },
+    ],
   },
   {
     id: 'chat',
     name: 'Conversations',
     icon: MessageSquare,
-    items: [{ label: 'Slack', icon: '/integrations/slack.png' }, { label: 'Chat threads' }],
+    items: [{ label: 'Slack', icon: '/integrations/slack.png' }, { label: 'Threads', glyph: MessagesSquare }],
   },
   {
     id: 'logs',
     name: 'Logs',
     icon: Terminal,
-    items: [{ label: 'AWS' }, { label: 'GCP' }, { label: 'Azure' }],
+    items: [
+      { label: 'AWS', icon: '/integrations/aws.svg', iconDark: '/integrations/aws-dark.svg' },
+      { label: 'GCP', icon: '/integrations/gcp.svg' },
+      { label: 'Azure', icon: '/integrations/azure.svg' },
+    ],
   },
 ]
 
@@ -50,3 +64,7 @@ export const INTEGRATIONS = [
   { src: '/integrations/google-drive.png', name: 'Google Drive' },
   { src: '/integrations/slack.png', name: 'Slack' },
 ] as const
+
+/** White-on-transparent logos: drawn dark on the light theme, as-is on dark. */
+export const iconTone = (src: string) =>
+  /\/(github|notion)\.png$/.test(src) ? 'invert dark:invert-0' : ''

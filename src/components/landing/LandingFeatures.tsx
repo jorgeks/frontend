@@ -1,9 +1,8 @@
 'use client'
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Reveal } from "./Reveal";
-import { SpotlightGroup } from "./Spotlight";
-import { SyncVisual, GraphVisual, ToolVisual, ScopeVisual } from "./FeatureVisuals";
+import { STAGES } from "./FeatureVisuals";
 
 interface Feature {
   id: string;
@@ -21,9 +20,11 @@ interface FeatureGroup {
 
 /**
  * Landing feature catalogue (the full capability list lives here; the former
- * standalone /features route now anchors to this section).
+ * standalone /features route now anchors to this section). The Intelligence
+ * Layer renders right after the hero's zoom, inside the mark (InsideConFuse).
  */
-const featureGroups: FeatureGroup[] = [
+const listed = () => featureGroups.filter((g) => g.id !== 'intelligence')
+export const featureGroups: FeatureGroup[] = [
   {
     id: "sources",
     label: "Sources & Ingestion",
@@ -70,7 +71,7 @@ const featureGroups: FeatureGroup[] = [
   },
   {
     id: "intelligence",
-    label: "Intelligence Layer",
+    label: "Context Layer",
     title: "Understand everything.",
     subtitle: "Structure and meaning, extracted and fused at query time.",
     features: [
@@ -202,88 +203,138 @@ const featureGroups: FeatureGroup[] = [
   },
 ];
 
-const VISUALS: Record<string, React.ComponentType> = {
-  sources: SyncVisual,
-  intelligence: GraphVisual,
-  interfaces: ToolVisual,
-  security: ScopeVisual,
-};
+/**
+ * Each group is one macOS-style window: a sidebar lists the six features,
+ * the pane shows the selected one and its stage visual changes state with it
+ * (ratel.sh pattern: the information is explored, not read). A sticky step
+ * bar tracks which group is on screen. Copy is unchanged.
+ */
+function FeatureExplorer({ group, index }: { group: FeatureGroup; index: number }) {
+  const [active, setActive] = useState(group.features[0].id)
+  const Stage = STAGES[group.id]
+  const feature = group.features.find((f) => f.id === active) ?? group.features[0]
+  const tabsId = `tabs-${group.id}`
+
+  const onKey = (e: React.KeyboardEvent, i: number) => {
+    const n = group.features.length
+    const next = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? (i - 1 + n) % n : -1
+    if (next < 0) return
+    e.preventDefault()
+    setActive(group.features[next].id)
+    document.getElementById(`${tabsId}-${group.features[next].id}`)?.focus()
+  }
+
+  return (
+    <div className="frame overflow-hidden">
+      <div className="window-bar bg-card/70">
+        <span className="traffic" aria-hidden="true"><i /><i /><i /></span>
+        <span className="flex-1 text-center text-[13px] text-muted-foreground">
+          <span className="font-mono text-subtle">0{index + 1}</span> {group.label}
+        </span>
+        <span className="hidden w-[52px] sm:block" aria-hidden="true" />
+      </div>
+      <div className="grid md:grid-cols-[260px_minmax(0,1fr)]">
+        {/* sidebar */}
+        <div
+          role="tablist"
+          aria-orientation="vertical"
+          aria-label={group.label}
+          className="flex gap-1 overflow-x-auto border-b border-border bg-muted/70 p-2 md:flex-col md:overflow-visible md:border-b-0 md:border-r md:p-3"
+        >
+          {group.features.map((f, i) => (
+            <button
+              key={f.id}
+              id={`${tabsId}-${f.id}`}
+              role="tab"
+              type="button"
+              aria-selected={f.id === active}
+              aria-controls={`${tabsId}-panel`}
+              tabIndex={f.id === active ? 0 : -1}
+              onClick={() => setActive(f.id)}
+              onKeyDown={(e) => onKey(e, i)}
+              data-testid={`feature-${f.id}`}
+              className="side-item shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-left text-[14px] md:whitespace-normal"
+            >
+              {f.title}
+            </button>
+          ))}
+        </div>
+        {/* pane */}
+        <div id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={`${tabsId}-${active}`} className="min-w-0 p-5 sm:p-8">
+          <div key={active} className="stage-in">
+            <h3 className="mb-2 text-xl tracking-[-0.01em]">{feature.title}</h3>
+            <p className="max-w-xl text-[15px] leading-relaxed text-muted-foreground">{feature.description}</p>
+          </div>
+          <div className="mt-6">
+            <Stage active={active} />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** Sticky step bar: which group is on screen, click to jump. */
+function StepBar() {
+  const [current, setCurrent] = useState(0)
+  useEffect(() => {
+    const els = listed().map((g) => document.getElementById(`feature-group-${g.id}`))
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setCurrent(els.indexOf(e.target as HTMLElement))
+        })
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    )
+    els.forEach((el) => el && io.observe(el))
+    return () => io.disconnect()
+  }, [])
+  return (
+    <nav aria-label="Feature groups" className="sticky top-14 z-30 border-b border-border bg-background/85 backdrop-blur-xl">
+      <ol className="container-lg flex gap-6 overflow-x-auto py-3 text-[15px]">
+        {listed().map((g, i) => (
+          <li key={g.id} className="shrink-0">
+            <a
+              href={`#feature-group-${g.id}`}
+              className="step-link inline-flex items-center gap-2"
+              aria-current={i === current ? 'step' : undefined}
+            >
+              <span className="font-mono text-xs">0{i + 1}</span>
+              {g.label}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
 
 export function LandingFeatures() {
-  // On phones each group shows 3 features until expanded (all copy stays in the DOM).
-  const [open, setOpen] = useState<Record<string, boolean>>({});
   return (
     <div id="features" data-testid="features-section" className="scroll-mt-8 border-t border-border">
-      {featureGroups.map((group, gi) => {
-        const Visual = VISUALS[group.id];
-        return (
-          <section
-            key={group.id}
-            id={`feature-group-${group.id}`}
-            data-testid={`feature-group-${group.id}`}
-            className={`relative py-20 md:py-24 ${gi > 0 ? "border-t border-border" : ""}`}
-          >
-            <div className={`container-lg grid grid-cols-[minmax(0,1fr)] gap-12 xl:gap-16 ${gi % 2 ? "xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" : "xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"}`}>
-              {/* sticky intro + illustration */}
-              <div className={`xl:sticky xl:top-24 xl:self-start ${gi % 2 ? "xl:order-2" : ""}`}>
-                <Reveal>
-                  <p className="eyebrow mb-5 text-subtle">
-                    <span className="font-mono text-primary">0{gi + 1}</span>
-                    {group.label}
-                  </p>
-                  <h2 className="mb-4 text-3xl font-medium leading-[1.12] tracking-[-0.03em] md:text-4xl">
-                    {group.title}
-                  </h2>
-                  <p className="max-w-md text-lg leading-relaxed text-muted-foreground">{group.subtitle}</p>
-                </Reveal>
-                {Visual && (
-                  <Reveal delay={150} className="mt-10">
-                    <Visual />
-                  </Reveal>
-                )}
-              </div>
-
-              {/* hairline lattice: 6 features, 2 columns */}
-              <SpotlightGroup className="grid self-start overflow-hidden rounded-xl border border-border sm:grid-cols-2">
-                {group.features.map((feature, index) => (
-                  <Reveal
-                    key={feature.id}
-                    delay={(index % 2) * 80 + Math.floor(index / 2) * 60}
-                    className={[
-                      "h-full",
-                      index >= 3 && !open[group.id] ? "hidden sm:block" : "",
-                      index > 0 ? "border-t border-border" : "",
-                      index === 1 ? "sm:border-t-0" : "",
-                      index % 2 === 1 ? "sm:border-l sm:border-border" : "",
-                    ].join(" ")}
-                  >
-                    <div
-                      data-testid={`feature-${feature.id}`}
-                      className="spotlight spotlight-soft cell-hover h-full p-6 md:p-8"
-                    >
-                      <h3 className="mb-2.5 font-sans text-base font-semibold tracking-[-0.01em]">
-                        {feature.title}
-                      </h3>
-                      <p className="text-sm leading-relaxed text-muted-foreground">
-                        {feature.description}
-                      </p>
-                    </div>
-                  </Reveal>
-                ))}
-                {!open[group.id] && (
-                  <button
-                    type="button"
-                    onClick={() => setOpen((o) => ({ ...o, [group.id]: true }))}
-                    className="border-t border-border px-6 py-4 text-left text-sm font-medium text-brand-soft sm:hidden"
-                  >
-                    Show all {group.features.length} →
-                  </button>
-                )}
-              </SpotlightGroup>
-            </div>
-          </section>
-        );
-      })}
+      <StepBar />
+      {listed().map((group, gi) => (
+        <section
+          key={group.id}
+          id={`feature-group-${group.id}`}
+          data-testid={`feature-group-${group.id}`}
+          className="relative scroll-mt-28 py-16 md:py-20"
+        >
+          <div className="container-lg">
+            <Reveal className="mb-8 grid gap-4 md:mb-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end md:gap-16">
+              <h2 className="text-3xl font-normal leading-[1.15] tracking-[-0.02em] md:text-4xl">
+                <span className="sr-only">{group.label}: </span>
+                {group.title}
+              </h2>
+              <p className="max-w-md text-lg leading-relaxed text-muted-foreground">{group.subtitle}</p>
+            </Reveal>
+            <Reveal delay={120}>
+              <FeatureExplorer group={group} index={gi} />
+            </Reveal>
+          </div>
+        </section>
+      ))}
     </div>
   );
 }

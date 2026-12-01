@@ -22,8 +22,8 @@ export function CTASection() {
           />
           <LogoMark draw className="relative mb-10 h-24 w-auto text-foreground md:h-28" />
           <Reveal delay={600}>
-            <h2 className="mb-5 text-3xl font-medium leading-[1.1] tracking-[-0.03em] md:text-[2.75rem]">
-              Ready to unify your <span className="text-primary">context?</span>
+            <h2 className="mb-5 text-3xl font-normal leading-[1.15] tracking-[-0.02em] md:text-[2.75rem]">
+              Ready to unify your <span className="text-foreground/45">context?</span>
             </h2>
             <p className="mx-auto mb-10 max-w-xl text-lg text-muted-foreground">
               Start free, invite your team when it clicks, and scale when you&apos;re

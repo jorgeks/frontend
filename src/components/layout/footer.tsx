@@ -50,59 +50,56 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
   },
 ]
 
-export function Footer() {
+type Variant = 'a'
+
+/** Brand, links and copyright as one block; the colours come from the variant's CSS variables. */
+function FooterBody() {
   return (
-    <footer
-      className="border-t border-border bg-background pb-10 pt-16 text-foreground"
-      data-testid="footer"
-    >
-
-      <div className="container-lg mx-auto w-full max-w-[1280px] px-4 sm:px-8">
-        <div className="grid gap-12 lg:grid-cols-[1.3fr_2fr]">
-          <div className="max-w-sm">
-            <Link href="/" className="inline-flex items-center gap-2.5" data-testid="footer-brand">
-              <Logo markClassName="h-7" wordClassName="text-2xl" />
-            </Link>
-            <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
-              Context Layer for coding agents
-            </p>
+    <div className="ft-body fit-k">
+      <div className="ft-brand">
+        <Link href="/" className="ft-home inline-flex items-center rounded-sm" data-testid="footer-brand">
+          <Logo markClassName="h-7 text-[color:var(--ft-ink)]" wordClassName="text-2xl text-[color:var(--ft-ink)]" />
+        </Link>
+        <p className="mt-3 text-[15px] leading-relaxed">Context Layer for coding agents</p>
+      </div>
+      <nav className="ft-nav" data-testid="footer-links" aria-label="Footer">
+        {COLUMNS.map((col) => (
+          <div key={col.title}>
+            <p className="ft-title text-[13px] font-medium">{col.title}</p>
+            <ul className="mt-2 flex flex-col sm:mt-3 sm:gap-1">
+              {col.links.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="ft-link inline-flex min-h-11 items-center text-sm sm:min-h-0 sm:py-1" data-testid={l.testId}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
+        ))}
+      </nav>
+      <p className="ft-copy text-[13px]" data-testid="footer-copyright">
+        © {new Date().getFullYear()} ConFuse. All rights reserved.
+      </p>
+    </div>
+  )
+}
 
-          <nav
-            className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4"
-            data-testid="footer-links"
-            aria-label="Footer"
-          >
-            {COLUMNS.map((col) => (
-              <div key={col.title}>
-                <p className="text-[13px] font-medium text-foreground">
-                  {col.title}
-                </p>
-                <ul className="mt-3 flex flex-col sm:mt-4 sm:gap-1.5">
-                  {col.links.map((l) => (
-                    <li key={l.href}>
-                      <Link
-                        href={l.href}
-                        className="inline-flex min-h-11 items-center text-sm sm:min-h-0 sm:py-1 text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                        data-testid={l.testId}
-                      >
-                        {l.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
-        </div>
-
-        <div className="mt-14 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted-foreground/70" data-testid="footer-copyright">
-            © {new Date().getFullYear()} ConFuse. All rights reserved.
-          </p>
-
-        </div>
+/** Brand, links and wordmark on one panel. */
+function UnifiedFooter({ variant }: { variant: Variant }) {
+  const word = <div aria-hidden="true" className="ft-wordbox"><div className="ft-word">ConFuse</div></div>
+  return (
+    <footer className="ft" data-variant={variant} data-testid="footer">
+      <div className="ft-panel">
+        <FooterBody />
+        {word}
       </div>
     </footer>
   )
 }
+
+/** Site footer: one light panel on a soft blue-lavender wallpaper (macOS Sequoia-like). */
+export function Footer() {
+  return <UnifiedFooter variant="a" />
+}
+

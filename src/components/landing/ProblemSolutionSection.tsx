@@ -1,7 +1,8 @@
 'use client'
 
 import { Reveal } from "./Reveal";
-import { Plug, Layers, MessageCircleQuestion } from "lucide-react";
+import { CHAPTERS } from "./LiveDemo";
+import { LearnMore } from "./LearnMore";
 import { ProblemGlyph, type GlyphKind } from "./ProblemGlyph";
 
 const PROBLEMS = [
@@ -27,26 +28,6 @@ const PROBLEMS = [
   },
 ];
 
-const SOLUTIONS = [
-  {
-    icon: Plug,
-    step: "01",
-    title: "Connect",
-    body: "Bring your repositories, documentation, conversations, and logs together in minutes — no migration, no busywork.",
-  },
-  {
-    icon: Layers,
-    step: "02",
-    title: "Unify",
-    body: "ConFuse weaves them into one living context layer that understands how your work fits together and keeps itself current.",
-  },
-  {
-    icon: MessageCircleQuestion,
-    step: "03",
-    title: "Ask",
-    body: "Get grounded answers with sources — in your browser, or inside the AI agents your team already uses.",
-  },
-];
 
 /** Section heading: eyebrow, H2 and lede, centred in the 768px column. */
 export function SectionHeading({
@@ -63,7 +44,7 @@ export function SectionHeading({
   return (
     <Reveal className={`max-w-3xl text-left md:mx-auto md:text-center ${className}`}>
       <p className="eyebrow mb-5 text-subtle">{eyebrow}</p>
-      <h2 className="mb-5 text-3xl font-medium leading-[1.12] tracking-[-0.03em] md:text-[2.75rem]">{title}</h2>
+      <h2 className="mb-5 text-3xl font-normal leading-[1.15] tracking-[-0.02em] md:text-[2.75rem]">{title}</h2>
       {lede && <p className="text-lg leading-relaxed text-muted-foreground">{lede}</p>}
     </Reveal>
   );
@@ -78,9 +59,6 @@ export function ProblemSolutionSection() {
           <SectionHeading
             eyebrow="The problem"
             title={<>Your knowledge is everywhere.<br />And that means it&apos;s nowhere.</>}
-            lede={<>Teams don&apos;t lack information — they lack a way to hold it all
-                at once. The cost shows up as wrong answers, slow ramps, and
-                decisions made on stale context.</>}
           />
 
           {/* one frame split by hairlines; each problem drawn as a 7x7 cell field */}
@@ -92,8 +70,7 @@ export function ProblemSolutionSection() {
                 className="cell-hover border-border p-7 [&:not(:first-child)]:border-t sm:[&:nth-child(2)]:border-l sm:[&:nth-child(2)]:border-t-0 sm:[&:nth-child(4)]:border-l xl:border-t-0 xl:[&:not(:first-child)]:border-l xl:[&:not(:first-child)]:border-t-0"
               >
                 <ProblemGlyph kind={problem.glyph} />
-                <h3 className="mb-3 mt-6 font-sans text-[17px] font-semibold tracking-[-0.01em]">{problem.title}</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">{problem.body}</p>
+                <h3 className="mt-6 font-sans text-[17px] font-normal tracking-[-0.01em]">{problem.title}</h3>
               </Reveal>
             ))}
           </Reveal>
@@ -110,32 +87,21 @@ export function ProblemSolutionSection() {
                 layer — and delivers it wherever questions get asked.</>}
           />
 
-          <Reveal plain className="stepper relative" >
-            {/* hairline connector, drawn once; then one signal per 8s cycle
-                runs 01 → 03 and each step's ring flashes as it passes */}
-            <div className="pointer-events-none absolute left-[calc((100%-4rem)/6)] right-[calc((100%-4rem)/6)] top-[22px] hidden h-px md:block" aria-hidden="true">
-              <div className="grow-x h-full w-full bg-foreground/15" style={{ ['--d' as string]: "300ms" }} />
-              <svg className="absolute inset-0 h-px w-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 100 1">
-                <line x1="0" y1="0.5" x2="100" y2="0.5" pathLength={100} stroke="hsl(var(--brand))" strokeWidth={1.25} vectorEffect="non-scaling-stroke" className="flow-signal" style={{ ['--d' as string]: "1.6s" }} />
-              </svg>
+          {/* live demo: the product walkthrough, Connect → Unify → Ask */}
+          {/* the three steps on a soft tinted stage; the full dashboard walkthrough lives in Docs (Getting Started) and /video */}
+          <Reveal className="scroll-mt-24">
+            <div className="solution-stage rounded-[24px] p-3 sm:p-6 md:rounded-[32px] md:p-10 lg:p-12">
+              <ol className="grid gap-3 md:grid-cols-3 md:gap-4">
+                {CHAPTERS.map((c, i) => (
+                  <li key={c.title} className="rounded-[16px] border border-border bg-card p-6 shadow-card md:p-7">
+                    <span className="font-mono text-[2.25rem] leading-none tracking-[-0.04em] text-foreground/85">0{i + 1}</span>
+                    <h3 className="mt-6 font-sans text-[19px] font-normal tracking-[-0.01em]">{c.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{c.body}</p>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-6 text-center md:mt-8"><LearnMore href="/docs/getting-started" /></p>
             </div>
-            <ol className="grid gap-10 md:grid-cols-3 md:gap-8">
-              {SOLUTIONS.map((solution, index) => (
-                <li key={solution.step}>
-                  <Reveal delay={200 + index * 180} className="flex flex-col items-start text-left md:items-center md:text-center">
-                    <div
-                      className="flow-edge relative z-10 mb-7 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background text-foreground/80"
-                      style={{ ['--fd' as string]: `${1.6 + [0, 0.12, 0.7][index]}s` }}
-                    >
-                      <solution.icon className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <span className="mb-2 font-mono text-xs text-primary">{solution.step}</span>
-                    <h3 className="mb-3 font-sans text-xl font-semibold tracking-[-0.015em]">{solution.title}</h3>
-                    <p className="max-w-sm text-[15px] leading-relaxed text-muted-foreground">{solution.body}</p>
-                  </Reveal>
-                </li>
-              ))}
-            </ol>
           </Reveal>
         </div>
       </section>

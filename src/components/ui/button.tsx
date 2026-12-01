@@ -5,25 +5,25 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-[15px] font-medium ring-offset-background transition-[background-color,border-color,color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-[15px] font-normal ring-offset-background transition-[background-color,border-color,color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "border border-brand-mid bg-brand-deep text-foreground hover:bg-brand-mid",
+          "border border-cta-border bg-cta text-cta-foreground hover:bg-cta-hover hover:border-cta-hover",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
-          "border border-border bg-transparent text-foreground hover:border-white/25 hover:bg-white/[0.04]",
+          "border border-foreground/10 bg-transparent text-foreground hover:bg-foreground/[0.04]",
         secondary:
-          "bg-primary text-primary-foreground hover:bg-primary/90",
+          "border border-cta-border bg-cta text-cta-foreground hover:bg-cta-hover hover:border-cta-hover",
         ghost: "text-foreground hover:bg-accent hover:text-accent-foreground",
-        link: "rounded-none text-primary underline-offset-4 hover:underline",
+        link: "rounded-none text-foreground underline underline-offset-4 decoration-foreground/30 hover:decoration-foreground",
       },
       size: {
         default: "h-10 px-5 py-2",
-        sm: "h-9 px-4 text-sm",
-        lg: "h-12 px-6 text-base",
+        sm: "h-8 px-3 text-sm",
+        lg: "h-[42px] px-5 text-base",
         icon: "h-10 w-10",
       },
     },

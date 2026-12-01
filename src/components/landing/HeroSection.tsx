@@ -2,132 +2,99 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Play, GitBranch, FileText, MessageSquare, Terminal } from "lucide-react";
+import { ArrowRight, Play } from "lucide-react";
 import { useAuth } from '@/contexts/auth';
 import { DemoModal } from "./DemoModal";
-import { HalftoneBrain } from "./HalftoneBrain";
 import { ContextFlow } from "./ContextFlow";
-import { INTEGRATIONS } from "./integrations";
+import { ZoomInto } from "./ZoomInto";
+import { InsideConFuse } from "./InsideConFuse";
+import { INTEGRATIONS, iconTone } from "./integrations";
+import { HeroThread } from "./HeroThread";
+import { LaunchBadge, useOfferLeft } from "./LaunchBadge";
+import { LogoMark } from "@/components/brand/Logo";
 
-const SOURCE_TAGS = [
-  { icon: GitBranch, label: "Repositories" },
-  { icon: FileText, label: "Documentation" },
-  { icon: MessageSquare, label: "Conversations" },
-  { icon: Terminal, label: "Logs" },
-];
+/** Copies of the logo set per half of the marquee track (one set is ~820px), so each half is wider than the screen. */
+const MARQUEE_COPIES = 3
 
 /**
- * Hero, after the deck's cover slide: copy on the left, the ConFuse brain on
- * the right as a halftone dot matrix of the real logo (see HalftoneBrain). Below it, the
- * product scene (sources -> ConFuse -> agents) and the integrations marquee.
- * Copy is unchanged; only the look and motion moved.
+ * Hero: centred headline, pitch and CTAs over a faint watermark of the mark, then the
+ * interactive product scene (sources -> ConFuse -> agents) as the visual,
+ * and the integrations marquee. Copy is unchanged; only layout and motion.
  */
 export function HeroSection() {
   const { isAuthenticated } = useAuth();
+  // during launch week the main CTA claims the offer; afterwards it goes back to the usual line
+  const offerLeft = useOfferLeft();
+  const offerOver = offerLeft !== null && offerLeft <= 0;
   const [isDemoOpen, setIsDemoOpen] = useState(false);
 
   const handleGetStarted = () => {
     window.location.href = isAuthenticated ? '/dashboard' : '/auth/login';
   };
 
+
   return (
-    <section className="relative overflow-hidden border-b border-border">
-      <div className="container-lg relative pt-6 md:pt-16 lg:pt-16">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-4">
-          {/* copy */}
-          <div className="flex min-w-0 max-w-full flex-col items-start text-left">
-            <a
-              href="#features"
-              className="rise group inline-flex max-w-full items-center gap-2.5 rounded-full border border-border py-1 pl-1 pr-3.5 text-xs text-muted-foreground transition-colors duration-200 hover:border-foreground/25 hover:text-foreground sm:text-sm"
-            >
-              <span className="rounded-full border border-primary/40 bg-primary/10 shrink-0 whitespace-nowrap px-2.5 py-0.5 font-mono text-xs text-brand-soft">
-                v1.0.0-beta
-              </span>
-              <span className="hidden min-w-0 truncate min-[420px]:inline">The Context Layer for coding agents is here</span>
-              <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
-            </a>
+    <section className="relative overflow-x-clip border-b border-border">
+      {/* the mark as a faint watermark behind the copy */}
+      <div aria-hidden="true" className="hero-watermark fit-k pointer-events-none absolute inset-x-0 top-0 h-[560px] overflow-hidden md:h-[900px]">
+        <LogoMark className="absolute left-1/2 top-[-30px] h-auto w-[760px] -translate-x-[46%] text-foreground opacity-[0.04] dark:opacity-[0.03] md:top-[-60px] md:w-[1250px]" />
+      </div>
 
-            <h1
-              className="rise mt-5 font-display text-[2rem] font-bold leading-[1.06] tracking-[-0.035em] text-foreground sm:text-[3.2rem] xl:text-[3.6rem]"
-              style={{ ['--d' as string]: '80ms' }}
-            >
-              ConFuse: Context Layer for <span className="text-primary">coding agents</span>.
-            </h1>
-            <h2
-              className="rise mt-4 font-sans text-base font-medium sm:mt-6 sm:text-lg tracking-[-0.01em] text-foreground/90 md:text-xl"
-              style={{ ['--d' as string]: '180ms' }}
-            >
-              Stop hunting for context. Start shipping with it.
-            </h2>
-            <p
-              className="rise mt-3 max-w-[560px] text-[15px] leading-relaxed sm:text-base text-muted-foreground md:text-[17px]"
-              style={{ ['--d' as string]: '260ms' }}
-            >
-              Your repositories, documentation, conversations, and logs — connected
-              in one living context layer. Every answer, for every teammate and every
-              AI agent, is grounded in what your team actually knows.
-            </p>
+      <div className="container-lg relative pt-10 md:pt-20 lg:pt-24">
+        <div className="fit-k relative flex flex-col items-center text-center">
+          <LaunchBadge />
 
-            <div
-              className="rise mt-6 flex w-full flex-col gap-2.5 sm:mt-8 sm:gap-3 sm:w-auto sm:flex-row"
-              style={{ ['--d' as string]: '340ms' }}
-            >
-              <Button size="lg" variant="secondary" className="group" onClick={handleGetStarted}>
-                Get Started Free
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-              </Button>
-              <Button size="lg" variant="outline" onClick={() => setIsDemoOpen(true)}>
-                <Play className="h-4 w-4" />
-                Watch Demo
-              </Button>
-            </div>
+          <h1
+            className="rise mt-7 font-display max-sm:pr-8 text-[2.4rem] font-normal leading-[1.04] tracking-[-0.03em] text-foreground sm:text-[3.4rem] lg:text-[4.5rem] xl:text-[5.6rem] xl:tracking-[-0.035em]"
+            style={{ ['--d' as string]: '80ms' }}
+          >
+            <span className="font-bold tracking-[-0.03em]">ConFuse:</span> Context Layer{' '}<br className="hidden sm:inline" />for{' '}
+            <span className="hero-accent relative inline-block whitespace-nowrap pr-[0.05em] font-serif italic tracking-[-0.01em]">
+              coding agents
+              {/* an ink thread underlines the words and runs into the brain, drawn once on load */}
+              <HeroThread />
+            </span>.
+          </h1>
 
-            {/* what ConFuse unifies */}
-            <ul
-              className="rise mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground"
-              style={{ ['--d' as string]: '420ms' }}
-            >
-              {SOURCE_TAGS.map((tag) => (
-                <li key={tag.label} className="inline-flex items-center gap-2">
-                  <tag.icon className="h-3.5 w-3.5 text-subtle" aria-hidden="true" />
-                  {tag.label}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* the brain: fragmented dots fuse into the ConFuse mark */}
-          <div className="relative mx-auto w-full max-w-[260px] sm:max-w-[400px] lg:max-w-[500px]">
-            <HalftoneBrain className="block w-full" />
-          </div>
-        </div>
-
-        {/* product scene */}
-        <div className="mt-12 md:mt-16">
-          <ContextFlow />
-        </div>
-
-        {/* integrations marquee */}
-        <div className="mt-12 pb-12 md:mt-16 md:pb-14">
-          <p className="mb-6 text-center text-xs font-medium uppercase tracking-eyebrow text-subtle">
-            Integrations
+          <h2
+            className="rise mt-8 font-sans text-base font-normal tracking-[-0.01em] text-foreground sm:text-lg md:mt-10 md:text-xl"
+            style={{ ['--d' as string]: '180ms' }}
+          >
+            Stop babysitting your agents. Stop re-explaining.
+          </h2>
+          <p
+            className="rise mt-3 max-w-[600px] text-balance text-[15px] leading-relaxed text-muted-foreground sm:text-base md:text-[17px]"
+            style={{ ['--d' as string]: '260ms' }}
+          >
+            Your repositories, docs, conversations and logs, connected in one
+            living context layer. Every teammate and every agent understands
+            what&apos;s true now, and what used to be.
           </p>
-          <div className="marquee overflow-hidden" aria-label="Integrations">
-            <ul className="marquee-track flex w-max gap-12 pr-12">
-              {[...INTEGRATIONS, ...INTEGRATIONS].map((logo, i) => (
-                <li
-                  key={`${logo.name}-${i}`}
-                  aria-hidden={i >= INTEGRATIONS.length ? true : undefined}
-                  className="flex items-center gap-3 text-[15px] font-medium text-muted-foreground opacity-70 grayscale transition duration-200 hover:opacity-100 hover:grayscale-0"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={logo.src} alt="" className="h-6 w-6 object-contain" loading="lazy" />
-                  {logo.name}
-                </li>
-              ))}
-            </ul>
+
+          <div
+            className="rise mt-7 flex w-full flex-col gap-2.5 sm:mt-8 sm:w-auto sm:flex-row sm:gap-3"
+            style={{ ['--d' as string]: '340ms' }}
+          >
+            <Button size="lg" variant="secondary" className="group" onClick={handleGetStarted}>
+              {offerOver ? 'Get Started Free' : 'Get Launch Offer'}
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </Button>
+            <Button size="lg" variant="outline" onClick={() => setIsDemoOpen(true)}>
+              <Play className="h-4 w-4" />
+              Watch Demo
+            </Button>
           </div>
         </div>
+
+        {/* product scene: the interactive diagram is the hero visual */}
+        <div className="mt-12 md:mt-20">
+          {/* the zoom lands on the mark, and the Intelligence Layer builds around it */}
+          <ZoomInto end={<InsideConFuse />}>
+            <ContextFlow />
+          </ZoomInto>
+        </div>
+
+        <div className="pb-14 md:pb-16" />
       </div>
 
       <DemoModal

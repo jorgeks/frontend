@@ -18,7 +18,7 @@ export function LogoMark({
   return (
     <svg
       viewBox={LOGO_VIEWBOX}
-      className={cn('shrink-0', draw && 'cf-mark-draw', className)}
+      className={cn('shrink-0 overflow-visible', draw && 'cf-mark-draw', className)}
       role={title ? 'img' : undefined}
       aria-hidden={title ? undefined : true}
       aria-label={title}

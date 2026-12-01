@@ -58,6 +58,12 @@ module.exports = {
           mid: "hsl(var(--brand-mid))",
         },
         subtle: "hsl(var(--subtle))",
+        cta: {
+          DEFAULT: "hsl(var(--cta))",
+          foreground: "hsl(var(--cta-foreground))",
+          border: "hsl(var(--cta-border))",
+          hover: "hsl(var(--cta-hover))",
+        },
         subtitle: "hsl(var(--subtitle))",
         dim: "hsl(var(--dim))",
         info: "hsl(var(--info))",
@@ -66,10 +72,12 @@ module.exports = {
       },
       fontFamily: {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        serif: ["var(--font-serif)", "ui-serif", "Georgia", "serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
         display: ["var(--font-display)", "var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       letterSpacing: {
-        display: "-0.24px",
+        display: "-0.015em",
         eyebrow: "0.12em",
       },
       boxShadow: {
@@ -77,6 +85,9 @@ module.exports = {
         "glow-sm": "var(--shadow-glow-sm)",
         "glow-inset": "var(--shadow-glow-inset)",
         card: "var(--shadow-card)",
+        float: "var(--shadow-float)",
+        showcase: "var(--shadow-showcase)",
+        cta: "var(--shadow-cta)",
       },
       borderRadius: {
         "2xl": "calc(var(--radius) + 12px)",

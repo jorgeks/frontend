@@ -2,6 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Wide viewports (big screens, or the browser zoomed out): the page column keeps growing with the
+   window instead of stopping at 1280px, and .fit-k blocks (copy, nav, footer) scale with it. */
+:root { --page: max(1280px, 100vw); --fit: 1; }
+@media (min-width: 1600px) { :root { --fit: 1.1; } }
+@media (min-width: 1900px) { :root { --fit: 1.25; } }
+@media (min-width: 2240px) { :root { --fit: 1.4; } }
+@media (min-width: 2500px) { :root { --fit: 1.6; } }
+@media (min-width: 3000px) { :root { --fit: 1.9; } }
+@media (min-width: 3600px) { :root { --fit: 2.3; } }
+@media (min-width: 4800px) { :root { --fit: 2.8; } }
+.fit-k, .fit-kids > * { zoom: var(--fit); }
+/* the navbar keeps its 56px (sticky scenes pin under it), so its items grow only as far as it allows */
+.fit-nav > * { zoom: min(var(--fit), 1.4); }
+/* the demo and the Knowledge Layer measure themselves, so only their leaves scale */
+.zin-card > *, .kl-top > *, #live-demo .cf-chat, #live-demo [role="group"], #live-demo div:has(> .cf-core) { zoom: var(--fit); }
+@media (min-width: 1600px) { #live-demo > .grid { grid-template-columns: minmax(0, calc(370px * var(--fit))) minmax(0, 1fr); } }
+
 @layer base {
   * {
     box-sizing: border-box;
@@ -29,12 +46,90 @@
 
 @layer base {
   /* ── ConFuse design tokens (single source of truth) ─────────────────────
-     Derived from the ConFuse deck v7 aesthetic: near-black canvas, plum-tinted
-     surfaces, magenta brand (#E63FA8) with a soft pink highlight (#FF9EDC),
-     lilac-grey copy, 14px radii and soft magenta glows. Every surface
-     (landing, pricing, docs, app) reads from these; :root and .dark are the
-     same on purpose so the brand never flips with the OS theme. */
-  :root,
+     Two themes, one contract. Light (:root) is the default: white canvas,
+     ink #101214, slate greys and hairlines #DCDFE4 with soft layered shadows,
+     measured from an iOS-style startup site (REA method, see
+     /landing-premium/light-theme notes). Dark (.dark) is the deck v7 / Muse
+     theme unchanged. Magenta (#E63FA8) is the only accent in both. */
+  :root {
+    /* Light: macOS-style neutral canvas measured on devin.ai (REA):
+       off-white #FCFCFC, ink #191919, greys at fixed opacity steps,
+       hairlines rgba(0,0,0,.08), windows #FAFAFA with a soft drop shadow.
+       Magenta stays as the one brand accent, used sparingly. */
+    --background: 0 0% 98.8%;           /* #FCFCFC */
+    --foreground: 0 0% 9.8%;            /* #191919 — ink */
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 9.8%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 9.8%;
+
+    --primary: 322 70% 52%;             /* #D9339C — brand magenta */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 0 0% 95.3%;            /* #F3F3F3 — segmented track, hover */
+    --secondary-foreground: 0 0% 9.8%;
+
+    --muted: 0 0% 96.5%;                /* #F6F6F6 — sidebar / alt surface */
+    --muted-foreground: 0 0% 42%;       /* #6B6B6B — body copy */
+
+    --accent: 0 0% 94.5%;               /* neutral hover */
+    --accent-foreground: 0 0% 9.8%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 0% 91%;                 /* #E8E8E8 ≈ rgba(0,0,0,.08) on canvas */
+    --input: 0 0% 86%;
+    --ring: 0 0% 9.8%;
+
+    /* Brand extras */
+    --brand: 322 70% 52%;
+    --brand-soft: 322 75% 42%;          /* text-weight magenta on white */
+    --subtle: 0 0% 55%;                 /* #8C8C8C — captions */
+    --dim: 0 0% 72%;
+    --brand-deep: 322 80% 96.5%;
+    --brand-mid: 322 65% 87%;
+    --subtitle: 0 0% 25%;
+    --info: 216 83% 52%;
+    --success: 145 63% 36%;
+    --warning: 32 92% 44%;
+
+    /* Primary CTA (Button default): ink pill, Devin-style */
+    --cta: 0 0% 9.8%;
+    --cta-foreground: 0 0% 100%;
+    --cta-border: 0 0% 9.8%;
+    --cta-hover: 0 0% 22%;
+    --shadow-cta: none;
+
+    --grid-line: rgba(0, 0, 0, 0.045);
+    --glow-top: transparent;
+    --rail: rgba(0, 0, 0, 0.06);
+    --window: 0 0% 98%;                 /* #FAFAFA — window body */
+
+    --radius: 0.75rem;                  /* 12px */
+
+    --shadow-glow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+    --shadow-glow-sm: 0 0 0 1px rgba(0, 0, 0, 0.08);
+    --shadow-glow-inset: none;
+    /* macOS-like depth: a hairline-adjacent drop, never coloured */
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 6px -2px rgba(0, 0, 0, 0.05);
+    --shadow-float: 0 9px 13px -3px rgba(0, 0, 0, 0.06);
+    --shadow-showcase: 0 0 0 1px rgba(0, 0, 0, 0.02), 0 12px 32px -8px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04);
+
+    --sidebar-background: 0 0% 96.5%;
+    --sidebar-foreground: 0 0% 9.8%;
+    --sidebar-primary: 0 0% 9.8%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 92%;
+    --sidebar-accent-foreground: 0 0% 9.8%;
+    --sidebar-border: 0 0% 91%;
+    --sidebar-ring: 0 0% 9.8%;
+
+    color-scheme: light;
+  }
+
   .dark {
     --background: 300 3% 7.6%;          /* #141314 — neutral near-black (Muse #171717) */
     --foreground: 295 35% 93.3%;        /* #F3E8F4 */
@@ -76,12 +171,23 @@
     --success: 160 84% 39.4%;           /* #10B981 */
     --warning: 38 92% 50.2%;            /* #F59E0B */
 
-    --radius: 0.75rem;                  /* 12px — Muse’s dominant radius */
+    --cta: 295 35% 93.3%;               /* light pill on dark */
+    --cta-foreground: 300 3% 7.6%;
+    --cta-border: 295 35% 93.3%;
+    --cta-hover: 295 15% 80%;
+    --shadow-cta: none;
+
+    --grid-line: rgba(255, 255, 255, 0.045);
+    --glow-top: rgba(230, 63, 168, 0.16);
+    --rail: rgba(255, 255, 255, 0.06);
+    --window: 300 3% 9.5%;
 
     --shadow-glow: 0 0 0 1px rgba(230, 63, 168, 0.45);   /* hairline ring, no blur (Muse: depth from borders) */
     --shadow-glow-sm: 0 0 0 1px rgba(230, 63, 168, 0.3);
     --shadow-glow-inset: none;
     --shadow-card: none;
+    --shadow-float: none;
+    --shadow-showcase: none;
 
     --sidebar-background: 300 3% 8.6%;
     --sidebar-foreground: 295 35% 93.3%;
@@ -101,17 +207,20 @@
     border-color: hsl(var(--border));
   }
   body {
+    --font-display: var(--font-sans);
     @apply bg-background text-foreground;
-    letter-spacing: -0.24px;
+    letter-spacing: -0.003em;
+    transition: background-color .2s ease, color .2s ease;
   }
-  /* Display headings: wide geometric face (Unbounded), Muse-style */
+  /* Headings: regular weight, tight tracking (devin.ai: 400, -0.03em,
+     lh 1.2 at section size; -0.01em on 20px titles) */
   h1, h2, h3 {
     font-family: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 400;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
-  /* Muse: H1 700, section H2 500 (lighter than the hero), -0.24px tracking */
-  h1 { font-weight: 700; }
-  h2 { font-weight: 500; }
+  h3 { letter-spacing: -0.01em; }
   p {
     text-wrap: pretty;
   }
@@ -164,18 +273,13 @@
 /* Brand utilities (deck v7 vocabulary) */
 @layer components {
   /* Uppercase label with a small magenta dot in front */
+  /* Section kicker: plain small text, no caps, no rule (quiet, editorial) */
   .eyebrow {
-    @apply inline-flex items-center gap-3 text-xs font-bold uppercase tracking-eyebrow text-foreground;
-  }
-  .eyebrow::before {
-    content: "";
-    width: 14px;
-    height: 1px;
-    background: hsl(var(--brand));
+    @apply inline-flex items-center gap-2 text-[15px] font-normal text-muted-foreground;
   }
   /* Small uppercase caption used above numbers and card titles */
   .label {
-    @apply text-xs font-semibold uppercase tracking-eyebrow text-subtle;
+    @apply text-[13px] font-normal text-muted-foreground;
   }
   /* Highlighted card: magenta hairline + faint magenta wash */
   .card-brand {
@@ -194,29 +298,56 @@
   }
   /* Display gradient for headlines: quiet white → lilac sheen (accent stays in details) */
   .text-gradient-display {
-    background-image: linear-gradient(180deg, #FFFFFF 20%, hsl(var(--foreground) / 0.62) 120%);
+    background-image: linear-gradient(180deg, hsl(var(--foreground)) 20%, hsl(var(--foreground) / 0.62) 120%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
+  /* macOS window chrome: title bar with traffic lights */
+  .window-bar {
+    @apply flex h-11 items-center gap-3 border-b border-border px-4;
+  }
+  .traffic { display: inline-flex; gap: 8px; }
+  .traffic > i { width: 12px; height: 12px; border-radius: 9999px; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .12); }
+  .traffic > i:nth-child(1) { background: #FF5F57; }
+  .traffic > i:nth-child(2) { background: #FEBC2E; }
+  .traffic > i:nth-child(3) { background: #28C840; }
+  .traffic-idle { gap: 6px; }
+  .traffic-idle > i { width: 10px; height: 10px; background: hsl(var(--foreground) / .12) !important; box-shadow: none; }
+  /* Page rails: hairlines just outside the content column (devin.ai) */
+  .rails { position: relative; }
+  .rails::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 50%;
+    transform: translateX(-50%);
+    width: min(100% - 16px, calc(var(--page) - 16px));
+    border-left: 1px solid var(--rail);
+    border-right: 1px solid var(--rail);
+    pointer-events: none;
+    z-index: 0;
+  }
+  /* Light theme: solid ink headlines, no sheen */
+  :root:not(.dark) .text-gradient-display { background-image: none; color: hsl(var(--foreground)); }
   /* Faint grid lines, faded towards the edges (hero / section backdrops) */
   .bg-grid {
     background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
     background-size: 80px 80px;
     -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 35%, #000 30%, transparent 100%);
     mask-image: radial-gradient(ellipse 70% 65% at 50% 35%, #000 30%, transparent 100%);
   }
   /* Brand glow anchored to the top of a section */
   .bg-glow-top {
-    background-image: radial-gradient(50% 55% at 50% 30%, rgba(230, 63, 168, 0.16), rgba(74, 17, 54, 0.08) 50%, transparent 80%);
+    background-image: radial-gradient(50% 55% at 50% 30%, var(--glow-top), transparent 75%);
   }
   /* Large framed container (product shots, stats, CTA): hairline + faint radial */
   .frame {
-    border-radius: calc(var(--radius) + 12px);
+    border-radius: 16px;
     border: 1px solid hsl(var(--border));
-    background-image: radial-gradient(circle closest-corner at 50% 50%, hsl(var(--card)) 0%, hsl(var(--background)) 100%);
+    background-color: hsl(var(--window));
+    box-shadow: var(--shadow-showcase);
   }
   /* Card surface: almost imperceptible radial (Muse #171717 → #131314) */
   .card-lit {
@@ -255,7 +386,7 @@
     background-color: hsl(var(--brand-mid));
   }
   /* Layout: Muse containers 1280 / 1024 / 768 with a 32px gutter */
-  .container-lg { @apply mx-auto w-full max-w-[1280px] px-4 sm:px-8; }
+  .container-lg { @apply mx-auto w-full px-4 sm:px-8; max-width: var(--page); }
   .container-md { @apply mx-auto w-full max-w-[1024px] px-4 sm:px-8; }
   .container-sm { @apply mx-auto w-full max-w-[768px] px-4 sm:px-8; }
   .section { @apply py-20; }
@@ -333,9 +464,16 @@
 .beam-base { stroke-dasharray: 100; stroke-dashoffset: 100; }
 [data-visible="true"] .beam-base { animation: cf-beam-in 1.4s var(--ease-deck) forwards; animation-delay: var(--d, 0s); }
 
+/* Solution: a warm, soft stage behind the walkthrough (Notion-style framing), not a dark band */
+.solution-stage { background: radial-gradient(120% 80% at 50% 0%, hsl(322 60% 96%) 0%, hsl(30 14% 96%) 55%, hsl(30 10% 95%) 100%); }
+.dark .solution-stage { background: radial-gradient(120% 80% at 50% 0%, hsl(322 40% 14%) 0%, hsl(0 0% 100% / .035) 60%); }
+
+/* Footer: the wordmark, huge and fading out, cut by the bottom edge */
+.footer-wordmark { font-size: 23vw; margin-bottom: -2vw; color: transparent; background: linear-gradient(180deg, hsl(var(--foreground) / .13), hsl(var(--foreground) / 0) 85%); -webkit-background-clip: text; background-clip: text; }
+
 /* Logo marquee */
-.marquee { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-.marquee-track { animation: marquee 40s linear infinite; }
+.marquee { -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.marquee-track { animation: marquee 105s linear infinite; will-change: transform; backface-visibility: hidden; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
 
 /* Cursor spotlight on cards: a faint radial that follows the pointer, on the
@@ -483,3 +621,363 @@
 /* Solution stepper signal: only while in view */
 .stepper:not([data-visible="true"]) .flow-signal, .stepper:not([data-visible="true"]) .flow-edge { animation: none; }
 .stepper { --cycle: 8s; }
+
+/* ── Interactive context scene (ratel.sh pattern, measured timing:
+   state .3s cubic-bezier(.4,0,.2,1), transforms .38s cubic-bezier(.23,1,.32,1)) */
+.cf-line { stroke: hsl(var(--foreground) / .3); stroke-width: 1.25px; transition: stroke .6s cubic-bezier(.4, 0, .2, 1), stroke-width .6s cubic-bezier(.4, 0, .2, 1), opacity .3s cubic-bezier(.4, 0, .2, 1); }
+.cf-line[data-lit="true"] { transition-duration: .3s; }
+.cf-line[data-lit="true"] { stroke: hsl(var(--foreground)); stroke-width: 1.75px; }
+.cf-taper { stroke-width: unset; opacity: 0; animation: demo-fade .6s cubic-bezier(.4, 0, .2, 1) 1.2s forwards; }
+.cf-taper[data-lit="true"] { stroke-width: unset; }
+.cf-taper[data-dim="true"] { animation: none; opacity: .35; }
+.cf-line[data-dim="true"] { opacity: .35; }
+.cf-trace { stroke: hsl(var(--brand)); stroke-dasharray: 100; stroke-dashoffset: 100; animation: cf-trace .7s cubic-bezier(.32, .72, 0, 1) forwards; animation-delay: var(--d, 0s); }
+@keyframes cf-trace { to { stroke-dashoffset: 0; } }
+.cf-card { border-color: hsl(var(--border)); cursor: pointer; transition: opacity .3s cubic-bezier(.4, 0, .2, 1), border-color .3s cubic-bezier(.4, 0, .2, 1), transform .38s cubic-bezier(.23, 1, .32, 1), opacity .7s cubic-bezier(.32, .72, 0, 1); }
+.cf-card[data-dim="true"] { opacity: .45; }
+.cf-card[data-on="true"] { border-color: hsl(var(--foreground) / .35); transform: translateY(-1px); }
+.cf-core { transition: border-color .3s cubic-bezier(.4, 0, .2, 1); }
+.cf-core[data-on="true"] { border-color: hsl(var(--brand) / .55); }
+.cf-status { animation: cf-status .38s cubic-bezier(.23, 1, .32, 1) both; }
+@keyframes cf-status { from { opacity: .35; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cf-trace { animation: none; stroke-dashoffset: 0; } .cf-status { animation: none; } }
+
+/* ── Feature explorer (sidebar window) ───────────────────────────────────── */
+.side-item { color: hsl(var(--foreground) / .7); transition: background-color .2s cubic-bezier(.4, 0, .2, 1), color .2s cubic-bezier(.4, 0, .2, 1); }
+.side-item:hover { color: hsl(var(--foreground)); background: hsl(var(--foreground) / .04); }
+.side-item[aria-selected="true"] { color: hsl(var(--foreground)); background: hsl(var(--card)); box-shadow: var(--shadow-card), 0 0 0 1px hsl(var(--border)); }
+.side-item:focus-visible { outline: none; box-shadow: 0 0 0 2px hsl(var(--ring)); }
+.step-link { color: hsl(var(--foreground) / .5); transition: color .2s cubic-bezier(.4, 0, .2, 1); }
+.step-link:hover, .step-link[aria-current="step"] { color: hsl(var(--foreground)); }
+.step-link[aria-current="step"] > span { color: hsl(var(--brand)); }
+.stage-in { animation: cf-status .38s cubic-bezier(.23, 1, .32, 1) both; }
+.stage-row { transition: opacity .3s cubic-bezier(.4, 0, .2, 1); }
+.stage-row[data-dim="true"] { opacity: .4; }
+.stage-step { animation: stage-step .38s cubic-bezier(.23, 1, .32, 1) both; animation-delay: var(--d, 0s); }
+@keyframes stage-step { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.stage-strike { position: relative; }
+.stage-strike::after { content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 1px; background: hsl(var(--brand)); transform: scaleX(0); transform-origin: left; animation: cf-grow .5s cubic-bezier(.4, 0, .2, 1) forwards; animation-delay: var(--d, .2s); }
+.stage-link { stroke: hsl(var(--foreground) / .08); stroke-width: 1; transition: stroke .3s cubic-bezier(.4, 0, .2, 1); }
+.stage-link[data-on="true"] { stroke: hsl(var(--foreground) / .32); }
+.stage-link[data-accent="true"] { stroke: hsl(var(--brand)); stroke-width: 1.5; }
+.stage-node { opacity: var(--age, 1); stroke-width: 1.5; transition: opacity .3s cubic-bezier(.4, 0, .2, 1); }
+.stage-node[data-on="false"] { opacity: .2; }
+.stage-node.g-code { fill: hsl(var(--foreground) / .85); stroke: transparent; }
+.stage-node.g-doc { fill: hsl(var(--card)); stroke: hsl(var(--foreground) / .75); }
+.stage-node[data-pulse="true"] { animation: stage-pulse 2.4s steps(1) infinite; animation-delay: var(--d, 0s); }
+@keyframes stage-pulse { 0% { opacity: 1; } 12%, 100% { opacity: .45; } }
+.stage-fade { animation: cf-status .38s cubic-bezier(.23, 1, .32, 1) both; }
+.stage-key { transition: color .3s cubic-bezier(.4, 0, .2, 1), background-color .3s cubic-bezier(.4, 0, .2, 1); border-radius: 4px; padding: 0 2px; }
+.stage-key[data-on="true"] { color: hsl(var(--brand-soft)); background: hsl(var(--brand) / .08); }
+.stage-key[data-on="false"] { color: hsl(var(--foreground) / .45); }
+/* Agent Interface chat: the part a feature talks about gets a quiet accent ring */
+.chat-part { transition: box-shadow .3s cubic-bezier(.4, 0, .2, 1), border-color .3s cubic-bezier(.4, 0, .2, 1); }
+.chat-part[data-on="true"] { border-color: hsl(var(--brand) / .45); box-shadow: 0 0 0 3px hsl(var(--brand) / .08); }
+@media (prefers-reduced-motion: reduce) {
+  .stage-in, .stage-step, .stage-fade { animation: none; }
+  .stage-strike::after { animation: none; transform: scaleX(1); }
+  .stage-node[data-pulse="true"] { animation: none; }
+}
+
+/* ── Sources flow diagram (ratel.sh pipeline drawing) ────────────────────── */
+.flow { font-family: var(--font-sans); }
+.flow-line { stroke: hsl(var(--foreground) / .12); stroke-width: 1; transition: stroke .3s cubic-bezier(.4, 0, .2, 1); }
+.flow-line[data-on="true"] { stroke: hsl(var(--foreground) / .3); }
+.flow-arrow { color: hsl(var(--foreground) / .3); }
+.flow-label { font-size: 11px; fill: hsl(var(--foreground) / .35); transition: fill .3s cubic-bezier(.4, 0, .2, 1); }
+.flow-label[data-on="true"] { fill: hsl(var(--foreground) / .75); }
+.flow-mono { font-family: var(--font-mono), ui-monospace, monospace; font-size: 10.5px; }
+.flow-pill { fill: hsl(var(--card)); stroke: hsl(var(--foreground) / .12); transition: stroke .3s cubic-bezier(.4, 0, .2, 1); }
+.flow-pill[data-on="true"] { stroke: hsl(var(--foreground) / .35); }
+.flow-src rect { fill: hsl(var(--card)); stroke: hsl(var(--border)); transition: stroke .3s cubic-bezier(.4, 0, .2, 1), opacity .3s; }
+.flow-src text { font-size: 12.5px; fill: hsl(var(--foreground)); }
+.flow-src .flow-ico { color: hsl(var(--subtle)); }
+.flow-src { transition: opacity .3s cubic-bezier(.4, 0, .2, 1); }
+.flow-src[data-on="false"] { opacity: .4; }
+.flow-src[data-on="true"] rect { stroke: hsl(var(--foreground) / .35); }
+.flow-src[data-del="true"] rect { stroke: hsl(var(--brand)); stroke-dasharray: 4 3; }
+.flow-step rect { fill: hsl(var(--card)); stroke: hsl(var(--border)); transition: fill .3s cubic-bezier(.4, 0, .2, 1), stroke .3s cubic-bezier(.4, 0, .2, 1); transition-delay: var(--d, 0s); }
+.flow-step .flow-step-ico { color: hsl(var(--foreground) / .35); transition: color .3s cubic-bezier(.4, 0, .2, 1); transition-delay: var(--d, 0s); }
+.flow-step[data-on="true"] rect { fill: hsl(var(--foreground)); stroke: hsl(var(--foreground)); }
+.flow-step[data-on="true"] .flow-step-ico { color: hsl(var(--background)); }
+.flow-num { font-family: var(--font-mono), ui-monospace, monospace; font-size: 10px; fill: hsl(var(--brand)); }
+.flow-step[data-on="false"] .flow-num { fill: hsl(var(--foreground) / .3); }
+.flow-name { font-size: 14px; fill: hsl(var(--foreground)); letter-spacing: -0.01em; }
+.flow-step[data-on="false"] .flow-name { fill: hsl(var(--foreground) / .4); }
+.flow-strike { stroke: hsl(var(--brand)); stroke-width: 1; transform-box: fill-box; transform-origin: left; transform: scaleX(0); animation: cf-grow .5s cubic-bezier(.4, 0, .2, 1) forwards; animation-delay: var(--d, .2s); }
+.cf-trace-ink { stroke: hsl(var(--foreground) / .6); }
+@media (prefers-reduced-motion: reduce) { .flow-strike { animation: none; transform: none; } }
+
+/* ── Live demo (product walkthrough) ─────────────────────────────────── */
+.demo-screen { animation: demo-screen .38s cubic-bezier(.23, 1, .32, 1) both; }
+@keyframes demo-screen { from { opacity: .4; transform-origin: top left; } }
+.demo-hl { position: relative; box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 3.5px hsl(var(--brand) / .75); animation: demo-hl .5s cubic-bezier(.23, 1, .32, 1) .45s both; }
+@keyframes demo-hl { from { box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 8px hsl(var(--brand) / 0); } }
+.demo-caret { display: inline-block; width: 1px; height: 1em; margin-left: 1px; vertical-align: -2px; background: currentColor; }
+.demo-dim { animation: demo-fade .3s cubic-bezier(.4, 0, .2, 1) both; }
+.demo-pop { animation: demo-pop .38s cubic-bezier(.23, 1, .32, 1) both; }
+@keyframes demo-fade { from { opacity: 0; } }
+@keyframes demo-pop { from { opacity: 0; transform: translateY(6px) scale(.985); } }
+.demo-pick { background: hsl(var(--foreground) / .06); box-shadow: inset 0 0 0 1px hsl(var(--brand) / .55); }
+.demo-row-in { animation: demo-pop .45s cubic-bezier(.23, 1, .32, 1) .25s both; }
+.demo-spin { animation: demo-spin 1s cubic-bezier(.4, 0, .2, 1) .8s 2; }
+@keyframes demo-spin { to { transform: rotate(360deg); } }
+.demo-switch { position: relative; width: 26px; height: 15px; border-radius: 9999px; background: hsl(var(--cta)); }
+.demo-switch::after { content: ""; position: absolute; top: 2px; right: 2px; width: 11px; height: 11px; border-radius: 9999px; background: hsl(var(--cta-foreground)); }
+.demo-late { animation: demo-fade .3s cubic-bezier(.4, 0, .2, 1) 1.9s both; }
+.demo-skel { transform-origin: left; animation: demo-grow .5s cubic-bezier(.23, 1, .32, 1) var(--d, 0ms) both; }
+@keyframes demo-grow { from { transform: scaleX(0); opacity: 0; } }
+.demo-fill { width: 0; animation: demo-fill var(--dur) linear forwards; }
+@keyframes demo-fill { to { width: 100%; } }
+.demo-ctl { display: inline-flex; height: 28px; width: 28px; align-items: center; justify-content: center; border-radius: 9999px; color: hsl(var(--foreground) / .75); transition: background-color .2s cubic-bezier(.4, 0, .2, 1), color .2s; }
+.demo-ctl:hover:not(:disabled) { background: hsl(var(--foreground) / .06); color: hsl(var(--foreground)); }
+.demo-ctl:disabled { opacity: .3; }
+.demo-ctl:focus-visible { outline: none; box-shadow: 0 0 0 2px hsl(var(--ring)); }
+@media (prefers-reduced-motion: reduce) {
+  .demo-screen, .demo-hl, .demo-dim, .demo-pop, .demo-row-in, .demo-spin, .demo-late, .demo-skel { animation: none; }
+}
+
+/* ── Zoom into the ConFuse mark on scroll (ZoomInto) ─────────────────── */
+/* an entrance animation must not pin opacity at 1, or the element would stay put while the rest fades into the zoom */
+.zoom-stage [data-zoom-fade].stage-in { animation-fill-mode: backwards; }
+.zoom-stage[data-zooming="true"] .frame { box-shadow: none; }
+.zoom-stage[data-zooming="true"] { pointer-events: none; }
+
+/* Hero connectors: one short brand pulse runs each lit route once, then the ink line stays */
+.cf-pulse { stroke: hsl(var(--brand)); stroke-dasharray: 6 200; stroke-dashoffset: 6; opacity: 0; animation: cf-pulse 1.1s cubic-bezier(.4, 0, .2, 1) forwards; animation-delay: var(--d, 0s); }
+@keyframes cf-pulse { 0% { stroke-dashoffset: 6; opacity: 1; } 85% { opacity: 1; } 100% { stroke-dashoffset: -100; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cf-pulse { display: none; } }
+
+/* Hero connectors (ratel.sh, measured): base 1.25px ink at 25%; the active
+   route turns brand at 2px over .3s cubic-bezier(.4,0,.2,1). A small token
+   rides the active route (ratel moves items along its lines). */
+.cf-run { stroke: hsl(var(--foreground)); stroke-dasharray: 0.001 0.999; stroke-dashoffset: 0.001; opacity: 0; animation: cf-run 3.6s linear infinite; animation-delay: var(--d, 0s); }
+@keyframes cf-run { 0% { stroke-dashoffset: 0.001; opacity: 1; } 92% { opacity: 1; } 100% { stroke-dashoffset: -0.999; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cf-run { display: none; } }
+
+/* One glint, one trip: source -> through the brain -> picked agent, then gone.
+   A short bright streak with a soft halo, so it reads as light on the line, not an object. */
+.cf-trip { stroke: hsl(var(--foreground)); stroke-dasharray: .03 .97; stroke-dashoffset: .03; filter: drop-shadow(0 0 3px hsl(var(--foreground) / .9)) drop-shadow(0 0 8px hsl(var(--foreground) / .5)); animation: cf-trip var(--dur, 3.2s) cubic-bezier(.45, .05, .55, .95) forwards; }
+@keyframes cf-trip { 0% { stroke-dashoffset: .03; opacity: 0; } 10% { opacity: .9; } 50% { opacity: .55; } 90% { opacity: .9; } 100% { stroke-dashoffset: -.97; opacity: 0; } }
+/* on white a light glint reads as a smudge: plum streak with a pink halo, like the headline's line */
+:root:not(.dark) .cf-trip { stroke: hsl(322 55% 30%); filter: drop-shadow(0 0 4px hsl(var(--brand) / .45)); }
+@media (prefers-reduced-motion: reduce) { .cf-trip { display: none; } }
+.cf-card[data-on="true"] { border-color: hsl(var(--foreground) / .35); }
+
+
+/* Live demo chat: each agent's panel wears that app's own default chat colours.
+   Cursor: cursor.com's desktop mock. Claude: Claude Desktop's colour variables.
+   Windsurf (now Devin Desktop): devin.ai/desktop, light only; dark stays neutral. */
+:root:not(.dark) .cf-chat[data-app="cursor"] { --background: 60 15.8% 96.3%; --card: 60 15.8% 96.3%; --foreground: 53 11.8% 13.3%; --muted-foreground: 50 2.5% 46.7%; --subtle: 50 2.5% 46.7%; --border: 60 4.9% 88.0%; --chat-head: #f2f1ed; --chat-bubble: #ebeae5; --chat-input: #f7f7f4; --chat-send: #e1e0db; --chat-send-fg: #4b4a44; }
+.dark .cf-chat[data-app="cursor"] { --background: 47 29.0% 6.1%; --card: 47 29.0% 6.1%; --foreground: 0 2.7% 92.7%; --muted-foreground: 45 1.9% 58.0%; --subtle: 45 1.9% 58.0%; --border: 45 10.5% 14.9%; --chat-head: #1b1913; --chat-bubble: #201e18; --chat-input: #1b1913; --chat-send: #2b2923; --chat-send-fg: #c6c5c4; }
+:root:not(.dark) .cf-chat[data-app="claude"] { --background: 48 33.3% 97.1%; --card: 48 33.3% 97.1%; --foreground: 60 2.6% 7.6%; --muted-foreground: 51 3.1% 43.7%; --subtle: 51 3.1% 43.7%; --border: 45 5.0% 84.3%; --chat-head: #f5f4ed; --chat-bubble: #f0eee6; --chat-input: #ffffff; --chat-send: #d97757; --chat-send-fg: #ffffff; }
+.dark .cf-chat[data-app="claude"] { --background: 60 2.7% 14.5%; --card: 60 2.7% 14.5%; --foreground: 48 33.3% 97.1%; --muted-foreground: 48 4.8% 59.2%; --subtle: 48 4.8% 59.2%; --border: 45 3.1% 25.1%; --chat-head: #1f1e1d; --chat-bubble: #141413; --chat-input: #30302e; --chat-send: #d97757; --chat-send-fg: #ffffff; }
+:root:not(.dark) .cf-chat[data-app="windsurf"] { --background: 0 0.0% 98.8%; --card: 0 0.0% 98.8%; --foreground: 0 0.0% 9.8%; --muted-foreground: 0 0.0% 49.0%; --subtle: 0 0.0% 49.0%; --border: 0 0.0% 91.0%; --chat-head: #f8f8f8; --chat-bubble: #efefef; --chat-input: #ffffff; --chat-send: #191919; --chat-send-fg: #fcfcfc; }
+.cf-chat-body { scrollbar-width: none; }
+.cf-chat-body::-webkit-scrollbar { display: none; }
+.cf-chat { color: hsl(var(--foreground)); transition: background-color .3s cubic-bezier(.4, 0, .2, 1); }
+.cf-chat .cf-chat-head { background: var(--chat-head, transparent); }
+.cf-chat .cf-bubble { background: var(--chat-bubble, hsl(var(--foreground) / .06)); }
+.cf-chat .cf-input { background: var(--chat-input, transparent); }
+.cf-chat .cf-send { background: var(--chat-send, hsl(var(--foreground))); color: var(--chat-send-fg, hsl(var(--background))); }
+
+/* Hint over Send until the visitor tries the demo; it pulses once when the soft gate holds the scroll */
+.cf-hint { background: hsl(var(--foreground)); color: hsl(var(--background)); box-shadow: 0 8px 24px -8px rgb(0 0 0 / .35); animation: cf-hint-in .38s cubic-bezier(.23, 1, .32, 1) .8s both; }
+.cf-hint::after { content: ''; position: absolute; right: 22px; top: 100%; border: 6px solid transparent; border-top-color: hsl(var(--foreground)); }
+.cf-hint:not([data-nudge="0"]) { animation: cf-hint-pulse 2.8s cubic-bezier(.4, 0, .2, 1); }
+@keyframes cf-hint-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes cf-hint-pulse { 0%, 50%, 100% { transform: none; } 12% { transform: translateY(-4px) scale(1.04); } 25% { transform: none; } 37% { transform: translateY(-3px) scale(1.02); } }
+@media (prefers-reduced-motion: reduce) { .cf-hint { animation: none; } }
+/* Agents to add: dashed slot until added, then a solid card with a check */
+.cf-agent[data-on="false"] { border-style: dashed; border-color: hsl(var(--foreground) / .2); opacity: .7; }
+.cf-agent[data-on="false"]:hover { opacity: 1; border-color: hsl(var(--foreground) / .35); }
+.cf-agent[data-on="false"] .cf-agent-logo { filter: grayscale(1); }
+.cf-agent-mark { border-color: hsl(var(--foreground) / .2); color: hsl(var(--muted-foreground)); transition: background-color .3s cubic-bezier(.4, 0, .2, 1), color .3s cubic-bezier(.4, 0, .2, 1), border-color .3s cubic-bezier(.4, 0, .2, 1); }
+.cf-agent[data-on="true"] .cf-agent-mark { background: hsl(var(--foreground)); border-color: hsl(var(--foreground)); color: hsl(var(--background)); }
+
+/* Hero mini chat: room kept from the start, it opens once an agent is added */
+.cf-send:not(:disabled) { animation: cf-nudge 2.4s cubic-bezier(.4, 0, .2, 1) .6s infinite; }
+@keyframes cf-nudge { 0%, 70%, 100% { box-shadow: 0 0 0 0 hsl(var(--foreground) / .25); } 85% { box-shadow: 0 0 0 6px hsl(var(--foreground) / 0); } }
+@media (prefers-reduced-motion: reduce) { .cf-send { animation: none; } }
+
+/* The item a source reads for the answer (GitHub, .md, Slack, AWS) is picked out before its ball leaves */
+.cf-pill { transition: color .3s cubic-bezier(.4, 0, .2, 1), border-color .3s cubic-bezier(.4, 0, .2, 1), background-color .3s cubic-bezier(.4, 0, .2, 1); }
+.cf-pill[data-pick="true"] { color: hsl(var(--foreground)); border-color: hsl(var(--foreground) / .45); background: hsl(var(--foreground) / .06); }
+
+
+/* Zoom end frame: the mark lands, then the cards and their lines build with the scroll (--zin 0..1) */
+.zoom-end .zin-mark { opacity: 0; }
+.zoom-end[data-landed="true"] .zin-mark { opacity: 1; }
+.zoom-end .zin-head { opacity: clamp(0, calc(var(--zin, 0) * 4), 1); }
+.zoom-end .zin-card { --k: clamp(0, calc((var(--zin, 0) - var(--i) * .1) * 4), 1); opacity: var(--k); translate: 0 calc((1 - var(--k)) * 14px); transition: border-color .3s cubic-bezier(.4, 0, .2, 1), transform .38s cubic-bezier(.23, 1, .32, 1); }
+/* the Knowledge Layer window and its wallpaper: hidden while the camera flies in (the demo is still under it), then built with the cards */
+.zoom-end { --zw: clamp(0, calc(var(--zin, 0) * 3), 1); }
+.zoom-end .zin-wall { opacity: var(--zw); }
+.zoom-end .zin-win { background-color: hsl(var(--card) / var(--zw)); border-color: hsl(var(--border) / var(--zw)); box-shadow: none; }
+.zoom-end .zin-win > .window-bar { opacity: var(--zw); }
+.zoom-end .zin-line { --k: clamp(0, calc((var(--zin, 0) - var(--i) * .1 - .06) * 3.4), 1); }
+.zoom-end .zin-draw { stroke-dasharray: 100; stroke-dashoffset: calc(100 - 100 * var(--k)); }
+.zoom-end .zin-taper { opacity: var(--k); }
+
+/* Zoom threads: hairline ink reaching in from the screen edges to the mark */
+.zoom-threads path { stroke: hsl(var(--foreground) / .55); stroke-width: 1.25px; }
+.zoom-threads path:nth-child(3n) { stroke: hsl(var(--foreground) / .3); }
+.zoom-threads path:nth-child(4n+1) { stroke-width: 1.75px; }
+
+/* Hovering an Intelligence Layer card: the mark steps back to a faint outline so its node field reads on top */
+.zin-mark > svg { transition: opacity .45s cubic-bezier(.4, 0, .2, 1); }
+.zin-mark[data-inside="true"] > svg { opacity: .09; }
+
+/* Hero headline: one pencil line under the accent words that runs on and writes the brain
+   without lifting. Steady pace (linear): the whole line takes --ht, the part under the words
+   --hu, so the heavier body under the words keeps time with it. */
+/* the accent words are brand magenta; their line and the mark are a darker plum (light pink in dark) */
+.hero-accent { color: hsl(var(--brand)); }
+.hero-thread { --hero-ink: 322 55% 30%; }
+.dark .hero-thread { --hero-ink: 322 100% 81%; }
+.hero-thread-line { fill: none; stroke: hsl(var(--hero-ink)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; animation: hero-thread var(--ht, 1.4s) cubic-bezier(.5,0,.25,1) .55s both; }
+.hero-thread-body { stroke-linecap: butt; }
+@keyframes hero-thread { to { stroke-dashoffset: 0; } }
+/* the mark arrives softly as the line reaches it */
+.hero-thread-mark { color: hsl(var(--hero-ink)); transform-box: fill-box; transform-origin: 20% 80%; animation: hero-mark-in .7s cubic-bezier(.23,1,.32,1) calc(.33s + var(--ht, 1.4s)) both; }
+@keyframes hero-mark-in { from { opacity: 0; filter: blur(3px); transform: scale(.94); } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-thread-line { stroke-dashoffset: 0; animation: none; }
+  .hero-thread-mark { animation: none; }
+}
+
+/* Live demo desktop: a wallpaper in the brand's colours (gradients only, no image),
+   with a translucent menu bar; the window is cut flush at the bottom */
+.demo-wall {
+  background:
+    radial-gradient(60% 80% at 15% 20%, hsl(322 80% 80%) 0%, transparent 60%),
+    radial-gradient(50% 70% at 85% 30%, hsl(265 70% 82%) 0%, transparent 60%),
+    radial-gradient(70% 80% at 60% 100%, hsl(330 60% 70%) 0%, transparent 65%),
+    linear-gradient(160deg, hsl(300 40% 92%), hsl(322 45% 85%));
+}
+.dark .demo-wall {
+  background:
+    radial-gradient(60% 80% at 15% 20%, hsl(322 70% 32%) 0%, transparent 60%),
+    radial-gradient(50% 70% at 85% 30%, hsl(265 55% 26%) 0%, transparent 60%),
+    radial-gradient(70% 80% at 60% 100%, hsl(330 65% 28%) 0%, transparent 65%),
+    linear-gradient(160deg, hsl(300 25% 10%), hsl(322 35% 14%));
+}
+/* short screens: the pinned Knowledge Layer desktop (menu bar, window, Dock) steps its spacing down to fit under the navbar (data-fit set by InsideConFuse) */
+.zoom-end [data-fit="3"] .kl-desk { zoom: var(--kl-zoom, 1); }
+.zoom-end [data-fit="1"] .kl-top, .zoom-end [data-fit="2"] .kl-top, .zoom-end [data-fit="3"] .kl-top { margin-bottom: 12px; }
+.zoom-end [data-fit="1"] .kl-desk, .zoom-end [data-fit="2"] .kl-desk, .zoom-end [data-fit="3"] .kl-desk { padding-top: 38px; }
+.zoom-end [data-fit="1"] .kl-body, .zoom-end [data-fit="2"] .kl-body, .zoom-end [data-fit="3"] .kl-body { padding: 14px 18px; }
+.zoom-end [data-fit="1"] .kl-col, .zoom-end [data-fit="2"] .kl-col, .zoom-end [data-fit="3"] .kl-col { gap: 10px; }
+.zoom-end [data-fit="1"] .zin-card, .zoom-end [data-fit="2"] .zin-card, .zoom-end [data-fit="3"] .zin-card { padding: 10px 14px; }
+.zoom-end [data-fit="1"] .zin-card p, .zoom-end [data-fit="2"] .zin-card p, .zoom-end [data-fit="3"] .zin-card p { line-height: 1.45; }
+.zoom-end [data-fit="2"], .zoom-end [data-fit="3"] { padding-top: 4px; padding-bottom: 4px; }
+.zoom-end [data-fit="2"] .kl-top h2, .zoom-end [data-fit="3"] .kl-top h2 { font-size: 1.75rem; }
+.zoom-end [data-fit="2"] .kl-top .eyebrow, .zoom-end [data-fit="3"] .kl-top .eyebrow { margin-bottom: 4px; }
+.zoom-end [data-fit="2"] .zin-card p, .zoom-end [data-fit="3"] .zin-card p { font-size: 12.5px; line-height: 1.4; }
+.zoom-end [data-fit="2"] .zin-card h3, .zoom-end [data-fit="3"] .zin-card h3 { margin-bottom: 4px; }
+/* Launch week as a macOS notification banner: neutral frosted surface, hairline, one soft shadow; colour only in the app icon */
+.notif { color: hsl(var(--foreground)); background: hsl(0 0% 100% / .72); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); border: .5px solid hsl(0 0% 0% / .1); box-shadow: 0 8px 24px -10px rgba(0,0,0,.18), 0 1px 2px rgba(0,0,0,.05); transition: box-shadow .2s, transform .2s cubic-bezier(.23,1,.32,1); }
+.notif:hover { transform: translateY(-1px); box-shadow: 0 12px 28px -10px rgba(0,0,0,.22), 0 1px 2px rgba(0,0,0,.05); }
+.dark .notif { background: hsl(0 0% 15% / .72); border-color: hsl(0 0% 100% / .1); box-shadow: 0 8px 24px -10px rgba(0,0,0,.6); }
+
+/* the "Early access" live dot: one soft ring every 2s, like a status light; still under reduced motion */
+.live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 9999px; background: inherit; animation: live-ring 2s cubic-bezier(.2,.7,.2,1) infinite; }
+@keyframes live-ring { from { transform: scale(1); opacity: .55; } to { transform: scale(2.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .live-dot::after { animation: none; } }
+/* play screen over the interactive demo: the demo blurred behind it, macOS materials for the control */
+.demo-cover { background: hsl(var(--background) / .3); backdrop-filter: blur(8px) saturate(1.2); -webkit-backdrop-filter: blur(8px) saturate(1.2); transition: opacity .3s cubic-bezier(.4,0,.2,1); }
+.demo-cover[data-state="leaving"] { opacity: 0; }
+/* once the camera starts pushing in, the play screen clears quickly in one go (fading it with the scroll left the label over unblurred text) */
+.zoom-stage[data-zooming="true"] .demo-cover { opacity: 0; pointer-events: none; transition-duration: .18s; }
+.demo-cover .cover-panel, .demo-cover .cover-play { transition: transform .2s cubic-bezier(.23,1,.32,1); }
+.demo-cover:active .cover-panel { transform: scale(.97); }
+/* glass: a frosted white disc (vibrancy), dark glyph, the label on a small frosted capsule */
+.demo-cover .cover-play { color: hsl(0 0% 12%); background: hsl(0 0% 100% / .62); backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8); box-shadow: inset 0 0 0 .5px hsl(0 0% 0% / .12), 0 8px 24px -8px rgba(0,0,0,.25); }
+.demo-cover:hover .cover-play { transform: scale(1.05); }
+.demo-cover .cover-label { color: hsl(0 0% 12%); background: hsl(0 0% 100% / .62); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: inset 0 0 0 .5px hsl(0 0% 0% / .1); border-radius: 9999px; padding: 4px 12px; }
+.dark .demo-cover .cover-play, .dark .demo-cover .cover-label { color: #fff; background: hsl(0 0% 30% / .5); box-shadow: inset 0 0 0 .5px hsl(0 0% 100% / .15), 0 8px 24px -8px rgba(0,0,0,.5); }
+/* "Integrations" notch: a grey tab joined to the desktop's bottom edge, with the notch's concave flares at its top corners */
+.kl-notch { --notch: hsl(26 100% 89%); background: var(--notch); color: hsl(18 40% 34%); }
+.dark .kl-notch { --notch: hsl(18 38% 22%); color: hsl(26 80% 84%); }
+.kl-notch::before, .kl-notch::after { content: ''; position: absolute; top: 0; width: 12px; height: 12px; }
+.kl-notch::before { left: -12px; background: radial-gradient(circle at 0 100%, transparent 11.5px, var(--notch) 12px); }
+.kl-notch::after { right: -12px; background: radial-gradient(circle at 100% 100%, transparent 11.5px, var(--notch) 12px); }
+.menubar { background: hsl(0 0% 100% / .32); backdrop-filter: blur(14px) saturate(1.6); -webkit-backdrop-filter: blur(14px) saturate(1.6); color: hsl(0 0% 8% / .5); }
+.dark .menubar { background: hsl(0 0% 0% / .28); color: hsl(0 0% 100% / .55); }
+.demo-menubar { background: hsl(0 0% 100% / .2); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.dark .demo-menubar { background: hsl(0 0% 0% / .2); }
+.zoom-stage[data-zooming="true"] .demo-desk #live-demo { box-shadow: none; }
+.demo-desk #live-demo { border-bottom-left-radius: 0; border-bottom-right-radius: 0; box-shadow: 0 30px 80px -20px rgb(0 0 0 / .35), 0 0 0 1px rgb(0 0 0 / .06); }
+
+/* hero watermark: the mark fades out before the live demo */
+.hero-watermark { -webkit-mask-image: linear-gradient(#000 55%, transparent 95%); mask-image: linear-gradient(#000 55%, transparent 95%); }
+
+/* Story scroll: the problem's piles gather into the mark */
+.story-swap { transition: opacity .5s cubic-bezier(.32,.72,0,1), transform .5s cubic-bezier(.32,.72,0,1); }
+.story-swap[data-on="false"] { opacity: 0; transform: translateY(12px); pointer-events: none; }
+.story-row { transition: opacity .4s cubic-bezier(.4,0,.2,1); }
+.story-row[data-on="false"] { opacity: .3; }
+/* Launch offer band: the hero badge's offer as the page's closing call to action */
+.offer-band { background: radial-gradient(90% 140% at 100% 0%, hsl(322 70% 94%) 0%, hsl(var(--card)) 60%); }
+.dark .offer-band { background: radial-gradient(90% 140% at 100% 0%, hsl(322 40% 16%) 0%, hsl(var(--card)) 60%); }
+
+/* Integrations Dock (macOS): frosted shelf, white app tiles, magnification on hover */
+.dock { background: hsl(var(--card) / .55); backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8); border: 1px solid hsl(var(--foreground) / .08); box-shadow: 0 0 0 .5px hsl(var(--foreground) / .04), 0 18px 40px -16px rgba(0,0,0,.22); }
+.dock-sep { background: hsl(var(--foreground) / .14); }
+.dock-item { width: var(--s, var(--s0)); }
+.dock-tile { width: var(--s, var(--s0)); height: var(--s, var(--s0)); }
+.dock-tile { background: linear-gradient(180deg, #fff, #f3f3f5); box-shadow: inset 0 0 0 .5px rgba(0,0,0,.08), 0 2px 6px -2px rgba(0,0,0,.18); }
+.dark .dock-tile { background: linear-gradient(180deg, hsl(0 0% 22%), hsl(0 0% 15%)); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.1), 0 2px 6px -2px rgba(0,0,0,.5); }
+.dock-tip { opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; background: hsl(var(--card) / .9); border: 1px solid hsl(var(--border)); color: hsl(var(--foreground)); }
+.dock-item:hover .dock-tip { opacity: 1; transform: none; }
+
+/* Knowledge Layer window wallpapers (deliberately not the demo's pink) */
+.app-icon { box-shadow: inset 0 0 0 .5px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.12); }
+.kl-wall[data-wall="dusk"] { background: radial-gradient(70% 90% at 20% 10%, hsl(232 70% 78%) 0%, transparent 60%), radial-gradient(60% 80% at 90% 20%, hsl(275 45% 72%) 0%, transparent 60%), radial-gradient(80% 70% at 50% 110%, hsl(215 70% 62%) 0%, transparent 70%), linear-gradient(170deg, hsl(225 50% 90%), hsl(245 40% 80%)); }
+.dark .kl-wall[data-wall="dusk"] { background: radial-gradient(70% 90% at 20% 10%, hsl(232 55% 30%) 0%, transparent 60%), radial-gradient(60% 80% at 90% 20%, hsl(275 40% 24%) 0%, transparent 60%), radial-gradient(80% 70% at 50% 110%, hsl(215 60% 22%) 0%, transparent 70%), linear-gradient(170deg, hsl(228 35% 10%), hsl(250 30% 13%)); }
+.kl-wall[data-wall="dune"] { background: radial-gradient(90% 60% at 20% 100%, hsl(24 80% 74%) 0%, transparent 65%), radial-gradient(70% 60% at 85% 90%, hsl(12 70% 70%) 0%, transparent 60%), radial-gradient(80% 70% at 60% 0%, hsl(40 90% 88%) 0%, transparent 70%), linear-gradient(180deg, hsl(38 70% 92%), hsl(20 60% 82%)); }
+.dark .kl-wall[data-wall="dune"] { background: radial-gradient(90% 60% at 20% 100%, hsl(20 60% 26%) 0%, transparent 65%), radial-gradient(70% 60% at 85% 90%, hsl(10 55% 24%) 0%, transparent 60%), linear-gradient(180deg, hsl(30 25% 10%), hsl(15 30% 14%)); }
+.kl-wall[data-wall="ink"] { background: radial-gradient(60% 80% at 80% 10%, hsl(322 55% 30%) 0%, transparent 60%), radial-gradient(70% 90% at 10% 90%, hsl(280 45% 22%) 0%, transparent 65%), linear-gradient(160deg, hsl(300 30% 12%), hsl(322 40% 16%)); }
+/* Countdown digits like Apple's Clock and Calendar widgets: SF Pro on Apple devices, Inter Tight with tabular figures elsewhere */
+.clock-digits { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-sans), system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+/* soft dune light behind the problem scene (same palette as the Knowledge Layer wallpaper) */
+.story-dune { background: radial-gradient(45% 55% at 0% 100%, hsl(24 80% 74% / .28), transparent 70%), radial-gradient(40% 50% at 100% 0%, hsl(40 90% 80% / .3), transparent 70%); }
+.dark .story-dune { background: radial-gradient(45% 55% at 0% 100%, hsl(20 60% 30% / .3), transparent 70%), radial-gradient(40% 50% at 100% 0%, hsl(35 60% 25% / .3), transparent 70%); }
+
+/* Unified footer : brand, links, copyright and wordmark on one surface. Colours toned down. */
+.ft { position: relative; z-index: 1; overflow: hidden; color: var(--ft-text); }
+.ft-panel { position: relative; overflow: hidden; margin: 0 auto; max-width: calc(var(--page) - 64px); }
+.ft-wordbox { container-type: inline-size; padding: 0 var(--ft-pad); }
+.ft-body { position: relative; display: grid; gap: 36px; }
+.ft-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
+.ft-title { color: var(--ft-title); }
+.ft-link { border-radius: 4px; transition: color .2s; }
+.ft-link:hover { color: var(--ft-hover); }
+.ft-link:focus-visible, .ft-home:focus-visible { outline: 2px solid var(--ft-ink); outline-offset: 3px; }
+.ft-word { pointer-events: none; user-select: none; text-align: left; white-space: nowrap; font-weight: 700; font-size: 27.18cqw; line-height: .8; letter-spacing: -.06em; margin-left: -.0325em; margin-right: -.1em; color: transparent; background: var(--ft-word); -webkit-background-clip: text; background-clip: text; }
+@media (min-width: 640px) { .ft-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  .ft-body { grid-template-columns: 1.25fr 2fr; grid-template-rows: auto 1fr; gap: 0 48px; }
+  .ft-nav { grid-column: 2; grid-row: 1 / 3; }
+  .ft-copy { align-self: end; padding-bottom: 5px; }
+}
+/* the page closes on a sunrise: the Dune palette of the problem scene and the Knowledge Layer desktop */
+.ft[data-variant="a"] { --ft-ink: hsl(222 35% 16%); --ft-title: hsl(222 35% 16%); --ft-text: hsl(222 15% 34%); --ft-hover: hsl(222 40% 12%); --ft-word: linear-gradient(180deg, hsl(222 45% 40% / .3), hsl(222 45% 40% / .04)); --ft-pad: calc(40px * var(--fit)); padding: 0 32px 32px; }
+.ft[data-variant="a"] .ft-panel { border-radius: calc(28px * var(--fit)); box-shadow: inset 0 0 0 .5px rgba(0,0,0,.08); background: radial-gradient(70% 90% at 0% 110%, hsl(218 70% 78% / .8) 0%, transparent 70%), radial-gradient(60% 80% at 100% 0%, hsl(262 50% 90% / .9) 0%, transparent 70%), radial-gradient(50% 70% at 80% 110%, hsl(200 60% 80% / .6) 0%, transparent 70%), linear-gradient(180deg, hsl(225 40% 97%), hsl(222 45% 92%)); }
+.dark .ft[data-variant="a"] { --ft-ink: #fff; --ft-title: #fff; --ft-text: hsl(222 15% 76%); --ft-hover: #fff; --ft-word: linear-gradient(180deg, hsl(222 50% 82% / .3), hsl(222 50% 82% / .04)); }
+.dark .ft[data-variant="a"] .ft-panel { background: radial-gradient(70% 90% at 0% 110%, hsl(220 60% 26% / .8) 0%, transparent 70%), radial-gradient(60% 80% at 100% 0%, hsl(262 35% 24% / .7) 0%, transparent 70%), linear-gradient(180deg, hsl(228 22% 10%), hsl(224 30% 13%)); }
+.ft[data-variant="a"] .ft-body { padding: 40px 40px 34px; }
+.ft[data-variant="a"] .ft-word { margin-bottom: -.1em; }
+/* b: one dark plum sheet, quiet labels, the wordmark lit softly from above */
+/* c: a glass sheet over a soft wordmark, so the mark shows through the material */
+@media (prefers-reduced-motion: reduce) { .ft-link { transition: none; } }
+/* the sunrise fades out before the scene's bottom edge, so no hard line shows as it scrolls away */
+.story-dune { -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 100%); mask-image: linear-gradient(180deg, #000 60%, transparent 100%); }
+
+/* Problem headline: "every" is replaced by "no" and "where." closes the gap */
+.nw-word { position: relative; display: inline-block; vertical-align: bottom; white-space: nowrap; transition: width .6s cubic-bezier(.65,0,.35,1); }
+.nw-word > span { display: inline-block; transition: transform .6s cubic-bezier(.65,0,.35,1), opacity .45s ease; }
+.nw-no { position: absolute; left: 0; bottom: 0; opacity: 0; transform: translateY(.45em); }
+.nw[data-swap="true"] .nw-every { opacity: 0; transform: translateY(-.45em); }
+.nw[data-swap="true"] .nw-no { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .nw * { transition: none !important; } }

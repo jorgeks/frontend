@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import {
   Dialog,
   DialogContent,
@@ -8,119 +8,66 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { ExternalLink, RefreshCw, AlertCircle, Loader2 } from 'lucide-react';
+import { Play, ArrowDown } from 'lucide-react';
 
 interface DemoModalProps {
   isOpen: boolean;
   onClose: () => void;
-  demoId?: string;
-  directUrl?: string;
+  /**
+   * Demo video. Not recorded yet: until it is, the window shows a
+   * placeholder and points to the live demo on the page. Drop the file in
+   * /public (e.g. '/demo/confuse-demo.mp4') and pass it here.
+   */
+  videoSrc?: string;
+  poster?: string;
 }
 
-export function DemoModal({
-  isOpen,
-  onClose,
-  demoId = 'cms0k8e4l6sgnqmblhhsfjfya',
-  directUrl = 'https://app.supademo.com/demo/cms0k8e4l6sgnqmblhhsfjfya?utm_source=link',
-}: DemoModalProps) {
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasError, setHasError] = useState(false);
-  const [key, setKey] = useState(0);
-
-  const embedUrl = `https://app.supademo.com/embed/${demoId}?embed_v=2`;
-
-  useEffect(() => {
-    if (isOpen) {
-      setIsLoading(true);
-      setHasError(false);
-    }
-  }, [isOpen, key]);
-
-  const handleRetry = () => {
-    setKey((prev) => prev + 1);
+export function DemoModal({ isOpen, onClose, videoSrc, poster }: DemoModalProps) {
+  const goToLiveDemo = () => {
+    onClose();
+    window.setTimeout(() => {
+      document.getElementById('live-demo')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 150);
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-5xl sm:max-w-5xl w-[95vw] p-4 sm:p-6 bg-background/95 backdrop-blur-md border-border text-foreground overflow-hidden">
-        <DialogHeader className="mb-3 space-y-1">
-          <div className="flex items-center justify-between pr-6">
-            <DialogTitle className="text-xl font-bold tracking-display">
-              Interactive Product Demo
-            </DialogTitle>
-            <a
-              href={directUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center text-xs font-medium text-muted-foreground hover:text-foreground transition-colors gap-1"
-            >
-              <span>Open in new tab</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          </div>
-          <DialogDescription className="text-sm text-muted-foreground">
-            Step through the interactive walkthrough below to see how our platform works.
-          </DialogDescription>
+      <DialogContent className="w-[95vw] max-w-5xl overflow-hidden border-border bg-background p-0 text-foreground sm:max-w-5xl">
+        <DialogHeader className="sr-only">
+          <DialogTitle>Product demo video</DialogTitle>
+          <DialogDescription>A walkthrough of ConFuse.</DialogDescription>
         </DialogHeader>
 
-        {/* Demo Iframe Container with 16:9 Aspect Ratio */}
-        <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-black/40 border border-border flex items-center justify-center">
-          {isLoading && (
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm gap-3">
-              <Loader2 className="w-8 h-8 animate-spin text-primary" />
-              <p className="text-sm font-medium text-muted-foreground">
-                Loading interactive demo...
-              </p>
-            </div>
-          )}
+        <div className="window-bar bg-card/70">
+          <span className="traffic" aria-hidden="true"><i /><i /><i /></span>
+          <span className="flex-1 pr-14 text-center text-[13px] text-muted-foreground">ConFuse demo</span>
+        </div>
 
-          {hasError ? (
-            <div className="flex flex-col items-center justify-center p-6 text-center space-y-4 max-w-md z-20">
-              <div className="w-12 h-12 rounded-full bg-destructive/10 text-destructive flex items-center justify-center">
-                <AlertCircle className="w-6 h-6" />
-              </div>
-              <div className="space-y-1">
-                <h4 className="font-semibold text-foreground">Unable to embed demo preview</h4>
-                <p className="text-xs text-muted-foreground">
-                  Your browser configuration or ad blocker may be preventing the iframe from loading.
-                </p>
-              </div>
-              <div className="flex items-center gap-3 pt-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleRetry}
-                  className="gap-2"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  Retry
-                </Button>
-                <Button
-                  size="sm"
-                  asChild
-                >
-                  <a href={directUrl} target="_blank" rel="noopener noreferrer" className="gap-2">
-                    Open Demo Directly
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <iframe
-              key={key}
-              src={embedUrl}
-              title="Supademo Interactive Product Walkthrough"
-              className="w-full h-full border-0"
-              allow="clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-              onLoad={() => setIsLoading(false)}
-              onError={() => {
-                setIsLoading(false);
-                setHasError(true);
-              }}
+        <div className="relative aspect-video w-full bg-[hsl(var(--window))]">
+          {videoSrc ? (
+            <video
+              src={videoSrc}
+              poster={poster}
+              controls
+              autoPlay
+              playsInline
+              className="h-full w-full bg-black object-contain"
             />
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center gap-5 text-center">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full border border-border bg-card shadow-card">
+                <Play className="ml-0.5 h-5 w-5 text-foreground/70" aria-hidden="true" />
+              </span>
+              <p className="text-[15px] text-muted-foreground">Video coming soon.</p>
+              <button
+                type="button"
+                onClick={goToLiveDemo}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-foreground/10 px-3 text-[14px] text-foreground transition-colors hover:bg-foreground/[0.04]"
+              >
+                Try the live demo
+                <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
           )}
         </div>
       </DialogContent>

@@ -514,7 +514,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refreshConnections,
   }
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  // Local UI preview (dev only, opt-in with NEXT_PUBLIC_UI_PREVIEW=1): a sample signed-in user so the
+  // app screens can be reviewed without Auth0 or the auth service. Never active in production builds.
+  const preview = process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_UI_PREVIEW === '1'
+  const shown: AuthContextType = preview
+    ? { ...value, user: PREVIEW_USER, isAuthenticated: true, isLoading: false, token: 'ui-preview', connections: [] }
+    : value
+
+  return <AuthContext.Provider value={shown}>{children}</AuthContext.Provider>
+}
+
+const PREVIEW_USER: User = {
+  id: 'ui-preview',
+  email: 'preview@example.com',
+  name: 'Preview User',
+  role: 'admin',
+  subscription_tier: 'free',
+  is_verified: true,
+  created_at: '2026-12-01T00:00:00Z',
 }
 
 export function useAuth() {
