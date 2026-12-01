@@ -71,7 +71,7 @@ export const featureGroups: FeatureGroup[] = [
   },
   {
     id: "intelligence",
-    label: "Knowledge Layer",
+    label: "Context Layer",
     title: "Understand everything.",
     subtitle: "Structure and meaning, extracted and fused at query time.",
     features: [
