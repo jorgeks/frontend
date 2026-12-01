@@ -3,6 +3,10 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
+import { LogoMark } from '@/components/brand/Logo'
+
+/** Notification look under review: 'glass' (plain macOS) or 'tint' (glass over the brand's colours). */
+export const NOTIF_STYLE: 'glass' | 'tint' = 'tint'
 
 /**
  * Launch week offer: 2 months of Pro free, for one week.
@@ -47,16 +51,25 @@ export function LaunchBadge() {
     )
   }
 
+  // launch week: a macOS notification banner from the ConFuse app
   return (
-    <Link href="/pricing" className={`${base} py-1 pl-3.5 pr-1`}>
-      <span className="shrink-0 whitespace-nowrap font-mono text-[12px] text-[hsl(var(--brand))]">Launch week</span>
-      <span className="hidden h-3.5 w-px shrink-0 bg-border sm:block" aria-hidden="true" />
-      <span className="hidden min-w-0 truncate text-foreground sm:inline">Get 2 months of Pro, free. This week only.</span>
+    <Link href="/pricing" className="notif rise group flex w-full max-w-[460px] items-center gap-3 rounded-[18px] p-2.5 pr-3 text-left" data-style={NOTIF_STYLE}>
+      <span className="notif-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px]" aria-hidden="true">
+        <LogoMark className="h-auto w-[26px] text-white" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-baseline justify-between gap-2 text-[11.5px] text-muted-foreground">
+          <span className="font-medium uppercase tracking-[0.04em]">ConFuse</span>
+          <span>now</span>
+        </span>
+        <span className="block text-[13.5px] font-semibold leading-snug text-foreground">Launch week</span>
+        <span className="block truncate text-[13px] leading-snug text-muted-foreground">Get 2 months of Pro, free. This week only.</span>
+      </span>
       <span
-        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[hsl(322_55%_30%)] px-3 py-1 font-mono dark:bg-[hsl(322_50%_38%)] text-[12.5px] font-medium tabular-nums text-white"
+        className="notif-timer inline-flex shrink-0 items-center gap-1 self-center whitespace-nowrap rounded-full bg-[hsl(322_55%_30%)] px-2.5 py-1 font-mono text-[12px] font-medium tabular-nums text-white dark:bg-[hsl(322_50%_38%)]"
         aria-label="Time left in the offer"
       >
-        <span className="min-w-[10.5ch] text-center">{left === null ? ' ' : format(left)}</span>
+        <span className="min-w-[10.5ch] text-center">{left === null ? ' ' : format(left)}</span>
         <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
       </span>
     </Link>
