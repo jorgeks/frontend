@@ -27,11 +27,11 @@ const calculatePasswordStrength = (password: string): { score: number; label: st
   if (/[^A-Za-z0-9]/.test(password)) score += 15
   
   
-  if (score < 30) return { score, label: 'Very Weak', color: 'bg-red-500' }
+  if (score < 30) return { score, label: 'Very Weak', color: 'bg-destructive' }
   if (score < 50) return { score, label: 'Weak', color: 'bg-orange-500' }
   if (score < 70) return { score, label: 'Fair', color: 'bg-yellow-500' }
-  if (score < 90) return { score, label: 'Good', color: 'bg-blue-500' }
-  return { score: 100, label: 'Strong', color: 'bg-green-500' }
+  if (score < 90) return { score, label: 'Good', color: 'bg-foreground' }
+  return { score: 100, label: 'Strong', color: 'bg-success' }
 }
 
 
@@ -42,13 +42,13 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-xs text-gray-400">Password Strength</span>
+        <span className="text-xs text-subtle">Password Strength</span>
         {password && (
           <span className={`text-xs font-medium ${
-            strength.score < 30 ? 'text-red-400' :
+            strength.score < 30 ? 'text-destructive' :
             strength.score < 50 ? 'text-orange-400' :
             strength.score < 70 ? 'text-yellow-400' :
-            strength.score < 90 ? 'text-blue-400' : 'text-green-400'
+            strength.score < 90 ? 'text-info' : 'text-success'
           }`}>
             {strength.label}
           </span>
@@ -61,7 +61,7 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
             className={`h-1.5 w-6 rounded-full transition-all duration-300 ${
               i < filledDots && password
                 ? strength.color
-                : 'bg-white/10'
+                : 'bg-secondary'
             }`}
           />
         ))}
@@ -130,9 +130,9 @@ export function ResetPasswordForm() {
 
   if (isSuccess) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-green-900 to-slate-900 relative overflow-hidden">
+      <div className="min-h-screen flex items-center justify-center bg-background text-foreground relative overflow-hidden">
         {}
-        <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
+        <div className="absolute inset-0 hidden"></div>
 
         
         <div className="relative z-10 w-full max-w-md mx-4">
@@ -143,24 +143,24 @@ export function ResetPasswordForm() {
             </Link>
           </div>
 
-          <Card className="backdrop-blur-xl bg-white/5 border border-white/10 shadow-2xl">
+          <Card className="rounded-2xl border border-border bg-card shadow-showcase">
             <CardHeader className="space-y-1 text-center pb-6">
-              <div className="mx-auto w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mb-4">
-                <CheckCircle className="w-8 h-8 text-green-400" />
+              <div className="mx-auto w-16 h-16 bg-success/10 rounded-full flex items-center justify-center mb-4">
+                <CheckCircle className="w-8 h-8 text-success" />
               </div>
-              <CardTitle className="text-3xl font-bold text-white">Password Reset Successful</CardTitle>
-              <CardDescription className="text-gray-300">
+              <CardTitle className="text-3xl font-bold text-foreground">Password Reset Successful</CardTitle>
+              <CardDescription className="text-muted-foreground">
                 Your password has been successfully updated
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6 text-center">
-              <p className="text-gray-300">
+              <p className="text-muted-foreground">
                 You can now sign in with your new password.
               </p>
               
               <Button
                 onClick={() => router.push('/auth/login')}
-                className="w-full h-12 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-semibold rounded-lg transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-green-500/25 group"
+                className="w-full h-12 font-medium group"
               >
                 <div className="flex items-center justify-center space-x-2">
                   <span>Continue to Sign In</span>
@@ -175,9 +175,9 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-background text-foreground relative overflow-hidden">
       {}
-      <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
+      <div className="absolute inset-0 hidden"></div>
 
       
       <div className="relative z-10 w-full max-w-md mx-4">
@@ -188,43 +188,43 @@ export function ResetPasswordForm() {
           </Link>
         </div>
 
-        <Card className="backdrop-blur-xl bg-white/5 border border-white/10 shadow-2xl">
+        <Card className="rounded-2xl border border-border bg-card shadow-showcase">
           <CardHeader className="space-y-1 text-center pb-6">
-            <div className="mx-auto w-16 h-16 bg-indigo-500/20 rounded-full flex items-center justify-center mb-4">
-              <Lock className="w-8 h-8 text-indigo-400" />
+            <div className="mx-auto w-16 h-16 bg-secondary rounded-full flex items-center justify-center mb-4">
+              <Lock className="w-8 h-8 text-foreground" />
             </div>
-            <CardTitle className="text-3xl font-bold text-white">Reset Your Password</CardTitle>
-            <CardDescription className="text-gray-300">
+            <CardTitle className="text-3xl font-bold text-foreground">Reset Your Password</CardTitle>
+            <CardDescription className="text-muted-foreground">
               Enter your new password below
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <form onSubmit={handleSubmit} className="space-y-6">
               {error && (
-                <div className="p-4 text-sm text-red-300 bg-red-500/10 border border-red-500/20 rounded-lg backdrop-blur-sm flex items-start space-x-3">
-                  <AlertCircle className="w-5 h-5 text-red-400 mt-0.5 flex-shrink-0" />
+                <div className="p-4 text-sm text-destructive bg-destructive/[0.06] border border-destructive/20 rounded-xl flex items-start space-x-3">
+                  <AlertCircle className="w-5 h-5 text-destructive mt-0.5 flex-shrink-0" />
                   <span>{error}</span>
                 </div>
               )}
               
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-gray-200 font-medium">New Password</Label>
+                <Label htmlFor="password" className="text-foreground font-medium">New Password</Label>
                 <div className="relative group">
-                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5 group-focus-within:text-indigo-400 transition-colors" />
+                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-subtle h-5 w-5 group-focus-within:text-foreground transition-colors" />
                   <Input
                     id="password"
                     type={showPassword ? 'text' : 'password'}
                     placeholder="Enter your new password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-11 pr-12 bg-white/5 border-white/10 text-white placeholder:text-gray-400 focus:border-indigo-400 focus:ring-indigo-400/20 h-12"
+                    className="pl-11 pr-12 rounded-xl bg-card border-input text-foreground placeholder:text-muted-foreground focus-visible:ring-foreground/10 focus-visible:ring-offset-0 h-12"
                     required
                   />
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="absolute right-0 top-0 h-full px-3 text-gray-400 hover:text-indigo-400 hover:bg-transparent"
+                    className="absolute right-0 top-0 h-full px-3 text-subtle hover:text-foreground hover:bg-transparent"
                     onClick={() => setShowPassword(!showPassword)}
                   >
                     {showPassword ? (
@@ -238,23 +238,23 @@ export function ResetPasswordForm() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="confirmPassword" className="text-gray-200 font-medium">Confirm New Password</Label>
+                <Label htmlFor="confirmPassword" className="text-foreground font-medium">Confirm New Password</Label>
                 <div className="relative group">
-                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5 group-focus-within:text-indigo-400 transition-colors" />
+                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-subtle h-5 w-5 group-focus-within:text-foreground transition-colors" />
                   <Input
                     id="confirmPassword"
                     type={showConfirmPassword ? 'text' : 'password'}
                     placeholder="Confirm your new password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="pl-11 pr-12 bg-white/5 border-white/10 text-white placeholder:text-gray-400 focus:border-indigo-400 focus:ring-indigo-400/20 h-12"
+                    className="pl-11 pr-12 rounded-xl bg-card border-input text-foreground placeholder:text-muted-foreground focus-visible:ring-foreground/10 focus-visible:ring-offset-0 h-12"
                     required
                   />
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="absolute right-0 top-0 h-full px-3 text-gray-400 hover:text-indigo-400 hover:bg-transparent"
+                    className="absolute right-0 top-0 h-full px-3 text-subtle hover:text-foreground hover:bg-transparent"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   >
                     {showConfirmPassword ? (
@@ -268,12 +268,12 @@ export function ResetPasswordForm() {
 
               <Button
                 type="submit"
-                className="w-full h-12 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white font-semibold rounded-lg transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-indigo-500/25 group mt-8"
+                className="w-full h-12 font-medium group mt-8"
                 disabled={isLoading}
               >
                 {isLoading ? (
                   <div className="flex items-center space-x-2">
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                    <div className="w-5 h-5 border-2 border-current/30 border-t-current rounded-full animate-spin"></div>
                     <span>Resetting password...</span>
                   </div>
                 ) : (
@@ -287,7 +287,7 @@ export function ResetPasswordForm() {
               <div className="text-center">
                 <Link 
                   href="/auth/login" 
-                  className="text-gray-400 hover:text-indigo-400 transition-colors hover:underline text-sm"
+                  className="text-subtle hover:text-foreground transition-colors hover:underline text-sm"
                 >
                   Back to Sign In
                 </Link>
@@ -297,7 +297,7 @@ export function ResetPasswordForm() {
         </Card>
 
         <div className="text-center mt-8">
-          <p className="text-gray-400 text-sm">
+          <p className="text-subtle text-sm">
             Secure password reset powered by ConFuse
           </p>
         </div>

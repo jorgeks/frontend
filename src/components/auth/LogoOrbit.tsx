@@ -3,6 +3,7 @@
 import { useMotionValue, useTransform, animate, motion } from 'framer-motion'
 import { useEffect } from 'react'
 import Image from 'next/image'
+import { LogoMark } from '@/components/brand/Logo'
 
 interface LogoItem {
   src: string
@@ -48,10 +49,11 @@ export function LogoOrbit({ className }: LogoOrbitProps) {
   const counterRotation = useTransform(ringRotation, (v: number) => -v)
 
   return (
-    <div className={`relative flex items-center justify-center ${className ?? ''}`}>
+    <div className={`relative flex h-[210px] w-full items-center justify-center [@media(min-height:900px)]:h-[380px] ${className ?? ''}`}>
+      <div className="relative flex h-[380px] w-[380px] shrink-0 scale-[.55] items-center justify-center text-foreground [@media(min-height:900px)]:scale-100">
       {/* Rotating ring container — everything inside rotates together */}
       <motion.div
-        className="relative"
+        className="absolute inset-0"
         style={{ rotate: ringRotation }}
       >
         {/* Connecting lines SVG */}
@@ -59,14 +61,14 @@ export function LogoOrbit({ className }: LogoOrbitProps) {
           width={ORBIT_RADIUS * 2 + 60}
           height={ORBIT_RADIUS * 2 + 60}
           viewBox={`0 0 ${ORBIT_RADIUS * 2 + 60} ${ORBIT_RADIUS * 2 + 60}`}
-          className="absolute"
+          className="absolute inset-0 h-full w-full"
         >
           <circle
             cx={ORBIT_RADIUS + 30}
             cy={ORBIT_RADIUS + 30}
             r={ORBIT_RADIUS}
             fill="none"
-            stroke="rgba(255,255,255,0.06)"
+            stroke="currentColor" strokeOpacity={0.12}
             strokeWidth="1"
             strokeDasharray="4 6"
           />
@@ -82,7 +84,7 @@ export function LogoOrbit({ className }: LogoOrbitProps) {
                 y1={ORBIT_RADIUS + 30}
                 x2={cx}
                 y2={cy}
-                stroke="rgba(255,255,255,0.08)"
+                stroke="currentColor" strokeOpacity={0.08}
                 strokeWidth="1"
               />
             )
@@ -99,7 +101,7 @@ export function LogoOrbit({ className }: LogoOrbitProps) {
                 cx={cx}
                 cy={cy}
                 r={2}
-                fill="rgba(255,255,255,0.15)"
+                fill="currentColor" fillOpacity={0.25}
               />
             )
           })}
@@ -123,7 +125,7 @@ export function LogoOrbit({ className }: LogoOrbitProps) {
               }}
             >
               <motion.div
-                className="flex items-center justify-center w-full h-full rounded-full bg-white/10 backdrop-blur-sm"
+                className="flex items-center justify-center w-full h-full rounded-full border border-border bg-card shadow-card"
                 style={{ rotate: counterRotation }}
               >
                 <Image
@@ -150,16 +152,9 @@ export function LogoOrbit({ className }: LogoOrbitProps) {
           transform: 'translate(-50%, -50%)',
         }}
       >
-        <div className="absolute inset-0 rounded-full bg-white/5 blur-xl" />
-        <div className="absolute inset-0 rounded-full bg-white/10 blur-sm" />
-        <Image
-          src="/brand/confuse-mark.svg"
-          alt="ConFuse"
-          width={CENTER_SIZE}
-          height={CENTER_SIZE}
-          className="relative z-10 drop-shadow-lg"
-          priority
-        />
+        <div className="absolute inset-0 rounded-full border border-border bg-card shadow-card" />
+        <LogoMark title="ConFuse" className="relative z-10 h-10 w-auto text-foreground" />
+      </div>
       </div>
     </div>
   )
