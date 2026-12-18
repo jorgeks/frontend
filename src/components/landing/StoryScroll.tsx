@@ -243,10 +243,10 @@ export function StoryScroll() {
   // each label stays centred on its pile and just outside it, following the pile as it moves and grows
   return (
     <section ref={wrap} id="features" className="relative border-t border-border" style={{ height: '340vh' }}>
-      <div className="sticky top-0 flex h-screen items-center overflow-hidden">
+      <div className="sticky top-0 flex h-screen items-center overflow-hidden max-lg:h-[100svh] max-lg:pt-14">
         <div className="story-dune pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="container-lg grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-          <div className="fit-k relative min-h-[420px]">
+        <div className="container-lg grid items-center gap-4 lg:gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+          <div className="fit-k relative min-h-[330px] lg:min-h-[420px]">
             <div className="story-swap" data-on={phase === 'problem'}>
               <p className="eyebrow mb-5 text-subtle">The problem</p>
               <h2 className="text-3xl font-normal leading-[1.12] tracking-[-0.02em] md:text-[2.75rem]"><NowhereHeadline swapped={!statOn} /></h2>
@@ -271,7 +271,7 @@ export function StoryScroll() {
               <OfferCard left={left} />
             </div>
           </div>
-          <div className="relative mx-auto aspect-square w-full max-w-[min(calc(560px*var(--fit)),calc(100svh-150px))]">
+          <div className="relative mx-auto aspect-square w-full max-w-[min(72vw,calc(100svh-450px))] lg:max-w-[min(calc(560px*var(--fit)),calc(100svh-150px))]">
             <canvas ref={cv} className="absolute inset-0 h-full w-full" aria-hidden="true" />
 
           </div>

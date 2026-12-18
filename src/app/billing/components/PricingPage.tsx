@@ -72,7 +72,7 @@ export function PricingPage() {
       <Navbar />
       
       <main>
-        <section className="relative overflow-hidden pt-44 pb-24">
+        <section className="relative overflow-hidden pt-28 pb-12 md:pt-44 md:pb-24">
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-glow-top" />
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid" />
           <div className="fit-k relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -89,7 +89,7 @@ export function PricingPage() {
           </div>
         </section>
 
-        <section className="pb-20">
+        <section className="pb-10 md:pb-20">
           <div className="container-lg fit-kids">
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {plans.map((plan, index) => (
@@ -147,7 +147,7 @@ export function PricingPage() {
           </div>
         </section>
 
-        <section className="py-16">
+        <section className="py-10 md:py-16">
           <div className="fit-k max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold text-foreground mb-4">
