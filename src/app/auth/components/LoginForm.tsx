@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import { Logo } from '@/components/brand/Logo'
 import { useAuth } from '@/contexts/auth'
 import { Button } from '@/components/ui/button'
 import { LogoOrbit } from '@/components/auth/LogoOrbit'
@@ -48,7 +48,7 @@ function SocialLoginButtons({ mode, onSocialLogin, disabled, showMicrosoft }: So
         type="button"
         onClick={() => onSocialLogin('google-oauth2')}
         disabled={disabled}
-        className="w-full h-12 bg-white hover:bg-gray-50 text-gray-900 border border-gray-200 rounded-lg text-base font-medium transition-all hover:border-gray-300 hover:shadow-sm active:scale-[0.98]"
+        className="h-12 w-full rounded-xl border border-input bg-card text-base font-medium text-foreground transition-colors hover:bg-secondary active:scale-[0.99]"
       >
         <GoogleLogo className="mr-3 h-5 w-5 flex-shrink-0" />
         Continue with Google
@@ -60,7 +60,7 @@ function SocialLoginButtons({ mode, onSocialLogin, disabled, showMicrosoft }: So
           type="button"
           onClick={() => onSocialLogin('windowslive')}
           disabled={disabled}
-          className="w-full h-12 bg-white hover:bg-gray-50 text-gray-900 border border-gray-200 rounded-lg text-base font-medium transition-all hover:border-gray-300 hover:shadow-sm active:scale-[0.98]"
+          className="h-12 w-full rounded-xl border border-input bg-card text-base font-medium text-foreground transition-colors hover:bg-secondary active:scale-[0.99]"
         >
           <MicrosoftLogo className="mr-3 h-5 w-5 flex-shrink-0" />
           Continue with Microsoft
@@ -115,54 +115,38 @@ export function LoginForm() {
   }
 
   return (
-    <div className="flex min-h-screen bg-background">
-      {/* ================================================================ */}
-      {/* LEFT PANEL — Branding (hidden on mobile)                       */}
-      {/* ================================================================ */}
-      <div className="hidden md:flex md:w-[45%] lg:w-[48%] flex-col bg-[#0a0a0a] relative overflow-hidden">
-        {/* Subtle grid texture */}
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:64px_64px]" />
+    <div className="flex min-h-screen bg-background text-foreground">
+      {/* LEFT PANEL — Branding (hidden on mobile) */}
+      <div className="relative hidden flex-col overflow-hidden border-r border-border bg-muted md:flex md:w-[45%] lg:w-[48%]">
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(var(--grid-line)_1px,transparent_1px),linear-gradient(90deg,var(--grid-line)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
 
-        <div className="relative z-10 flex flex-col h-full p-12 lg:p-16">
-          {/* Top: Logo + Wordmark */}
-          <div className="flex items-center gap-3">
-            <Image
-              src="/favicon.svg"
-              alt="ConFuse"
-              width={32}
-              height={32}
-              className="opacity-90"
-            />
-            <span className="text-lg font-semibold tracking-tight text-white/90">
-              ConFuse
-            </span>
-          </div>
+        <div className="relative z-10 flex h-full flex-col p-12 lg:p-16">
+          <Link href="/" aria-label="ConFuse home" className="w-fit">
+            <Logo />
+          </Link>
 
-          {/* Middle: Content area — pushed down */}
-          <div className="flex-1 flex flex-col justify-center max-w-lg">
-            <h1 className="text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.1] mb-6">
+          <div className="flex max-w-lg flex-1 flex-col justify-center">
+            <h1 className="mb-6 font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] lg:text-5xl">
               Your context,<br />
               finally understood.
             </h1>
 
-            <p className="text-base lg:text-lg text-white/60 leading-relaxed max-w-md">
+            <p className="max-w-md text-base leading-relaxed text-muted-foreground lg:text-lg">
               ConFuse connects your GitHub, Notion, BitBucket, docs and many more into one
               knowledge layer your AI agents can actually understand. Ask
               questions in natural language from any IDE — no vendor lock-in.
             </p>
           </div>
 
-          {/* Logo Orbit — decorative */}
           <div className="flex justify-center py-8">
             <LogoOrbit />
           </div>
 
-          {/* Bottom footer */}
-          <p className="text-xs text-white/30 mt-auto pt-8">
+          <p className="mt-auto pt-8 text-xs text-subtle">
             Building a microservice architecture?{' '}
             <a
               href="/docs"
-              className="text-white/50 hover:text-white/70 underline underline-offset-2 transition-colors"
+              className="text-muted-foreground underline decoration-foreground/20 underline-offset-2 transition-colors hover:text-foreground hover:decoration-foreground"
             >
               Read the docs
             </a>
@@ -170,72 +154,43 @@ export function LoginForm() {
         </div>
       </div>
 
-      {/* ================================================================ */}
-      {/* RIGHT PANEL — Auth Card                                        */}
-      {/* ================================================================ */}
-      <div className="w-full md:w-[55%] lg:w-[52%] flex items-center justify-center bg-white p-6 md:p-8">
+      {/* RIGHT PANEL — Auth card */}
+      <div className="flex w-full items-center justify-center p-6 md:w-[55%] md:p-8 lg:w-[52%]">
         <div className="w-full max-w-[420px]">
-          {/* Mobile: show compact logo + tagline */}
-          <div className="md:hidden mb-8">
-            <div className="flex items-center gap-2 mb-3">
-              <Image
-                src="/favicon.svg"
-                alt="ConFuse"
-                width={28}
-                height={28}
-                className="invert opacity-80"
-              />
-              <span className="text-base font-semibold tracking-tight text-gray-900">
-                ConFuse
-              </span>
-            </div>
-            <p className="text-sm text-gray-500">
+          {/* Mobile: compact logo + tagline */}
+          <div className="mb-8 md:hidden">
+            <Link href="/" aria-label="ConFuse home" className="mb-3 inline-flex">
+              <Logo markClassName="h-5" wordClassName="text-lg" />
+            </Link>
+            <p className="text-sm text-muted-foreground">
               Your context, finally understood.
             </p>
           </div>
 
-          {/* Card */}
-          <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-8 md:p-10">
-            {/* Card header */}
+          <div className="rounded-2xl border border-border bg-card p-8 shadow-showcase md:p-10">
             <div className="mb-8">
-              <div className="flex items-center gap-2 mb-6">
-                <Image
-                  src="/favicon.svg"
-                  alt="ConFuse"
-                  width={24}
-                  height={24}
-                  className="invert opacity-80"
-                />
-                <span className="text-sm font-semibold tracking-tight text-gray-900">
-                  ConFuse
-                </span>
-              </div>
-
-              <h2 className="text-2xl font-bold tracking-tight text-gray-900 mb-1">
+              <h2 className="mb-1.5 text-2xl font-bold tracking-[-0.02em]">
                 Log In/Create Account
               </h2>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-muted-foreground">
                 Sign in/up to access your knowledge layer.
               </p>
             </div>
 
-            {/* Error message */}
             {error && (
-              <div data-testid="login-error" role="alert" className="mb-6 p-3 text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg">
+              <div data-testid="login-error" role="alert" className="mb-6 rounded-xl border border-destructive/20 bg-destructive/[0.06] p-3 text-sm text-destructive">
                 {error}
               </div>
             )}
 
-            {/* Loading indicator */}
             {isLoading && (
-              <div className="mb-6 flex items-center gap-2 text-sm text-gray-500">
-                <div className="w-4 h-4 border-2 border-gray-200 border-t-gray-600 rounded-full animate-spin" />
+              <div className="mb-6 flex items-center gap-2 text-sm text-muted-foreground">
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-foreground" />
                 Redirecting to your account...
               </div>
             )}
 
-            {/* Email / password */}
-            <form data-testid="login-form" onSubmit={handleSubmit} className="space-y-4">
+            <form data-testid="login-form" onSubmit={handleSubmit} className="space-y-3">
               {mode === 'register' && (
                 <input
                   type="text"
@@ -244,7 +199,7 @@ export function LoginForm() {
                   placeholder="Full name"
                   autoComplete="name"
                   required
-                  className="h-12 w-full rounded-lg border border-gray-200 px-4 text-base text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className="h-12 w-full rounded-xl border border-input bg-card px-4 text-base text-foreground placeholder:text-muted-foreground transition-colors focus:border-foreground/40 focus:outline-none focus:ring-4 focus:ring-foreground/[0.06]"
                 />
               )}
               <input
@@ -255,7 +210,7 @@ export function LoginForm() {
                 placeholder="Email address"
                 autoComplete="email"
                 required
-                className="h-12 w-full rounded-lg border border-gray-200 px-4 text-base text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                className="h-12 w-full rounded-xl border border-input bg-card px-4 text-base text-foreground placeholder:text-muted-foreground transition-colors focus:border-foreground/40 focus:outline-none focus:ring-4 focus:ring-foreground/[0.06]"
               />
               <input
                 type="password"
@@ -266,11 +221,11 @@ export function LoginForm() {
                 autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                 required
                 minLength={mode === 'register' ? 8 : undefined}
-                className="h-12 w-full rounded-lg border border-gray-200 px-4 text-base text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                className="h-12 w-full rounded-xl border border-input bg-card px-4 text-base text-foreground placeholder:text-muted-foreground transition-colors focus:border-foreground/40 focus:outline-none focus:ring-4 focus:ring-foreground/[0.06]"
               />
               {mode === 'login' && (
                 <div className="flex justify-end">
-                  <Link href="/auth/forgot-password" className="text-sm font-medium text-blue-600 hover:text-blue-500 transition-colors">
+                  <Link href="/auth/forgot-password" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
                     Forgot password?
                   </Link>
                 </div>
@@ -279,32 +234,29 @@ export function LoginForm() {
                 type="submit"
                 data-testid="login-button"
                 disabled={isLoading}
-                className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-base font-medium transition-colors"
+                className="!mt-5 h-12 w-full text-base font-medium"
               >
                 {mode === 'register' ? 'Create Account' : 'Log In'}
               </Button>
             </form>
 
-            {/* Login / register toggle */}
-            <div className="mt-4 text-center text-sm text-gray-600">
+            <div className="mt-4 text-center text-sm text-muted-foreground">
               {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
               <button
                 type="button"
                 onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError('') }}
-                className="font-medium text-blue-600 hover:text-blue-500 transition-colors"
+                className="font-medium text-brand-soft transition-colors hover:text-brand"
               >
                 {mode === 'login' ? 'Sign up' : 'Log in'}
               </button>
             </div>
 
-            {/* Divider */}
             <div className="my-6 flex items-center gap-3">
-              <div className="h-px flex-1 bg-gray-200" />
-              <span className="text-xs text-gray-400">OR</span>
-              <div className="h-px flex-1 bg-gray-200" />
+              <div className="h-px flex-1 bg-border" />
+              <span className="text-xs tracking-[0.12em] text-subtle">OR</span>
+              <div className="h-px flex-1 bg-border" />
             </div>
 
-            {/* Social Login */}
             <SocialLoginButtons
               mode={mode}
               onSocialLogin={handleSocialLogin}
@@ -312,23 +264,21 @@ export function LoginForm() {
               showMicrosoft
             />
 
-            {/* Divider text */}
             <div className="mt-6 text-center">
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-subtle">
                 By continuing, you agree to our{' '}
-                <Link href="/terms" className="text-gray-600 underline underline-offset-2 hover:text-gray-900 transition-colors">
+                <Link href="/terms" className="text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground">
                   Terms
                 </Link>{' '}
                 and{' '}
-                <Link href="/privacy" className="text-gray-600 underline underline-offset-2 hover:text-gray-900 transition-colors">
+                <Link href="/privacy" className="text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground">
                   Privacy Policy
                 </Link>
               </p>
             </div>
           </div>
 
-          {/* Copyright */}
-          <p className="mt-6 text-center text-xs text-gray-400">
+          <p className="mt-6 text-center text-xs text-subtle">
             &copy; 2025 ConFuse. All rights reserved.
           </p>
         </div>

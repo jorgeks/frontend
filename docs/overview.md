@@ -40,6 +40,32 @@ ConFuse is built around the idea that an answer is only useful if you can see
 | **Clear gaps** | When the sources do not cover something, the answer says so instead of inventing one. |
 | **Coding agent support** | Connect a coding agent (or any AI assistant) so it answers from your knowledge base rather than from general knowledge. |
 
+## Why teams choose ConFuse
+
+### Grounded answers, with receipts
+
+Every answer points back to the exact source it came from — no guessing, no vibes, just citations you can click.
+
+### Always current
+
+Change lands in your stack, context updates with it. What you ask today reflects what's true today.
+
+### Private by design
+
+Your data stays yours: scoped access, row-level security, and explicit permissions for every agent and teammate.
+
+### Built for agents and humans
+
+The same trusted context serves your dashboard and the AI agents wired into your workflow — one truth, two audiences.
+
+### Fast where it counts
+
+Complex, multi-hop questions answered in milliseconds — because insight that arrives late is insight that never arrived.
+
+### Grows with you
+
+From your first repository to enterprise scale, quotas and controls flex with your team — never a re-platform.
+
 ## Who it is for
 
 - **Team members** who need a reliable answer without a hunt.

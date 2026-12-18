@@ -34,16 +34,16 @@ export default function AuthCallbackPage() {
   // Show error if any
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
-        <div className="text-center p-8 bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md">
-          <div className="text-red-500 text-5xl mb-4">⚠️</div>
-          <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">
+      <div className="min-h-screen flex items-center justify-center bg-background text-foreground">
+        <div className="text-center p-8 rounded-2xl border border-border bg-card shadow-showcase max-w-md">
+          <div className="text-destructive text-5xl mb-4">⚠️</div>
+          <h2 className="text-xl font-semibold text-foreground dark:text-foreground mb-2">
             Authentication Error
           </h2>
-          <p className="text-gray-600 dark:text-gray-400 mb-4">{error}</p>
+          <p className="text-muted-foreground mb-4">{error}</p>
           <button
             onClick={() => router.push('/')}
-            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+            className="px-4 py-2 rounded-full bg-cta text-cta-foreground hover:bg-cta-hover transition-colors"
           >
             Return to Home
           </button>

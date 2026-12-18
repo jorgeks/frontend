@@ -86,3 +86,31 @@ See [Security and Privacy](/docs/security-and-privacy) for the full picture.
 - [Core Concepts](/docs/core-concepts) — grounding and citations.
 - [Asking Questions and Reading Answers](/docs/questions-and-answers) — the
   same judgement applies to agent answers.
+
+## Agent Interface: Ask anything. Your agent calls a tool
+
+ConFuse is built for coding agents: one tool call returns grounded, permission-scoped context.
+
+### One Tool Call, Full Context
+
+Your AI agent calls a single tool and gets grounded, permission-scoped context — no bespoke retrieval code, no vector-store wiring.
+
+### MCP Server for AI Agents
+
+Agents connect over the Model Context Protocol and call a single get_context tool grounded in your workspace data.
+
+### Answers With Receipts
+
+Every result cites the exact chunks it came from, so agents show provenance instead of guessing.
+
+### Code & Docs Together
+
+One call spans code, documentation, conversations, and logs — the agent gets the whole picture without stitching sources together.
+
+### Graph Traversal
+
+Agents follow relationships across the knowledge graph to answer multi-hop questions that similarity search alone cannot.
+
+### Structured Context
+
+Results come back typed and structured — chunks, entities, and relationships — so agents can reason over them directly.

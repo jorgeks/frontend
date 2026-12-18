@@ -74,3 +74,31 @@ boundaries, visible controls, and nothing hidden in the fine print.
 
 - [Connecting Sources](/docs/connecting-sources) — permissions and access in practice.
 - [Using AI Agents with ConFuse](/docs/ai-agents) — what connected assistants can see.
+
+## Security & Scale: Secure and scale
+
+Governance, quotas, and speed that hold up under real load.
+
+### Granular Security
+
+Row-level security and explicit scoping. Authorized agents only access what they are explicitly permitted to see.
+
+### Team Collaboration
+
+Shared workspaces with role-based access and read-only seats for stakeholders who just need visibility.
+
+### Low-Latency Retrieval
+
+Optimized vector search paired with deep graph traversal serves complex multi-hop queries in milliseconds.
+
+### Full Observability
+
+Structured logs with correlation IDs across every service make each request traceable end to end.
+
+### Enterprise Controls
+
+SAML/SSO, custom VPC/IP isolation, and dedicated SLA options for high-scale, compliance-sensitive deployments.
+
+### No-Training Guarantee
+
+Your code and documents are never used to train models — encrypted in transit and at rest, always.

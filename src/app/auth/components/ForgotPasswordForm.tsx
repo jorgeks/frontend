@@ -1,11 +1,13 @@
 'use client'
 
+import { Logo } from '@/components/brand/Logo'
+
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Mail, ArrowRight, Sparkles, ArrowLeft, CheckCircle } from 'lucide-react'
+import { Mail, ArrowRight, ArrowLeft, CheckCircle } from 'lucide-react'
 import Link from 'next/link'
 import { apiClient, unwrapResponse } from '@/lib/api'
 
@@ -41,43 +43,40 @@ export function ForgotPasswordForm() {
 
   if (isSubmitted) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden">
+      <div className="min-h-screen flex items-center justify-center bg-background text-foreground relative overflow-hidden">
         {}
-        <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
+        <div className="absolute inset-0 hidden"></div>
 
         
         <div className="relative z-10 w-full max-w-md mx-4">
           {}
           <div className="text-center mb-8">
             <Link href="/" className="inline-flex items-center space-x-2 group">
-              <Sparkles className="w-8 h-8 text-purple-400 group-hover:text-purple-300 transition-colors" />
-              <span className="text-4xl font-bold font-orbitron bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent">
-                ConFuse
-              </span>
+<Logo markClassName="h-9" wordClassName="text-3xl" />
             </Link>
           </div>
 
-          <Card className="backdrop-blur-xl bg-white/5 border border-white/10 shadow-2xl">
+          <Card className="rounded-2xl border border-border bg-card shadow-showcase">
             <CardHeader className="space-y-1 text-center pb-6">
               <div className="flex justify-center mb-4">
-                <CheckCircle className="w-16 h-16 text-green-400" />
+                <CheckCircle className="w-16 h-16 text-success" />
               </div>
-              <CardTitle className="text-3xl font-bold text-white">Check your email</CardTitle>
-              <CardDescription className="text-gray-300">
+              <CardTitle className="text-3xl font-bold text-foreground">Check your email</CardTitle>
+              <CardDescription className="text-muted-foreground">
                 We&apos;ve sent a password reset link to
               </CardDescription>
-              <p className="text-purple-400 font-medium">{email}</p>
+              <p className="text-brand-soft font-medium">{email}</p>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="text-center space-y-4">
-                <p className="text-gray-300 text-sm">
+                <p className="text-muted-foreground text-sm">
                   Didn&apos;t receive the email? Check your spam folder or try again.
                 </p>
                 
                 <Button
                   onClick={() => setIsSubmitted(false)}
                   variant="outline"
-                  className="w-full h-12 border-white/10 text-white hover:bg-white/10"
+                  className="w-full h-12 border-input text-foreground hover:bg-secondary"
                 >
                   Try different email
                 </Button>
@@ -85,7 +84,7 @@ export function ForgotPasswordForm() {
                 <Link href="/auth/login">
                   <Button
                     variant="ghost"
-                    className="w-full h-12 text-purple-400 hover:text-purple-300 hover:bg-transparent"
+                    className="w-full h-12 text-muted-foreground hover:text-foreground hover:bg-transparent"
                   >
                     <ArrowLeft className="w-5 h-5 mr-2" />
                     Back to sign in
@@ -96,7 +95,7 @@ export function ForgotPasswordForm() {
           </Card>
 
           <div className="text-center mt-8">
-            <p className="text-gray-400 text-sm">
+            <p className="text-subtle text-sm">
               Password reset email powered by ConFuse
             </p>
           </div>
@@ -106,48 +105,45 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-background text-foreground relative overflow-hidden">
       {}
-      <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
+      <div className="absolute inset-0 hidden"></div>
 
       
       <div className="relative z-10 w-full max-w-md mx-4">
         {}
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center space-x-2 group">
-            <Sparkles className="w-8 h-8 text-purple-400 group-hover:text-purple-300 transition-colors" />
-            <span className="text-4xl font-bold font-orbitron bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent">
-              ConFuse
-            </span>
+<Logo markClassName="h-9" wordClassName="text-3xl" />
           </Link>
         </div>
 
-        <Card className="backdrop-blur-xl bg-white/5 border border-white/10 shadow-2xl">
+        <Card className="rounded-2xl border border-border bg-card shadow-showcase">
           <CardHeader className="space-y-1 text-center pb-6">
-            <CardTitle className="text-3xl font-bold text-white">Reset your password</CardTitle>
-            <CardDescription className="text-gray-300">
+            <CardTitle className="text-3xl font-bold text-foreground">Reset your password</CardTitle>
+            <CardDescription className="text-muted-foreground">
               Enter your email address and we&apos;ll send you a link to reset your password
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <form onSubmit={handleSubmit} className="space-y-6">
               {error && (
-                <div className="p-4 text-sm text-red-300 bg-red-500/10 border border-red-500/20 rounded-lg backdrop-blur-sm">
+                <div className="p-4 text-sm text-destructive bg-destructive/[0.06] border border-destructive/20 rounded-xl">
                   {error}
                 </div>
               )}
               
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-gray-200 font-medium">Email Address</Label>
+                <Label htmlFor="email" className="text-foreground font-medium">Email Address</Label>
                 <div className="relative group">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5 group-focus-within:text-purple-400 transition-colors" />
+                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-subtle h-5 w-5 group-focus-within:text-foreground transition-colors" />
                   <Input
                     id="email"
                     type="email"
                     placeholder="Enter your email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="pl-11 bg-white/5 border-white/10 text-white placeholder:text-gray-400 focus:border-purple-400 focus:ring-purple-400/20 h-12"
+                    className="pl-11 rounded-xl bg-card border-input text-foreground placeholder:text-muted-foreground focus-visible:ring-foreground/10 focus-visible:ring-offset-0 h-12"
                     required
                   />
                 </div>
@@ -155,12 +151,12 @@ export function ForgotPasswordForm() {
 
               <Button
                 type="submit"
-                className="w-full h-12 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-semibold rounded-lg transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-purple-500/25 group"
+                className="w-full h-12 font-medium group"
                 disabled={isLoading}
               >
                 {isLoading ? (
                   <div className="flex items-center space-x-2">
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                    <div className="w-5 h-5 border-2 border-current/30 border-t-current rounded-full animate-spin"></div>
                     <span>Sending reset email...</span>
                   </div>
                 ) : (
@@ -175,7 +171,7 @@ export function ForgotPasswordForm() {
                 <Link href="/auth/login">
                   <Button
                     variant="ghost"
-                    className="text-purple-400 hover:text-purple-300 hover:bg-transparent"
+                    className="text-muted-foreground hover:text-foreground hover:bg-transparent"
                   >
                     <ArrowLeft className="w-4 h-4 mr-2" />
                     Back to sign in
@@ -187,7 +183,7 @@ export function ForgotPasswordForm() {
         </Card>
 
         <div className="text-center mt-8">
-          <p className="text-gray-400 text-sm">
+          <p className="text-subtle text-sm">
             Secure password reset powered by ConFuse
           </p>
         </div>

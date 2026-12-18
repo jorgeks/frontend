@@ -65,3 +65,31 @@ raise it with your workspace administrator.
 | Nothing found for any question | Source is empty or unreadable | Check the source actually contains readable text |
 
 More in [FAQ and Troubleshooting](/docs/faq).
+
+## Sources & Ingestion: Connect everything
+
+Repositories, documentation, and logs flow into one knowledge layer.
+
+### Multi-Source Connection
+
+Connect repositories (GitHub, GitLab, Bitbucket), documentation, and logs natively. Combine code and knowledge into a single source of truth.
+
+### Real-Time Sync
+
+Webhook-driven updates and an event pipeline keep your indexed context current the moment code, docs, or logs change.
+
+### Conversation Sources
+
+Index chat-platform conversations alongside code and docs, so design decisions and Q&A stay searchable.
+
+### Broad Format Support
+
+Source code, Markdown, rich documents, and web pages are parsed, chunked at natural boundaries, and indexed automatically.
+
+### Event-Driven Pipeline
+
+Ingestion, chunking, embedding, and graph writes run as a streaming pipeline with automatic retries and a dead-letter queue.
+
+### Source Deletion
+
+Remove a source and everything derived from it — chunks, embeddings, and graph nodes — leaves the knowledge base. No orphaned context.
