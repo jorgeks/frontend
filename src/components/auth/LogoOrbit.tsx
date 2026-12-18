@@ -49,8 +49,8 @@ export function LogoOrbit({ className }: LogoOrbitProps) {
   const counterRotation = useTransform(ringRotation, (v: number) => -v)
 
   return (
-    <div className={`relative flex h-[210px] w-full items-center justify-center [@media(min-height:900px)]:h-[380px] ${className ?? ''}`}>
-      <div className="relative flex h-[380px] w-[380px] shrink-0 scale-[.55] items-center justify-center text-foreground [@media(min-height:900px)]:scale-100">
+    <div className={`relative flex h-[300px] w-full items-center justify-center [@media(min-height:860px)]:h-[380px] ${className ?? ''}`}>
+      <div className="relative flex h-[380px] w-[380px] shrink-0 scale-[.78] items-center justify-center text-foreground [@media(min-height:860px)]:scale-100">
       {/* Rotating ring container — everything inside rotates together */}
       <motion.div
         className="absolute inset-0"
@@ -125,7 +125,7 @@ export function LogoOrbit({ className }: LogoOrbitProps) {
               }}
             >
               <motion.div
-                className="flex items-center justify-center w-full h-full rounded-full border border-border bg-card shadow-card"
+                className="flex items-center justify-center w-full h-full rounded-full bg-foreground/[0.06] backdrop-blur-sm"
                 style={{ rotate: counterRotation }}
               >
                 <Image
@@ -152,7 +152,7 @@ export function LogoOrbit({ className }: LogoOrbitProps) {
           transform: 'translate(-50%, -50%)',
         }}
       >
-        <div className="absolute inset-0 rounded-full border border-border bg-card shadow-card" />
+        <div className="absolute inset-0 rounded-full bg-foreground/[0.06] backdrop-blur-sm" />
         <LogoMark title="ConFuse" className="relative z-10 h-10 w-auto text-foreground" />
       </div>
       </div>
